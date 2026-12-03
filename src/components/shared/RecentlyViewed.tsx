@@ -42,7 +42,7 @@ export default function RecentlyViewed() {
   if (!mounted || items.length === 0) return null;
 
   return (
-    <section className="py-14 bg-white border-t border-gray-100">
+    <section className="py-6 md:py-8 bg-white border-t border-gray-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-8">
           <div className="flex items-center gap-3">

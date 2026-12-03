@@ -63,9 +63,9 @@ export default function CategoryShelf({
   }
 
   return (
-    <section className={`py-6 md:py-12 ${textured ? "bg-transparent" : "bg-white"} border-t border-kafunda-bone-soft`}>
+    <section className={`py-4 md:py-7 ${textured ? "bg-transparent" : "bg-white"} border-t border-kafunda-bone-soft`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-end mb-3 md:mb-8">
+        <div className="flex justify-between items-end mb-3 md:mb-5">
           <div>
             {eyebrow && (
               <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-1.5">

@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING — Code Snippets version (v2, WordPress only)
+ * KAFUNDA MARKETING v2.9.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,6 +23,8 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
+define('KAFUNDA_MKT_VERSION', '2.9.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.9');        // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -1313,6 +1315,11 @@ function kafunda_mkt_copy() {
             ["You're up early, so here's a reward", "Early people deserve nice things. {short}, {price}."],
             ["Kampala traffic is already bad", "Your evening doesn't have to be. {short}, {price}."],
             ["Quick one before work", "What's tonight looking like? {short} for {price} could help."],
+            ["Good morning, future host 👋", "Tonight's visitors don't know it yet, but you'll be ready. {short}, {price}."],
+            ["Breakfast: done. Tonight: pending", "Fix that in two taps. {short}, {price}."],
+            ["Your to-do list is long", "Let us take one thing off it. {short}, {price}, sorted before evening."],
+            ["Plot twist for your evening 🎬", "It already has {short} in it. {price}, ordered from bed."],
+            ["Skip the errand later", "We bring {short} to your door. {price}. You keep your evening."],
         ],
         'lunch' => [
             ["Lunch sorted. What about tonight?", "One thing at a time. {short}, {price}, two taps."],
@@ -1324,6 +1331,10 @@ function kafunda_mkt_copy() {
             ["While you chew", "{short} for {price}. We do the moving, you do the eating."],
             ["Your lunch break needs a win", "Here's an easy one. {short}, {price}."],
             ["Quick question, ssebo/nnyabo", "Is tonight sorted? {short}, {price}. Just asking."],
+            ["Rice and beans again?", "At least make tonight interesting. {short}, {price}."],
+            ["The office is planning the weekend", "Be the one with an actual plan. {short}, {price}."],
+            ["You have 5 minutes of lunch left", "You need 4 seconds for this. {short}, {price}."],
+            ["We can't fix lunch 🍲", "But tonight? Covered. {short}, {price}."],
         ],
         'afternoon' => [
             ["Is it 5 o'clock yet?", "Not yet. But {short} at {price} makes the wait easier."],
@@ -1334,6 +1345,10 @@ function kafunda_mkt_copy() {
             ["Don't stop at the shop tonight", "Queue, parking, stress. Or {short} for {price}, straight to your door."],
             ["Your evening called", "It's free and it wants {short}. {price}. We can arrange that."],
             ["Quick one before you leave", "{short}, {price}. It'll be there before the jam clears."],
+            ["The jam is building up 🚗", "Sit in it knowing {short} is heading to your house. {price}."],
+            ["4pm. The day is almost forgiven", "{short}, {price}. Tonight handles the rest."],
+            ["Someone at home will ask \"what's for tonight?\"", "Have the answer ready. {short}, {price}."],
+            ["Don't do the 7pm panic", "Two taps now, calm later. {short}, {price}."],
         ],
         'evening' => [
             ["You made it. Day over", "Shoes off, phone on, {short} on the way. {price}."],
@@ -1346,6 +1361,11 @@ function kafunda_mkt_copy() {
             ["Tonight needs a little something", "You know it, we know it. {short}, {price}."],
             ["Banange, what a day", "You've earned this one. {short}, {price}, in 1–2 hours."],
             ["Still up for it?", "Say the word. {short}, {price}, we're on the way."],
+            ["Umeme went off? 🕯️", "Candles, stories and {short}. {price}, and we still deliver."],
+            ["The group chat is planning something 👀", "Show up with {short}. {price}, in 1–2 hours."],
+            ["The movie is ready. Popcorn is ready.", "Only {short} is missing. {price}."],
+            ["Your fridge has been too quiet", "Give it something to talk about. {short}, {price}."],
+            ["Be tonight's favourite host 🏆", "They'll remember who brought {short}. {price}."],
         ],
         // ---- by day: used first when they fit
         'friday' => [
@@ -1354,18 +1374,23 @@ function kafunda_mkt_copy() {
             ["Your boss can't reach you now", "OK they can. Ignore them and get {short}, {price}."],
             ["Friday plan: do nothing, properly", "We can help. {short} for {price}."],
             ["TGIF is not just a saying", "It's a lifestyle. {short}, {price}, in 1–2 hours."],
+            ["Friday called. It said bring something", "{short}, {price}. Don't argue with Friday."],
+            ["Weekend mode loading… 98%", "The last 2% is {short}. {price}."],
         ],
         'saturday' => [
             ["Saturday doesn't need a reason", "But {short} at {price} is a good one anyway."],
             ["Who's coming over?", "Whoever it is, they'll ask what you have. {short}, {price}."],
             ["The grill, the people, the music", "One thing missing. {short}, {price}."],
             ["Saturday plans?", "The good ones include {short}. {price}, in 1–2 hours."],
+            ["Kwanjula this weekend? 💍", "Don't arrive empty-handed. {short}, {price}."],
+            ["The match is on later ⚽", "Kick-off is better with {short}. {price}."],
         ],
         'sunday' => [
             ["Sunday lunch is not complete", "You know it. {short}, {price}, on the table in 1–2 hours."],
             ["Slow Sunday mode: on", "Stay exactly where you are. {short}, {price}, we'll come to you."],
             ["No alarm today 😌", "A day like this deserves {short}. {price}."],
             ["Family coming over?", "Be the favourite one. {short}, {price}."],
+            ["Sunday plans: absolutely nothing", "Perfect. {short}, {price}, we'll come to you."],
         ],
         'monday' => [
             ["Monday, we're sorry", "We can't cancel it. We can make tonight better. {short}, {price}."],
@@ -1376,6 +1401,8 @@ function kafunda_mkt_copy() {
             ["Salary has landed? 👀", "Before the relatives find out: {short}, {price}."],
             ["End of month energy", "You worked for this. {short}, {price}."],
             ["Mobile Money feeling heavy?", "We can help with that. {short}, {price}."],
+            ["Salary came, salary saw…", "Before it conquers you, get {short}. {price}."],
+            ["Treat yourself, you earned it 💸", "{short}, {price}. Future you says thank you."],
         ],
         // ---- festive gift (kafunda_mkt_gift): every other push leads with it while it runs.
         // {gift} gift name, {min} threshold like "50k". Only promise what checkout really gives.
@@ -1386,6 +1413,10 @@ function kafunda_mkt_copy() {
             ["Your morning coffee wants this", "A free {gift} on orders of UGX {min}+. Add {short}, {price}."],
             ["Hit {min}, get a gift 🎄", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
             ["The mug is free. The drinks aren't 😄", "Order UGX {min}+ and the {gift} is on us. {short}, {price}."],
+            ["Free stuff alert 🚨", "Spend UGX {min}+ and a {gift} is yours. Start with {short}, {price}."],
+            ["Your coffee wants a new home ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
+            ["Christmas came early 🎄", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
+            ["A gift for you, from us 🎁", "Order UGX {min}+ and a {gift} rides along. {short}, {price}."],
         ],
         // ---- real price cuts only: the one place the sale's name appears
         'sale' => [
@@ -1402,32 +1433,40 @@ function kafunda_mkt_copy() {
                 ["Wine o'clock is a real time", "We checked. {short}, {price}."],
                 ["Dinner called, it wants wine", "{short}, {price}, before the food gets cold."],
                 ["Luwombo without wine? Bold", "{short}, {price}. Just saying."],
+                ["Red or white? Yes 🍷", "Start with {short}, {price}."],
+                ["Pairs well with matooke and gossip", "{short}, {price}. We don't judge the gossip."],
             ],
             'whisky' => [
                 ["The ice is ready. Where's the whisky?", "{short}, {price}, in 1–2 hours."],
                 ["Your glass looks lonely 🥃", "{short} for {price} will keep it company."],
                 ["Every family has that uncle", "The one who knows whisky. Be him tonight. {short}, {price}."],
+                ["Neat, rocks or with a story?", "{short} works for all three. {price}."],
             ],
             'beer' => [
                 ["Is your fridge OK?", "It told us it feels empty. {short}, {price}."],
                 ["Match or no match", "Cold beer is always the right idea. {short}, {price}."],
                 ["Nobody ever said too much fridge space", "Fill it up. {short}, {price}."],
+                ["Cold one? Cold one 🍺", "{short}, {price}, straight to your fridge."],
             ],
             'gin' => [
                 ["Gin, tonic, lemon. Easy 🍋", "We bring the hard part. {short}, {price}."],
                 ["Kampala heat is not joking", "Lots of ice and {short}. {price}."],
+                ["G&T o'clock 🍋", "{short}, {price}. The vibes come free."],
             ],
             'champagne' => [
                 ["Pop something today 🍾", "No reason needed. Surviving this week counts. {short}, {price}."],
                 ["Celebrate something small", "Like it being today. {short}, {price}."],
+                ["Pop, fizz, cheers 🥂", "Any day can be a celebration. {short}, {price}."],
             ],
             'vodka' => [
                 ["Clear some freezer space", "Vodka goes in, nothing freezes, everyone's impressed. {short}, {price}."],
                 ["Keep it simple tonight", "{short}, ice, done. {price}."],
+                ["The friend who goes with everything", "That's vodka. {short}, {price}."],
             ],
             'cognac' => [
                 ["Feeling fancy tonight?", "Go on then. {short}, {price}."],
                 ["After dinner, you need this", "A normal evening becomes a story. {short}, {price}."],
+                ["Sip slow, talk long", "Big conversations deserve {short}. {price}."],
             ],
             'rum' => [
                 ["Rum, cola, lime. Done", "Three things, and we bring the best one. {short}, {price}."],
@@ -1449,6 +1488,7 @@ function kafunda_mkt_copy() {
                 ["Not drinking tonight?", "Respect. We deliver these too. {short}, {price}."],
                 ["Mixers run out first", "Every time. {short}, {price}."],
                 ["The kids will ask", "Better be ready. {short}, {price}."],
+                ["The kids' table needs love too", "{short}, {price}. Everyone gets a glass."],
             ],
             'cocktail' => [
                 ["Home bartender, this is your moment", "{short}, {price}. Your friends will talk."],
@@ -1727,24 +1767,34 @@ function kafunda_mkt_auto_emails() {
 }
 
 /** Makes sure today's and tomorrow's slots are scheduled in OneSignal. Cheap; runs every few minutes. */
-function kafunda_mkt_auto_plan($force = false) {
+/**
+ * Cancels every push still waiting in OneSignal and schedules them again with the current
+ * wording. Runs once by itself after an update (see kafunda_mkt_auto_plan) and from the
+ * "Rebuild scheduled pushes now" button.
+ */
+function kafunda_mkt_auto_rebuild() {
+    // Marked first, so a second page load arriving now doesn't start a second rebuild.
+    update_option('kafunda_mkt_auto_ver', KAFUNDA_MKT_AUTO_VER, false);
+    set_transient('kafunda_mkt_auto_plan_lock', 1, 2 * MINUTE_IN_SECONDS);
+    kafunda_mkt_auto_cancel_future();
+    delete_option('kafunda_mkt_day_plans'); // plans made by older code can still say "funny day"
+    kafunda_mkt_auto_plan(true, 12);
+}
+
+function kafunda_mkt_auto_plan($force = false, $budget = 3) {
     $a = kafunda_mkt_auto_opts();
     $o = kafunda_mkt_opts();
     if (empty($a['on']) || !$o['onesignal_rest_key']) return;
-    // Lock first: two overlapping runs would both schedule the same pushes.
+    // Pushes queued by an older version of this code are rebuilt straight away, all of them,
+    // with the new messages. Checked before the lock so an update never waits for it.
+    if (get_option('kafunda_mkt_auto_ver') !== KAFUNDA_MKT_AUTO_VER) { kafunda_mkt_auto_rebuild(); return; }
+    // Lock: two overlapping runs would both schedule the same pushes.
     if (!$force && get_transient('kafunda_mkt_auto_plan_lock')) return;
-    set_transient('kafunda_mkt_auto_plan_lock', 1, 5 * MINUTE_IN_SECONDS);
-    // Pushes queued by an older version of this code are rebuilt once with the new messages.
-    // 2.8: festive gift lines — pushes already queued are rebuilt so they mention the free mug.
-    if (get_option('kafunda_mkt_auto_ver') !== '2.8') {
-        kafunda_mkt_auto_cancel_future();
-        delete_option('kafunda_mkt_day_plans'); // plans made by older code can still say "funny day"
-        update_option('kafunda_mkt_auto_ver', '2.8', false);
-    }
+    set_transient('kafunda_mkt_auto_plan_lock', 1, 2 * MINUTE_IN_SECONDS);
 
     $tz = kafunda_mkt_tz();
     $log = kafunda_mkt_auto_log();
-    $budget = 3; // pushes per run: keeps the request short; the rest follow on the next runs
+    // $budget = pushes per run: keeps the request short; the rest follow on the next runs.
     $slots = (array) $a['slots'];
     sort($slots);
     foreach ([0, 1] as $add) {
@@ -1755,13 +1805,15 @@ function kafunda_mkt_auto_plan($force = false) {
             $key = $at->format('Y-m-d H:i');
             // Already scheduled → skip. A failed attempt is retried on the next run (every ~5 min).
             if (isset($log[$key]) && ($log[$key]['status'] ?? '') !== 'error') continue;
-            if ($budget-- <= 0) return;
+            if ($budget-- <= 0) break 2;
             $log[$key] = kafunda_mkt_auto_send($at, true, $i);
             if ($log[$key]['status'] === 'scheduled' && empty($log[$key]['no_email']) && kafunda_mkt_auto_slot_emails($slot)) $log[$key]['email'] = 'pending';
             // Saved straight away: if the request is cut off, this slot must not be sent again.
             kafunda_mkt_auto_log($log);
         }
     }
+    // Done: release the lock so the next tick (1 minute) can top up the rest.
+    delete_transient('kafunda_mkt_auto_plan_lock');
 }
 
 /** Cancels everything still waiting in OneSignal (used when turning off / changing times). */
@@ -2104,6 +2156,17 @@ function kafunda_mkt_handle_post() {
         }
     }
 
+    if ($action === 'rebuild_auto') {
+        $tab = 'push';
+        if (empty(kafunda_mkt_auto_opts()['on'])) {
+            kafunda_mkt_flash('error', 'Automatic pushes are off, so there is nothing to rebuild. Turn them on and save first.');
+        } else {
+            kafunda_mkt_auto_rebuild();
+            $n = count(array_filter(kafunda_mkt_auto_log(), function ($x) { return ($x['status'] ?? '') === 'scheduled' && ($x['at'] ?? 0) > time(); }));
+            kafunda_mkt_flash('ok', "Rebuilt: $n upcoming pushes now use the latest wording" . (kafunda_mkt_gift(new DateTime('now')) ? ', including the free mug offer.' : '.'));
+        }
+    }
+
     if ($action === 'auto_sample') {
         $tab = 'push';
         $now = new DateTime('now', kafunda_mkt_tz());
@@ -2278,7 +2341,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
 .check{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}.check input{margin-top:3px}
 </style></head><body><div class="wrap">';
 
-    echo '<header><div><h1>Kafunda Marketing</h1><div class="sub">Push to the website &amp; app · offer emails · cart recovery</div></div>'
+    echo '<header><div><h1>Kafunda Marketing <span class="tiny" style="font-weight:700;letter-spacing:0;text-transform:none">v' . esc_html(KAFUNDA_MKT_VERSION) . '</span></h1><div class="sub">Push to the website &amp; app · offer emails · cart recovery</div></div>'
         . '<div><a class="btn btn-o" href="' . esc_url(admin_url()) . '">wp-admin</a> <a class="btn btn-o" href="' . esc_url(wp_logout_url(home_url('/'))) . '">Log out</a></div></header>';
 
     $tabs = ['overview' => 'Overview', 'push' => 'Push', 'email' => 'Email', 'carts' => 'Abandoned carts', 'settings' => 'Settings'];
@@ -2363,7 +2426,8 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             . '<b>Today:</b> ' . $e(kafunda_mkt_plan_label(kafunda_mkt_day_plan(new DateTime('now', $tz)))) . '<br>'
             . '<b>Tomorrow:</b> ' . $e(kafunda_mkt_plan_label(kafunda_mkt_day_plan((new DateTime('now', $tz))->modify('+1 day')))) . '</p>'
             . '<button class="btn btn-g">Save automatic pushes</button></form>'
-            . '<form method="post" style="margin-top:10px" onsubmit="return confirm(\'Send one automatic-style push to subscribers right now?\')">' . $nonce . '<input type="hidden" name="kmk_action" value="auto_sample"><button class="btn btn-o" style="width:100%" ' . ($pushReady ? '' : 'disabled') . '>Send a sample now</button></form>';
+            . '<form method="post" style="margin-top:10px" onsubmit="return confirm(\'Send one automatic-style push to subscribers right now?\')">' . $nonce . '<input type="hidden" name="kmk_action" value="auto_sample"><button class="btn btn-o" style="width:100%" ' . ($pushReady ? '' : 'disabled') . '>Send a sample now</button></form>'
+            . '<form method="post" style="margin-top:10px" onsubmit="return confirm(\'Cancel the scheduled pushes below and schedule them again with the latest wording?\')">' . $nonce . '<input type="hidden" name="kmk_action" value="rebuild_auto"><button class="btn btn-o" style="width:100%" ' . ($pushReady && $auto['on'] ? '' : 'disabled') . '>Rebuild scheduled pushes now</button></form>';
 
         if ($upcoming) {
             echo '<h3 style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin:18px 0 4px">Scheduled</h3><ul class="list">';

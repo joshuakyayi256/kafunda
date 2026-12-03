@@ -104,7 +104,7 @@ const BrandMarquee = ({ counts }: { counts?: Record<string, number> }) => {
     const rowB = brands.length >= 8 ? brands.slice(half) : brands;
 
     return (
-        <section className="py-8 md:py-14 bg-kafunda-bone border-t border-kafunda-bone-soft overflow-hidden">
+        <section className="py-5 md:py-8 bg-kafunda-bone border-t border-kafunda-bone-soft overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-end mb-4 md:mb-8">
                 <div>
                     <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-1.5">

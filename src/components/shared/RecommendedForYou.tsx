@@ -63,7 +63,7 @@ export default function RecommendedForYou({ limit = 12 }: { limit?: number }) {
   if (recommended.length === 0) return null;
 
   return (
-    <section className="py-10 md:py-12 bg-white border-t border-kafunda-bone-soft">
+    <section className="py-5 md:py-8 bg-white border-t border-kafunda-bone-soft">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-6 md:mb-8">
           <div className="flex items-center gap-3">

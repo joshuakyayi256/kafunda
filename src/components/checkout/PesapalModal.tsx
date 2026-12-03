@@ -102,7 +102,8 @@ export default function PesapalModal({
   // site and is verified exactly the same way.
   const [showFallback, setShowFallback] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setShowFallback(true), 10_000);
+    // 6s: long enough for a normal load, short enough that nobody stares at a spinner.
+    const t = setTimeout(() => setShowFallback(true), 6_000);
     return () => clearTimeout(t);
   }, []);
 
@@ -286,7 +287,9 @@ export default function PesapalModal({
       aria-modal="true"
       aria-label="Pesapal payment"
     >
-      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:max-w-md sm:rounded-2xl">
+      {/* Big enough that Pesapal's form (logos, number field, Proceed) fits
+          without scrolling: full screen on phones, a tall wide panel on desktop. */}
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-[92vh] sm:max-h-225 sm:max-w-2xl sm:rounded-2xl">
 
         {/* Header. Cancel is always available; it re-checks with Pesapal first
             so an already-approved payment is never thrown away. The window
@@ -313,7 +316,7 @@ export default function PesapalModal({
         </div>
 
         {/* Payment frame */}
-        <div className="relative min-h-[420px] flex-1 bg-gray-50 sm:min-h-[520px]">
+        <div className="relative min-h-120 flex-1 bg-gray-50">
           <iframe
             src={paymentUrl}
             title="Pesapal secure payment"

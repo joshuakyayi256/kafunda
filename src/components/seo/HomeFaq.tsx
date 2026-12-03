@@ -60,7 +60,7 @@ export default function HomeFaq() {
   };
 
   return (
-    <section aria-labelledby="home-faq-title" className="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14">
+    <section aria-labelledby="home-faq-title" className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:py-9">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}

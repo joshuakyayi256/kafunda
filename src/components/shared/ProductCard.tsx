@@ -84,7 +84,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         onLoad={() => setImgLoaded(true)}
                         onError={() => setImgLoaded(true)}
-                        className={`object-contain p-2 sm:p-4 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
+                        className={`object-contain p-1.5 sm:p-2.5 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
                             !imgLoaded ? "opacity-0" : !product.in_stock ? "opacity-40 grayscale" : "opacity-100"
                         }`}
                     />
@@ -129,19 +129,19 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                 </div>
 
                 {/* Info — grows to fill remaining height; price pinned to bottom */}
-                <div className="px-2.5 sm:px-3.5 pt-2 sm:pt-3 pb-3 sm:pb-4 flex flex-col grow">
-                    <p className="text-[9px] font-bold text-kafunda-green uppercase tracking-widest mb-1 truncate">
+                <div className="px-2 sm:px-3 pt-1.5 sm:pt-2 pb-2 sm:pb-3 flex flex-col grow">
+                    <p className="text-[9px] font-bold text-kafunda-green uppercase tracking-widest mb-0.5 truncate">
                         {category}
                     </p>
 
                     <Link
                         href={productPath(product)}
                         onClick={() => trackView(product)}
-                        className="mb-2"
+                        className="mb-1.5"
                     >
-                        {/* min-h reserves room for 2 lines so short and long names
-                            take the SAME vertical space -> prices line up. */}
-                        <h3 className="text-xs font-bold text-zinc-900 leading-snug line-clamp-2 min-h-10 hover:text-kafunda-green transition-colors">
+                        {/* Up to 3 lines so long bottle names show in full; min-h reserves
+                            3 lines so short and long names take the SAME space -> prices line up. */}
+                        <h3 title={product.name} className="text-xs font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-kafunda-green transition-colors">
                             {product.name}
                         </h3>
                     </Link>

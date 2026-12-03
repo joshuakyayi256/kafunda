@@ -46,8 +46,8 @@ export default function DealsGrid({
 
   if (pool.length === 0) return null;
   return (
-    <section className="mx-auto max-w-7xl px-3 py-6 sm:px-6 md:py-10 lg:px-8">
-      <div className="mb-4 flex items-end justify-between gap-3 md:mb-6">
+    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 md:py-6 lg:px-8">
+      <div className="mb-3 flex items-end justify-between gap-3 md:mb-4">
         <div>
           <p className="mb-1 text-[10px] font-black uppercase tracking-[0.3em] text-kafunda-crimson">{eyebrow}</p>
           <h2 className="text-2xl font-black uppercase tracking-tighter text-kafunda-ink md:text-4xl">{title}</h2>

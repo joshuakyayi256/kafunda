@@ -10,7 +10,7 @@ export default function WhatsAppBand({ campaign }: { campaign?: string }) {
     campaign ? `Hi Kafunda! I saw ${campaign} and I'd like to order.` : "Hi Kafunda! I'd like to place an order."
   );
   return (
-    <section className="mx-auto max-w-7xl px-3 py-6 sm:px-6 md:py-10 lg:px-8">
+    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 md:py-6 lg:px-8">
       <div className="flex flex-col items-start gap-4 rounded-2xl bg-emerald-600 px-5 py-6 text-white sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
           <p className="text-lg font-black uppercase tracking-tight sm:text-2xl">Know what you want?</p>

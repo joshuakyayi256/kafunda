@@ -73,7 +73,7 @@ const ProductMarquee: React.FC<Props> = ({
                   alt={product.name}
                   fill
                   sizes="200px"
-                  className="object-contain p-3"
+                  className="object-contain p-2"
                 />
                 {product.is_sale && (
                   <span className="absolute top-2 left-2 bg-kafunda-mustard text-kafunda-burgundy text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md">
@@ -86,13 +86,14 @@ const ProductMarquee: React.FC<Props> = ({
                   </span>
                 )}
               </Link>
-              <div className="p-3 flex flex-col">
+              <div className="p-2 sm:p-2.5 flex flex-col">
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 truncate">
                   {product.category.split(",")[0].trim()}
                 </p>
                 <Link
                   href={productPath(product)}
-                  className="text-xs font-black text-zinc-900 leading-snug line-clamp-2 hover:text-primary-red transition-colors mb-2 whitespace-normal"
+                  title={product.name}
+                  className="text-xs font-black text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-primary-red transition-colors mb-2 whitespace-normal"
                 >
                   {product.name}
                 </Link>

@@ -55,7 +55,7 @@ export function PickCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="group relative flex min-w-0 flex-col rounded-2xl bg-white p-2.5 ring-1 ring-black/5">
+    <div className="group relative flex min-w-0 flex-col rounded-2xl bg-white p-2 ring-1 ring-black/5">
       {saving > 0 && (
         <span className="absolute left-2 top-2 z-10 rounded-full bg-kafunda-crimson px-2 py-0.5 text-[10px] font-black text-white">
           Save {formatUGX(saving)}
@@ -72,7 +72,7 @@ export function PickCard({ product }: { product: Product }) {
             className="object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </div>
-        <p className="mt-2 line-clamp-2 min-h-8 text-[11px] font-bold leading-4 text-zinc-800 sm:text-xs">{product.name}</p>
+        <p title={product.name} className="mt-1.5 line-clamp-3 min-h-12 break-words text-[11px] font-bold leading-4 text-zinc-800 sm:text-xs">{product.name}</p>
       </Link>
       <p className="mt-1 text-sm font-black text-kafunda-green">
         {formatUGX(product.price_ugx)}

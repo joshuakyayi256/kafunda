@@ -111,7 +111,20 @@ class CheckoutError extends Error {
 
 // -- Helpers ----------------------------------------------------------------
 
+/**
+ * Pesapal tokens live ~5 minutes. Reusing one on a warm server skips a whole
+ * round trip to Pesapal, so the payment window opens noticeably faster for
+ * every customer after the first. Refreshed 60s before it expires.
+ */
+let cachedToken: { token: string; expiresAt: number } | null = null;
+
 async function getPesapalToken(): Promise<string> {
+  if (cachedToken && cachedToken.expiresAt > Date.now()) return cachedToken.token;
+  const token = await requestPesapalToken();
+  return token;
+}
+
+async function requestPesapalToken(): Promise<string> {
   const key = process.env.PESAPAL_CONSUMER_KEY;
   const secret = process.env.PESAPAL_CONSUMER_SECRET;
   if (!key || !secret) throw new Error("Missing Pesapal credentials.");
@@ -151,6 +164,10 @@ async function getPesapalToken(): Promise<string> {
     throw new Error(`Pesapal token refused: ${reason}`);
   }
 
+  // expiryDate is an ISO time; fall back to 4 minutes if it's missing or odd.
+  const expiry = data.expiryDate ? Date.parse(data.expiryDate) : NaN;
+  const lifetime = Number.isFinite(expiry) ? expiry - Date.now() : 4 * 60_000;
+  cachedToken = { token: data.token, expiresAt: Date.now() + Math.min(Math.max(lifetime - 60_000, 0), 4 * 60_000) };
   return data.token;
 }
 
@@ -531,6 +548,8 @@ export async function POST(request: NextRequest) {
     const submitText = await submitRes.text();
 
     if (!submitRes.ok) {
+      // A rejected token must not be reused by the next customer.
+      if (submitRes.status === 401 || submitRes.status === 403) cachedToken = null;
       console.error("[Pesapal] SubmitOrderRequest non-OK:", submitRes.status, submitText.slice(0, 1500));
       throw new Error(`Pesapal SubmitOrderRequest failed (${submitRes.status}): ${submitText.slice(0, 200)}`);
     }
@@ -544,6 +563,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!submitData.redirect_url) {
+      cachedToken = null; // Pesapal can refuse a token with a 200 + error body
       const reason =
         submitData.message ||
         submitData.error?.message ||

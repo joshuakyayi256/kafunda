@@ -150,7 +150,7 @@ export default async function Home() {
         </div>
       )}
 
-      <div className="pt-4 md:pt-6">
+      <div className="pt-3 md:pt-4">
         <TrustStrip />
       </div>
 
