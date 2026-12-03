@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Search, ShoppingCart, X, MessageCircle,
   Flame, Sparkles, Home, Store, Menu,
@@ -305,6 +305,41 @@ function SearchSuggestionsList({
   );
 }
 
+// Rotating search hint: "Search whisky..." → "Search wine..." → ...
+const SEARCH_WORDS = ["whisky", "wine", "gin", "champagne", "beer", "vodka", "cognac", "tequila"];
+
+function AnimatedSearchHint({ className = "" }: { className?: string }) {
+  const [i, setI] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const id = setInterval(() => setI((n) => (n + 1) % SEARCH_WORDS.length), 2200);
+    return () => clearInterval(id);
+  }, [reduceMotion]);
+
+  return (
+    <span aria-hidden className={`pointer-events-none absolute inset-y-0 flex items-center gap-1 overflow-hidden text-zinc-400 ${className}`}>
+      Search
+      <span className="relative inline-flex h-6 items-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={SEARCH_WORDS[i]}
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "-100%", opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="inline-block font-semibold text-kafunda-green"
+          >
+            {SEARCH_WORDS[i]}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      ...
+    </span>
+  );
+}
+
 // Main Navbar
 const Navbar = () => {
   const { itemsCount, openCart } = useCart();
@@ -484,8 +519,9 @@ const Navbar = () => {
                 aria-expanded={desktopOpen && query.length >= 2}
                 aria-controls="navbar-search-suggestions"
                 aria-label="Search products"
-                className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-zinc-400 text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
+                className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-transparent text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
               />
+              {!searchValue && <AnimatedSearchHint className="left-11 text-sm" />}
               {searchValue && (
                 <button
                   type="button"
@@ -711,7 +747,7 @@ const Navbar = () => {
                 className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3"
               >
                 <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-kafunda-burgundy/40" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
                   <input
                     ref={overlaySearchRef}
                     type="text"
@@ -719,8 +755,10 @@ const Navbar = () => {
                     onChange={(e) => setSearchValue(e.target.value)}
                     onKeyDown={handleSearchKeyDown}
                     placeholder="Search wines, whisky, gin, champagne..."
-                    className="w-full h-12 pl-12 pr-4 text-base bg-kafunda-cream/40 border border-kafunda-cream-soft rounded-2xl placeholder:text-kafunda-burgundy/40 text-zinc-900 focus:outline-none focus:border-primary-red focus:bg-white transition-all"
+                    aria-label="Search products"
+                    className="w-full h-12 pl-12 pr-4 text-base bg-white border border-zinc-200 rounded-full placeholder:text-transparent text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors"
                   />
+                  {!searchValue && <AnimatedSearchHint className="left-12 text-base" />}
                 </div>
                 <button
                   type="button"
