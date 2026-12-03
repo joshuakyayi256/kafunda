@@ -258,3 +258,44 @@ html {
     font-size: 16px;
   }
 }
+
+/* ============================================================
+   FESTIVE HERO SNOW (Christmas 2026)
+   A light, static sprinkle of white dots; drifts slowly only for users who
+   haven't asked for reduced motion.
+   ============================================================ */
+.festive-snow {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
+  background-size: 90px 90px, 140px 140px;
+  background-position: 0 0, 45px 70px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .festive-snow {
+    animation: festive-snow-fall 18s linear infinite;
+  }
+}
+
+@keyframes festive-snow-fall {
+  from { background-position: 0 0, 45px 70px; }
+  to   { background-position: 0 90px, 45px 210px; }
+}
+
+/* ============================================================
+   FESTIVE CATEGORY TILES (Christmas 2026)
+   Candy-stripe border: green / red / yellow dashes with white gaps,
+   painted as the tile's background and covered by the inner card.
+   ============================================================ */
+.festive-tile {
+  background: repeating-linear-gradient(
+    -45deg,
+    #1f9a3a 0 9px,
+    #ffffff 9px 12px,
+    #e0383e 12px 21px,
+    #ffffff 21px 24px,
+    #f5c518 24px 30px,
+    #ffffff 30px 33px
+  );
+}

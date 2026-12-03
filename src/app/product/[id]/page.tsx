@@ -1,9 +1,10 @@
 // src/app/product/[id]/page.tsx
 import React from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getProductBySlug, getProductsPreview } from "@/lib/api";
 import { SITE } from "@/lib/constants";
+import { productPath, productSlug } from "@/lib/utils";
 import ProductDetailsClient from "@/components/shared/ProductDetailsClient";
 import type { Product } from "@/types";
 
@@ -36,10 +37,10 @@ export async function generateMetadata(
   return {
     title,
     description,
-    alternates: { canonical: `/product/${product.id}` },
+    alternates: { canonical: productPath(product) },
     openGraph: {
       type: "website",
-      url: `/product/${product.id}`,
+      url: productPath(product),
       title: `${product.name} | Kafunda Wines & Spirits`,
       description,
       images: product.image_url ? [{ url: product.image_url, alt: product.name }] : [],
@@ -66,7 +67,7 @@ function productJsonLd(product: Product) {
     category: product.category.split(",")[0]?.trim() || undefined,
     offers: {
       "@type": "Offer",
-      url: `${SITE.url}/product/${product.id}`,
+      url: `${SITE.url}${productPath(product)}`,
       priceCurrency: "UGX",
       price: product.price_ugx,
       availability: product.in_stock
@@ -75,6 +76,27 @@ function productJsonLd(product: Product) {
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: SITE.name },
     },
+  };
+}
+
+/** schema.org BreadcrumbList — Home › Category › Product in search results. */
+function breadcrumbJsonLd(product: Product) {
+  const category = product.category.split(",")[0]?.trim();
+  const items = [
+    { name: "Home", url: SITE.url },
+    { name: "Shop", url: `${SITE.url}/shop` },
+    ...(category ? [{ name: category, url: `${SITE.url}/shop?category=${encodeURIComponent(category)}` }] : []),
+    { name: product.name, url: `${SITE.url}${productPath(product)}` },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.url,
+    })),
   };
 }
 
@@ -91,6 +113,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     // Real 404 status (not a 200 "not found" page) so search engines drop it.
     if (!product) notFound();
 
+    // Old /product/15509 links, and links from before a rename, land on the
+    // current name-based URL.
+    if (id !== productSlug(product)) permanentRedirect(productPath(product));
+
     const primaryCategory = product.category.split(',')[0].trim();
     const relatedProducts = previewProducts
         .filter((p) => p.id !== product.id && p.category.includes(primaryCategory))
@@ -102,6 +128,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 type="application/ld+json"
                 // JSON-LD must be raw JSON; "<" is escaped so product text can't break out of the tag.
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c") }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(product)).replace(/</g, "\\u003c") }}
             />
             <ProductDetailsClient product={product} relatedProducts={relatedProducts} />
         </>

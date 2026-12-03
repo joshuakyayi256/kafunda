@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms & Conditions",
   description:
     "Kafunda Wines & Spirits terms of service - including age verification, ordering, delivery, and responsible consumption policies.",

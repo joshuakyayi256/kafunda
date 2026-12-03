@@ -26,6 +26,8 @@ if both are active the second copy does nothing.
 
 Journeys → New Journey: entry = tag `cart_update` exists → wait 1 hour → if tag still exists,
 send "Your cart is waiting 🛒" linking to `https://kafundawines.com/cart/`.
+This Journey runs inside OneSignal, so the night rule below doesn't cover it: add a Wait Until /
+time window step there so it doesn't fire at night.
 The site sets the tag on add-to-cart and removes it on the order-received page.
 
 ## What runs automatically
@@ -34,13 +36,24 @@ The site sets the tag on add-to-cart and removes it on the order-received page.
 - Reminder emails after 1 h and 24 h with a "Complete my order" link that refills the cart.
 - Any processing/completed order with the same phone/email marks the cart recovered/converted.
 - Past customers who gave an email join the offers list; every email has one-click unsubscribe.
-- Email campaigns send 25 per minute (faster while the Email tab is open).
+- Email campaigns go out in small batches, never above the hourly and daily limits in Settings
+  (100 an hour, 300 a day to start). Set these a little under your email provider's limit. Whatever
+  is over waits in the queue. Cart reminders get first claim on the limit.
+- If the mail server refuses 3 emails in a row, sending pauses for an hour and carries on from the
+  same person, so nobody is skipped. The Email tab shows how much of the limit is used.
+- If yesterday's automatic email is still queued when today's is ready, today's replaces it.
 - Wrong emails are skipped: typos (gmial.com, gmail.con…), fake/placeholder addresses, domains that
   don't exist, and addresses the mail server refused. List + manual block in the Email tab.
-- Every automatic push sells one product: a random pick from each drink's best sellers, with its
-  photo and real price, a different drink each time. During Black November (1–30 Nov) and the
-  Christmas Sale (1–25 Dec) the push carries the sale's name. Only products with a real sale price
-  in WooCommerce mention a saving.
+- Every automatic push features one product from anywhere in the shop, sale or not, with its photo:
+  all the drinks plus soft and energy drinks, cocktail mixers, gift offers and party supplies.
+  Altar wine is left out so it never gets a joke.
+- The wording is picked by the time and day (morning, lunch, afternoon, evening, Friday evening,
+  weekends, Monday morning, month end). To add or change lines, edit `kafunda_mkt_copy()`.
+- "Black November" and "Christmas Sale" only appear on products with a real sale price in WooCommerce,
+  shown as was/now.
+- Pushes only go out between 08:00 and 21:30 Kampala time. Manual pushes set for the night move to
+  09:00 the next morning, night slots are removed on save, and a push expires at 22:00 so a phone
+  that was off doesn't get it in the middle of the night.
 - Ugandan holidays and special days keep their greeting and add a fitting bottle. Quiet days
   (Good Friday, Martyrs' Day, Eid) get one greeting, no products and no email.
 - App pushes open the app (no web link on phones); website pushes open the link.

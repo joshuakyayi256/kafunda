@@ -15,6 +15,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { cancelStalePesapalOrdersThrottled, saveTrackingIdOnOrder } from "@/lib/staleOrders";
 import { getProductsByIds } from "@/lib/api";
 import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery } from "@/lib/constants";
+import { orderNoteWithGift } from "@/lib/campaign";
 import { getDeliveryQuote, isInUganda, type DeliveryQuote } from "@/lib/delivery";
 
 // -- Constants --------------------------------------------------------------
@@ -387,7 +388,8 @@ async function createWooOrder(
       quantity: l.quantity,
     })),
     fee_lines: feeLines,
-    customer_note: customer.notes || "",
+    // Server-verified subtotal decides the festive gift, never the client.
+    customer_note: orderNoteWithGift(customer.notes, lines.reduce((sum, l) => sum + l.lineTotal, 0)),
     meta_data: metaData,
   };
 

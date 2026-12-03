@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Product } from "@/types";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 
 interface Props {
@@ -67,7 +67,7 @@ const ProductMarquee: React.FC<Props> = ({
               key={`${product.id}-${idx}`}
               className="mx-3 inline-flex w-50 shrink-0 flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-xl transition-shadow"
             >
-              <Link href={`/product/${product.id}`} className="relative block aspect-square bg-gray-50">
+              <Link href={productPath(product)} className="relative block aspect-square bg-gray-50">
                 <Image
                   src={product.image_url}
                   alt={product.name}
@@ -91,7 +91,7 @@ const ProductMarquee: React.FC<Props> = ({
                   {product.category.split(",")[0].trim()}
                 </p>
                 <Link
-                  href={`/product/${product.id}`}
+                  href={productPath(product)}
                   className="text-xs font-black text-zinc-900 leading-snug line-clamp-2 hover:text-primary-red transition-colors mb-2 whitespace-normal"
                 >
                   {product.name}

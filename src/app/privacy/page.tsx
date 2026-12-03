@@ -3,7 +3,9 @@ import { ShieldCheck, Lock, Eye, FileText } from "lucide-react";
 import { SITE } from "@/lib/constants";
 
 export const metadata = {
-    title: "Privacy Policy | Kafunda Wines & Spirits",
+    // The root layout template already appends "| Kafunda Wines & Spirits".
+    title: "Privacy Policy",
+    alternates: { canonical: "/privacy" },
     description: "Learn how Kafunda Wines & Spirits handles and protects your data.",
 };
 

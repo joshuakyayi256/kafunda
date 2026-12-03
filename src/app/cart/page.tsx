@@ -14,9 +14,10 @@ import {
   Loader2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import CompleteYourOrder from "@/components/shared/CompleteYourOrder";
+import GiftProgress from "@/components/shared/GiftProgress";
 
 const CartPage = () => {
   const { cart, removeFromCart, updateQuantity, itemsCount, subtotal, restoreCart } =
@@ -140,7 +141,7 @@ const CartPage = () => {
                         <span className="text-[10px] font-bold text-primary-red uppercase tracking-widest mb-1 block">
                           {item.category || item.brand}
                         </span>
-                        <Link href={`/product/${item.id}`} className="block">
+                        <Link href={productPath(item)} className="block">
                           <h3 className="text-lg font-bold text-zinc-900 leading-tight hover:text-primary-red transition-colors capitalize">
                             {item.name}
                           </h3>
@@ -214,6 +215,10 @@ const CartPage = () => {
             <h2 className="text-lg font-black uppercase tracking-widest mb-6">
               Order Summary
             </h2>
+
+            <div className="mb-5">
+              <GiftProgress subtotal={subtotal} showShopLink />
+            </div>
 
             <div className="space-y-4 mb-6">
               <div className="flex justify-between text-sm text-zinc-600 font-medium">

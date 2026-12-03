@@ -35,3 +35,64 @@ export const CAMPAIGNS: Campaign[] = [
 export function currentCampaign(now: number = Date.now()): Campaign | null {
   return CAMPAIGNS.find((c) => now >= c.start.getTime() && now <= c.end.getTime()) ?? null;
 }
+
+/* ── Spend-and-get gift ─────────────────────────────────────────────────────
+ * "Spend more. Get more!" — shop for UGX 50k+ and get a free Coffee Travel Mug.
+ * Shown on the hero, the cart and checkout, and stamped on qualifying orders
+ * (server-verified subtotal) so the packing team adds the mug. Outside the
+ * window nothing shows. To change the offer, edit only this object.
+ */
+export interface GiftPromo {
+  /** Goods subtotal (before delivery / online charge) that unlocks the gift. */
+  thresholdUgx: number;
+  giftName: string;
+  start: Date;
+  end: Date;
+  /** Poster artwork in /public/promo. */
+  posters: { src: string; alt: string; width: number; height: number }[];
+}
+
+export const GIFT_PROMO: GiftPromo = {
+  thresholdUgx: 50_000,
+  giftName: "Coffee Travel Mug",
+  start: new Date("2026-12-01T00:00:00+03:00"),
+  end: new Date("2026-12-31T23:59:59+03:00"),
+  posters: [
+    {
+      src: "/promo/festive-mug-red.jpg",
+      alt: "Kafunda festive season offer: shop for UGX 50k and above and get 1 free coffee travel mug",
+      width: 1024,
+      height: 1280,
+    },
+    {
+      src: "/promo/festive-mug-gold.jpg",
+      alt: "Festive Season Special at Kafunda WineStore: spend more, get more — free coffee travel mug on orders of 50k and above",
+      width: 1024,
+      height: 1280,
+    },
+  ],
+};
+
+/** The gift offer if it's running now, else null. */
+export function activeGiftPromo(now: number = Date.now()): GiftPromo | null {
+  const p = GIFT_PROMO;
+  return now >= p.start.getTime() && now <= p.end.getTime() ? p : null;
+}
+
+/** Does this goods subtotal earn the gift right now? */
+export function qualifiesForGift(goodsSubtotalUgx: number, now: number = Date.now()): boolean {
+  const p = activeGiftPromo(now);
+  return !!p && goodsSubtotalUgx >= p.thresholdUgx;
+}
+
+/**
+ * Order note with the gift line prepended when the (server-verified)
+ * subtotal qualifies — so whoever packs the order sees it first.
+ */
+export function orderNoteWithGift(customerNote: string | undefined, goodsSubtotalUgx: number): string {
+  const note = (customerNote || "").trim();
+  if (!qualifiesForGift(goodsSubtotalUgx)) return note;
+  // Plain ASCII on purpose — emoji have turned into mojibake on this stack.
+  const gift = `*** FREE GIFT: 1 x ${GIFT_PROMO.giftName} (festive promo - order over UGX ${GIFT_PROMO.thresholdUgx.toLocaleString("en-US")}). Please pack it. ***`;
+  return note ? `${gift}\n\n${note}` : gift;
+}

@@ -6,11 +6,20 @@ import Link from "next/link";
 import {
   ArrowLeft, CheckCircle, Loader2, ShieldCheck, Truck,
   MessageCircle, CreditCard, Package,
-  MapPin, User, ChevronRight,
+  MapPin, User, ChevronRight, ChevronDown, Gift, Clock, Lock,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
 import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE } from "@/lib/constants";
+import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
+import GiftProgress from "@/components/shared/GiftProgress";
+
+const PAYMENT_LOGOS = [
+  { src: "/payments/mtn-momo.jfif", alt: "MTN Mobile Money" },
+  { src: "/payments/airtel-money.png", alt: "Airtel Money" },
+  { src: "/payments/visa.png", alt: "Visa" },
+  { src: "/payments/mastercard.jfif", alt: "Mastercard" },
+];
 import LocationPicker, { PickedLocation } from "@/components/shared/LocationPicker";
 import PesapalModal, { cancelPesapalOrder } from "@/components/checkout/PesapalModal";
 import {
@@ -203,6 +212,8 @@ export default function CheckoutPage() {
   const [paidOnline, setPaidOnline] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [serverError, setServerError] = useState("");
+  const [giftWon, setGiftWon] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false); // mobile order summary
 
   const [form, setForm] = useState<FormData>({
     fullName: "", phone: "", email: "",
@@ -310,6 +321,8 @@ export default function CheckoutPage() {
 
   /** Everything that should happen once an order is real (COD placed or paid). */
   function recordSale(orderRef: string, value: number, wcOrderId?: number | string) {
+    // Captured before the cart is cleared — the success screen needs it.
+    setGiftWon(qualifiesForGift(subtotal));
     setConversionUserData(form.email, form.phone);
     trackPurchase(orderRef, value, cart);
     markCartConverted(wcOrderId ?? orderRef);
@@ -334,6 +347,12 @@ export default function CheckoutPage() {
       ? Math.round((subtotal + deliveryFee) * PESAPAL_SURCHARGE_RATE)
       : 0;
   const total = subtotal + deliveryFee + surcharge;
+
+  // Festive gift (display only — the server stamps it on the order).
+  const giftPromo = activeGiftPromo();
+  const giftUnlocked = qualifiesForGift(subtotal);
+  /** What the customer pays now (online) or on arrival (cash). */
+  const payableTotal = form.paymentMethod === "cod" ? subtotal + deliveryFee : total;
 
   // ── Validation ──────────────────────────────────────────────────────────────
   /** Validates the form. On failure, jumps to and focuses the first problem
@@ -585,6 +604,11 @@ export default function CheckoutPage() {
             <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order{freeDelivery ? " — your order qualifies for free delivery." : " and the delivery fee for your area."}</>
           )}
         </p>
+        {giftWon && giftPromo && (
+          <p className="-mt-4 mb-8 inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2 text-xs font-bold text-kafunda-crimson ring-1 ring-kafunda-crimson/15">
+            <Gift className="h-4 w-4" /> Your free {giftPromo.giftName} comes with this order
+          </p>
+        )}
         <a href={`https://wa.me/256785498279?text=Hi! I just ${paidOnline ? `paid for order ${orderNumber}` : `placed order ${orderNumber}`} on the Kafunda website.`}
           target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-4 w-full justify-center">
@@ -630,13 +654,72 @@ export default function CheckoutPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-36 lg:py-12">
 
         {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <Link href="/cart"
-            className="flex items-center gap-1.5 text-zinc-500 hover:text-black font-bold text-xs uppercase tracking-widest transition-colors">
-            <ArrowLeft className="h-4 w-4" /> Cart
-          </Link>
-          <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
-          <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Checkout</span>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <Link href="/cart"
+                className="flex items-center gap-1.5 text-zinc-500 hover:text-black font-bold text-xs uppercase tracking-widest transition-colors">
+                <ArrowLeft className="h-4 w-4" /> Cart
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
+              <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Checkout</span>
+            </div>
+            <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">Almost there!</h1>
+            <p className="text-sm font-medium text-zinc-500">3 quick steps — about a minute.</p>
+          </div>
+          {/* Reassurance, right where doubt starts */}
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-bold text-zinc-600">
+            <li className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-kafunda-green" /> Delivered in 1–2 hrs</li>
+            <li className="inline-flex items-center gap-1.5"><Package className="h-3.5 w-3.5 text-kafunda-green" /> Cash on delivery available</li>
+            <li className="inline-flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-kafunda-green" /> Secure payment</li>
+          </ul>
+        </div>
+
+        {/* Phones: what they're buying, up front (the full summary is at the bottom). */}
+        <div className="mb-5 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:hidden">
+          <button
+            type="button"
+            onClick={() => setSummaryOpen((o) => !o)}
+            aria-expanded={summaryOpen}
+            aria-controls="mobile-order-summary"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+          >
+            <span className="flex items-center gap-2 text-xs font-bold text-zinc-700">
+              <span className="flex -space-x-2">
+                {cart.slice(0, 3).map((item) => (
+                  <span key={item.id} className="relative h-8 w-8 overflow-hidden rounded-full border-2 border-white bg-gray-50">
+                    <Image src={item.image_url} alt="" fill sizes="32px" className="object-contain p-0.5" />
+                  </span>
+                ))}
+              </span>
+              {summaryOpen ? "Hide" : "Show"} order ({itemsCount} item{itemsCount === 1 ? "" : "s"})
+              <ChevronDown className={`h-4 w-4 transition-transform ${summaryOpen ? "rotate-180" : ""}`} />
+            </span>
+            <span className="text-base font-black text-kafunda-green">{formatUGX(payableTotal)}</span>
+          </button>
+          {summaryOpen && (
+            <div id="mobile-order-summary" className="space-y-3 border-t border-gray-100 px-4 py-3">
+              {cart.map((item) => (
+                <div key={item.id} className="flex items-center gap-3">
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                    <Image src={item.image_url} alt={item.name} fill sizes="44px" className="object-contain p-1" />
+                  </div>
+                  <p className="min-w-0 flex-1 text-xs font-bold text-zinc-900 line-clamp-1">
+                    {item.quantity} × {item.name}
+                  </p>
+                  <p className="shrink-0 text-xs font-black text-zinc-900">{formatUGX(item.price_ugx * item.quantity)}</p>
+                </div>
+              ))}
+              <Link href="/cart" className="inline-block text-[11px] font-bold text-kafunda-green hover:underline">
+                Edit cart
+              </Link>
+            </div>
+          )}
+          {giftPromo && (
+            <div className="border-t border-gray-100 p-3">
+              <GiftProgress subtotal={subtotal} showShopLink />
+            </div>
+          )}
         </div>
 
         {/* Unfinished payment from an earlier attempt — one tap back into it. */}
@@ -789,10 +872,10 @@ export default function CheckoutPage() {
                           ? "Pay for your items and delivery now — nothing to settle on arrival."
                           : "Pay for your items now. Delivery is settled separately on the confirmation call."}
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {["MTN MoMo", "Airtel Money", "Visa", "Mastercard"].map((b) => (
-                          <span key={b} className="text-[9px] font-black uppercase tracking-wider bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded">
-                            {b}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {PAYMENT_LOGOS.map((l) => (
+                          <span key={l.alt} className="flex h-7 w-11 items-center justify-center rounded-md border border-gray-100 bg-white p-0.5">
+                            <Image src={l.src} alt={l.alt} width={40} height={24} className="h-full w-auto object-contain" />
                           </span>
                         ))}
                       </div>
@@ -811,7 +894,7 @@ export default function CheckoutPage() {
                         <Package className={`h-4 w-4 ${form.paymentMethod === "cod" ? "text-zinc-800" : "text-gray-400"}`} />
                         <p className="text-sm font-bold text-zinc-900">Cash on Delivery</p>
                       </div>
-                      <p className="text-xs text-zinc-500">Pay for items plus delivery in cash when your order arrives.</p>
+                      <p className="text-xs text-zinc-500">Pay for items plus delivery in cash when your order arrives. No extra charge.</p>
                     </div>
                   </label>
                 </div>
@@ -843,7 +926,26 @@ export default function CheckoutPage() {
                       </p>
                     </div>
                   ))}
+                  {giftUnlocked && giftPromo && (
+                    <div className="flex items-center gap-3">
+                      <div className="flex w-12 h-12 shrink-0 items-center justify-center rounded-lg bg-red-50 border border-kafunda-crimson/15">
+                        <Gift className="h-5 w-5 text-kafunda-crimson" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-zinc-900 line-clamp-1">{giftPromo.giftName}</p>
+                        <p className="text-[10px] text-kafunda-crimson font-semibold mt-0.5">Festive gift</p>
+                      </div>
+                      <p className="text-xs font-black text-kafunda-crimson shrink-0 uppercase">Free</p>
+                    </div>
+                  )}
                 </div>
+
+                {/* Festive gift progress */}
+                {giftPromo && !giftUnlocked && (
+                  <div className="hidden px-6 pt-4 lg:block">
+                    <GiftProgress subtotal={subtotal} showShopLink />
+                  </div>
+                )}
 
                 {/* Totals */}
                 <div className="px-6 py-4 space-y-3 border-b border-gray-100">
@@ -878,9 +980,11 @@ export default function CheckoutPage() {
                   )}
 
                   <div className="flex justify-between items-baseline pt-2 border-t border-gray-100">
-                    <span className="text-sm font-bold uppercase tracking-widest text-zinc-500">Total Due Now</span>
+                    <span className="text-sm font-bold uppercase tracking-widest text-zinc-500">
+                      {form.paymentMethod === "cod" ? "Pay on Delivery" : "Total Due Now"}
+                    </span>
                     <span className="text-2xl font-black text-kafunda-green">
-                      {formatUGX(form.paymentMethod === "cod" ? subtotal : total)}
+                      {formatUGX(payableTotal)}
                     </span>
                   </div>
                 </div>
@@ -945,10 +1049,26 @@ export default function CheckoutPage() {
                     </p>
                   )}
 
-                  <div className="mt-5 flex items-center justify-center gap-1.5 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                    <ShieldCheck className="h-4 w-4 text-success-green" />
-                    Secure &amp; Encrypted
+                  <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                    {[
+                      { Icon: ShieldCheck, text: "Secure & encrypted" },
+                      { Icon: Truck, text: "1–2 hr delivery" },
+                      { Icon: MessageCircle, text: "Help on WhatsApp" },
+                    ].map(({ Icon, text }) => (
+                      <div key={text} className="flex flex-col items-center gap-1 rounded-lg bg-gray-50 px-1 py-2">
+                        <Icon className="h-4 w-4 text-success-green" />
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-zinc-500 leading-tight">{text}</span>
+                      </div>
+                    ))}
                   </div>
+                  <a
+                    href="https://wa.me/256785498279?text=Hi%20Kafunda!%20I%20need%20help%20with%20my%20order%20on%20the%20website."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block text-center text-[11px] font-bold text-zinc-500 hover:text-kafunda-green"
+                  >
+                    Stuck? Chat with us — we&apos;ll take your order on WhatsApp.
+                  </a>
                 </div>
               </div>
             </div>
@@ -965,7 +1085,12 @@ export default function CheckoutPage() {
             <button type="submit" disabled={isSubmitting || !idempotencyKey}
               className={`w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider shadow-md text-white disabled:opacity-70
                 ${form.paymentMethod === "cod" ? "bg-zinc-900 hover:bg-black" : "bg-kafunda-green hover:bg-kafunda-green-deep"}`}>
-              <span>{formatUGX(form.paymentMethod === "cod" ? subtotal + deliveryFee : total)}</span>
+              <span className="flex flex-col items-start leading-tight">
+                <span>{formatUGX(payableTotal)}</span>
+                {giftUnlocked && (
+                  <span className="text-[9px] font-bold normal-case tracking-normal text-white/80">+ free {giftPromo?.giftName.toLowerCase()}</span>
+                )}
+              </span>
               <span className="flex items-center gap-2">
                 {isSubmitting ? (
                   <><Loader2 className="h-5 w-5 animate-spin" /> {form.paymentMethod === "pesapal" ? "Opening…" : "Placing…"}</>

@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Clock, MessageCircle, Plus } from "lucide-react";
 import { Product } from "@/types";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { CONTACT, DELIVERY } from "@/lib/constants";
 import { nextKampalaMidnight } from "@/lib/dailyPicks";
 import { useCart } from "@/context/CartContext";
@@ -42,7 +42,7 @@ function NewPicksCountdown() {
   );
 }
 
-function PickCard({ product }: { product: Product }) {
+export function PickCard({ product }: { product: Product }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
   // Only a real sale price in WooCommerce earns a saving badge.
@@ -61,7 +61,7 @@ function PickCard({ product }: { product: Product }) {
           Save {formatUGX(saving)}
         </span>
       )}
-      <Link href={`/product/${product.id}`} className="block">
+      <Link href={productPath(product)} className="block">
         <div className="relative aspect-square w-full">
           <Image
             src={product.image_url}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Eye, Check } from "lucide-react";
 import { Product } from "@/types";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import QuickViewModal from "@/components/shared/QuickViewModal";
 
@@ -71,7 +71,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                 {/* Image — fixed square box; identical height on every card */}
                 <div className={`relative aspect-square overflow-hidden shrink-0 ${imgLoaded ? "bg-white" : "shimmer"}`}>
                     <Link
-                        href={`/product/${product.id}`}
+                        href={productPath(product)}
                         className="absolute inset-0 z-10"
                         aria-label={product.name}
                         onClick={() => trackView(product)}
@@ -135,7 +135,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                     </p>
 
                     <Link
-                        href={`/product/${product.id}`}
+                        href={productPath(product)}
                         onClick={() => trackView(product)}
                         className="mb-2"
                     >

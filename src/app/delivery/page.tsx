@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Truck, Clock, MapPin, ArrowRight, ShieldCheck, RotateCcw } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/delivery" },
   title: "Delivery Policy",
   description:
     "Kafunda Wines & Spirits delivery information — areas covered, fees, timing, and our returns policy.",

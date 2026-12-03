@@ -1,6 +1,6 @@
 // src/lib/api.ts
 import { Product } from "@/types";
-import { decodeEntities } from "@/lib/utils";
+import { decodeEntities, productIdFromParam } from "@/lib/utils";
 import { detectBrand } from "@/lib/brands";
 import fallbackProducts from "@/data/products.json";
 import catalogueSnapshot from "@/data/catalogue-snapshot.json";
@@ -465,7 +465,9 @@ export async function getProductsPreview(limit: number = 8): Promise<Product[]> 
  * Also uses the `products?include=` query form rather than `products/{id}`,
  * which the WAF has been observed blocking.
  */
-export async function getProductBySlug(idOrSlug: string): Promise<Product | null> {
+export async function getProductBySlug(param: string): Promise<Product | null> {
+  // Product URLs end in the Woo id; anything else is treated as a Woo slug.
+  const idOrSlug = productIdFromParam(param) ?? param;
   const isNumericId = /^\d+$/.test(idOrSlug);
 
   const endpoint = isNumericId

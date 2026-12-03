@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { X, ShoppingBag, Star, ArrowRight } from "lucide-react";
 import { Product } from "@/types";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import { useScrollLock } from "@/lib/useScrollLock";
 
@@ -140,7 +140,7 @@ export default function QuickViewModal({ product, onClose }: Props) {
                     Add to Cart
                   </button>
                   <Link
-                    href={`/product/${product.id}`}
+                    href={productPath(product)}
                     onClick={onClose}
                     className="flex items-center justify-center gap-2 border-2 border-gray-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
                   >

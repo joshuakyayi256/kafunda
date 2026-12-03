@@ -16,7 +16,32 @@ import DealsGrid from "@/components/home/DealsGrid";
 import TrustStrip from "@/components/home/TrustStrip";
 import WhatsAppBand from "@/components/home/WhatsAppBand";
 import { getAllProducts } from "@/lib/api";
-import { currentCampaign } from "@/lib/campaign";
+import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
+import FestiveHero from "@/components/home/FestiveHero";
+import FestivePromoBand from "@/components/home/FestivePromoBand";
+import type { Metadata } from "next";
+import { SITE } from "@/lib/constants";
+
+/** Homepage SEO — seasonal while the festive offer runs, evergreen otherwise. */
+export function generateMetadata(): Metadata {
+  const promo = activeGiftPromo();
+  const title = promo
+    ? "Christmas Drinks Delivery in Kampala | Wine, Whisky & Champagne | Kafunda"
+    : "Kafunda Wines & Spirits | Premium Liquor Delivery in Kampala";
+  const description = promo
+    ? `Order Christmas wine, whisky, champagne & spirits online in Kampala, delivered in 1–2 hours. Shop for UGX ${promo.thresholdUgx / 1000}k+ and get a FREE ${promo.giftName}. Pay by Mobile Money, card or cash.`
+    : "Kampala's premium online liquor store. Shop 500+ wines, whiskies, gins and spirits with 1–2 hour delivery. Pay by Mobile Money, card or cash on delivery.";
+  const image = promo
+    ? { url: promo.posters[0].src, width: promo.posters[0].width, height: promo.posters[0].height, alt: promo.posters[0].alt }
+    : { url: "/kafunda-logo-full.png", alt: SITE.name };
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", url: "/", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
 import { kampalaDay, pickDailyProducts } from "@/lib/dailyPicks";
 import { Product } from "@/types";
 
@@ -49,6 +74,7 @@ export default async function Home() {
   });
   const catalogueEmpty = products.length === 0;
   const campaign = currentCampaign();
+  const giftPromo = activeGiftPromo();
 
   const sellable = products.filter((p) => p.in_stock && p.price_ugx > 0 && p.image_url);
 
@@ -89,13 +115,15 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-kafunda-bone">
-      {dailyPicks.length === 4 ? (
+      {giftPromo ? (
+        <FestiveHero picks={dailyPicks.length === 4 ? dailyPicks : []} promo={giftPromo} saleEnds={campaign?.endsLabel} />
+      ) : dailyPicks.length === 4 ? (
         <DailyPicksHero picks={dailyPicks} saleName={campaign?.name} saleEnds={campaign?.endsLabel} />
       ) : (
         <Hero />
       )}
 
-      <QuickCategories />
+      <QuickCategories festive={!!giftPromo} />
 
       {/* Empty-catalogue notice (only when Woo is briefly unreachable) */}
       {catalogueEmpty && (
@@ -151,6 +179,8 @@ export default async function Home() {
 
       <CategoryShelf title="Whiskies & Bourbons" accentWord="Whiskies" products={whiskies} viewAllHref="/shop?category=Whiskys" />
       <CategoryShelf title="Beers & Ciders" accentWord="Beers" products={beers} viewAllHref="/shop?category=Beers" />
+
+      {giftPromo && <FestivePromoBand promo={giftPromo} />}
 
       <WhatsAppBand campaign={campaign?.name} />
 

@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, MessageCircle, Clock } from "lucide-react";
 import { CONTACT } from "@/lib/constants";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact Us",
   description:
     "Get in touch with Kafunda Wines & Spirits. Reach us via WhatsApp, phone, or email — or visit us on Mpererwe, Lusanja-Kiteezi Road, Kampala.",

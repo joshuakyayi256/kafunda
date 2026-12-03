@@ -8,22 +8,36 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Search, ShoppingCart, X, MessageCircle,
   Flame, Sparkles, Home, Store, Menu,
-  Zap, ArrowRight, User, Loader2, Truck, Clock,
+  Zap, ArrowRight, User, Loader2, Truck, Clock, Gift,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useScrollLock } from "@/lib/useScrollLock";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
+import { FREE_DELIVERY } from "@/lib/constants";
+import { activeGiftPromo } from "@/lib/campaign";
 
 // Config
 const SALE_END = new Date("2026-04-30T23:59:59");
 
 // Announcement ticker. Each item pairs a lucide icon with a message -- NO emoji
 // (unicode emoji was corrupting into mojibake on save). Icons are real SVGs.
-const TICKER = [
+const BASE_TICKER = [
   { Icon: Zap, text: "1-2 Hour Delivery across Kampala" },
-  { Icon: Truck, text: "Free Delivery on orders over UGX 200,000" },
+  { Icon: Truck, text: FREE_DELIVERY.label },
   { Icon: MessageCircle, text: "Order directly via WhatsApp: +256 785 498 279" },
 ];
+
+// Festive gift leads the ticker while it runs (lib/campaign.ts).
+const giftPromo = activeGiftPromo();
+const TICKER = giftPromo
+  ? [
+      {
+        Icon: Gift,
+        text: `Shop for UGX ${giftPromo.thresholdUgx / 1000}k+ and get a FREE ${giftPromo.giftName}`,
+      },
+      ...BASE_TICKER,
+    ]
+  : BASE_TICKER;
 
 // Top-bar categories -- NO emoji (encoding-safe). category= values match the
 // real WooCommerce names; the shop page also normalises spaces/hyphens.
@@ -337,7 +351,7 @@ const Navbar = () => {
   const selectSuggestion = (s: SearchSuggestion) => {
     closeAll();
     setSearchValue("");
-    router.push(`/product/${s.id}`);
+    router.push(productPath(s));
   };
 
   const totalRows = suggestions.length > 0 ? suggestions.length + 1 : 0;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About Us",
   description:
     "Learn about Kafunda Wines & Spirits — Uganda's premier destination for curated wines, whiskies, and spirits delivered across Kampala.",

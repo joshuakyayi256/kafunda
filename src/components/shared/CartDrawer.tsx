@@ -17,8 +17,9 @@ import { usePathname } from "next/navigation";
 import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useScrollLock } from "@/lib/useScrollLock";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import { DELIVERY_FEE, qualifiesForFreeDelivery } from "@/lib/constants";
+import GiftProgress from "@/components/shared/GiftProgress";
 
 export default function CartDrawer() {
     const {
@@ -94,6 +95,9 @@ export default function CartDrawer() {
                     </button>
                 </div>
 
+                {/* Festive gift progress (spend 50k → free mug) */}
+                {cart.length > 0 && <GiftProgress subtotal={subtotal} variant="bar" />}
+
                 {/* Free delivery progress */}
                 {cart.length > 0 && (
                     <div className="px-4 sm:px-6 py-3 bg-kafunda-green-tint/60 border-b border-kafunda-green/10">
@@ -134,7 +138,7 @@ export default function CartDrawer() {
                             {[...cart].reverse().map((item) => (
                                 <li key={item.id} className="flex gap-3">
                                     <Link
-                                        href={`/product/${item.id}`}
+                                        href={productPath(item)}
                                         onClick={closeCart}
                                         className="relative w-18 h-18 bg-gray-50 rounded-xl border border-gray-100 shrink-0 overflow-hidden"
                                     >

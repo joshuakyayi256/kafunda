@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/context/ToastContext";
@@ -59,6 +59,46 @@ const STORE_JSON_LD = {
   })),
 };
 
+/**
+ * WebSite + Organization — lets Google show the brand name, logo and a
+ * sitelinks search box that searches the shop directly.
+ */
+const SITE_JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE.name,
+    alternateName: ["Kafunda Wines", "Kafunda WineStore"],
+    url: SITE_URL,
+    inLanguage: "en-UG",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/shop?search={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE.name,
+    url: SITE_URL,
+    logo: `${SITE_URL}/kafunda-logo-full.png`,
+    email: CONTACT.email,
+    sameAs: Object.values(SOCIAL),
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: CONTACT.phoneDial,
+      contactType: "customer service",
+      areaServed: "UG",
+      availableLanguage: ["English"],
+    },
+  },
+];
+
+export const viewport: Viewport = {
+  themeColor: "#228f22",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -71,9 +111,16 @@ export const metadata: Metadata = {
     "wine delivery kampala", "whisky uganda", "spirits delivery", "kafunda wines",
     "alcohol delivery kampala", "buy wine online uganda", "liquor store kampala",
     "gin uganda", "champagne kampala", "beer delivery kampala",
+    "christmas drinks kampala", "christmas wine uganda", "festive season offers kampala",
+    "online liquor store uganda", "whisky price in uganda",
   ],
   authors: [{ name: "Kafunda Wines & Spirits" }],
-  alternates: { canonical: "/" },
+  applicationName: "Kafunda WineStore",
+  category: "shopping",
+  formatDetection: { telephone: true },
+  // No canonical here: a root canonical is inherited by every page that
+  // doesn't set its own, which told Google /shop, /about, etc. were copies
+  // of the homepage. Each page declares its own canonical instead.
   robots: {
     index: true,
     follow: true,
@@ -121,6 +168,10 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(STORE_JSON_LD).replace(/</g, "\\u003c") }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD).replace(/</g, "\\u003c") }}
         />
         <ToastProvider>
           <CartProvider>

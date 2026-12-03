@@ -13,16 +13,38 @@ import { smartSearch } from "@/lib/search-intent";
 import { matchesBrand } from "@/lib/brands";
 import { CONTACT } from "@/lib/constants";
 
-export const metadata: Metadata = {
-    title: "Shop All Products",
-    description:
-        "Browse Kafunda's full collection of 500+ premium wines, whiskies, gins, tequilas, and spirits. Fast delivery across Kampala.",
-    openGraph: {
-        title: "Shop All Products | Kafunda Wines & Spirits",
-        description:
-            "Browse 500+ premium wines, whiskies, gins, tequilas, and spirits. Fast delivery across Kampala.",
-    },
-};
+/**
+ * Category pages are real landing pages ("buy whisky online uganda"), so each
+ * gets its own title and a self-canonical. Search, price, brand and page-2+
+ * variants are near-duplicates: noindex them (links still followed) and point
+ * the canonical at the clean category/shop URL.
+ */
+export async function generateMetadata({
+    searchParams,
+}: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}): Promise<Metadata> {
+    const params = await searchParams;
+    const category = typeof params.category === "string" && params.category !== "All" ? params.category : null;
+    const isVariant = ["search", "brand", "filter", "minPrice", "maxPrice"].some((k) => params[k] !== undefined)
+        || (typeof params.page === "string" && params.page !== "1");
+
+    const canonical = category ? `/shop?category=${encodeURIComponent(category)}` : "/shop";
+    const title = category
+        ? `Buy ${category} Online in Uganda — Prices & Delivery in Kampala`
+        : "Shop Wines, Spirits & Beer Online in Uganda";
+    const description = category
+        ? `Shop ${category.toLowerCase()} at the best prices in Uganda. Order online from Kafunda Wines & Spirits for 1–2 hour delivery across Kampala — pay by Mobile Money, card or cash on delivery.`
+        : "Browse 500+ wines, whiskies, gins, tequilas, beers and spirits at Kafunda. 1–2 hour delivery across Kampala — pay by Mobile Money, card or cash on delivery.";
+
+    return {
+        title,
+        description,
+        alternates: { canonical },
+        robots: isVariant ? { index: false, follow: true } : undefined,
+        openGraph: { title: `${title} | Kafunda Wines & Spirits`, description, url: canonical },
+    };
+}
 
 export default async function ShopPage({
     searchParams,

@@ -16,6 +16,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProductsByIds } from "@/lib/api";
 import { qualifiesForFreeDelivery } from "@/lib/constants";
+import { orderNoteWithGift } from "@/lib/campaign";
 import { getDeliveryQuote, isInUganda, type DeliveryQuote } from "@/lib/delivery";
 
 // -- Constants --------------------------------------------------------------
@@ -280,7 +281,8 @@ export async function POST(request: NextRequest) {
             total: deliveryFee.toString(),
           }]
         : [],
-      customer_note: payload.customer.notes || "",
+      // Server-verified subtotal decides the festive gift, never the client.
+      customer_note: orderNoteWithGift(payload.customer.notes, subtotal),
       meta_data: metaData,
     };
 
