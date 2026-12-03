@@ -305,8 +305,90 @@ function SearchSuggestionsList({
   );
 }
 
-// Rotating search hint: "Search whisky..." → "Search wine..." → ...
+// Deals running right now (lib/campaign.ts). Shown in the search hint and in
+// the "Deals going on now" panel when the search box is opened empty.
+interface Deal {
+  Icon: typeof Zap;
+  title: string;
+  sub: string;
+  href: string;
+  /** Short line for the rotating search hint. */
+  hint: string;
+}
+
+const DEALS: Deal[] = [
+  ...(giftPromo
+    ? [{
+        Icon: Gift,
+        title: `FREE ${giftPromo.giftName}`,
+        sub: `On every order of UGX ${giftPromo.thresholdUgx / 1000}k and above`,
+        href: "/shop",
+        hint: `Free ${giftPromo.giftName.toLowerCase()} on ${giftPromo.thresholdUgx / 1000}k+`,
+      }]
+    : []),
+  ...(saleCampaign
+    ? [{
+        Icon: Sparkles,
+        title: `${saleCampaign.name} offers`,
+        sub: `Bottles on sale now. ${saleCampaign.endsLabel}`,
+        href: "/shop?filter=offers",
+        hint: `${saleCampaign.name}: ${saleCampaign.endsLabel.toLowerCase()}`,
+      }]
+    : []),
+  {
+    Icon: Zap,
+    title: "Great bottles under 50k",
+    sub: "Wines, spirits and more for less",
+    href: "/shop?maxPrice=50000",
+    hint: "Great bottles under 50k",
+  },
+  {
+    Icon: Truck,
+    title: "Free delivery",
+    sub: FREE_DELIVERY.label.replace(/^Free delivery /, "").replace(/^on /, "On "),
+    href: "/shop",
+    hint: FREE_DELIVERY.shortLabel,
+  },
+];
+
+function DealsPanel({ onPick }: { onPick: () => void }) {
+  return (
+    <div className="p-2">
+      <p className="px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-[0.18em] text-kafunda-crimson">
+        Deals going on now
+      </p>
+      {DEALS.map((d) => (
+        <Link
+          key={d.title}
+          href={d.href}
+          onClick={onPick}
+          className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-red-50"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-kafunda-crimson">
+            <d.Icon className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-zinc-900">{d.title}</span>
+            <span className="block truncate text-xs text-zinc-500">{d.sub}</span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-zinc-300" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// Rotating search hint: "Search whisky..." → "Search wine..." → a deal → ...
 const SEARCH_WORDS = ["whisky", "wine", "gin", "champagne", "beer", "vodka", "cognac", "tequila"];
+
+/** Drink words with a live deal after every second word. */
+type HintItem = { kind: "word"; text: string } | { kind: "deal"; text: string };
+const HINT_ITEMS: HintItem[] = SEARCH_WORDS.flatMap((w, idx) => {
+  const items: HintItem[] = [{ kind: "word", text: w }];
+  const deal = DEALS[Math.floor(idx / 2) % DEALS.length];
+  if (idx % 2 === 1 && deal) items.push({ kind: "deal", text: deal.hint });
+  return items;
+});
 
 function AnimatedSearchHint({ className = "" }: { className?: string }) {
   const [i, setI] = useState(0);
@@ -314,28 +396,39 @@ function AnimatedSearchHint({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     if (reduceMotion) return;
-    const id = setInterval(() => setI((n) => (n + 1) % SEARCH_WORDS.length), 2200);
-    return () => clearInterval(id);
-  }, [reduceMotion]);
+    // Deals stay up a little longer — they take longer to read.
+    const ms = HINT_ITEMS[i].kind === "deal" ? 3200 : 2200;
+    const t = setTimeout(() => setI((n) => (n + 1) % HINT_ITEMS.length), ms);
+    return () => clearTimeout(t);
+  }, [i, reduceMotion]);
+
+  const item = HINT_ITEMS[i];
 
   return (
-    <span aria-hidden className={`pointer-events-none absolute inset-y-0 flex items-center gap-1 overflow-hidden text-zinc-400 ${className}`}>
-      Search
-      <span className="relative inline-flex h-6 items-center overflow-hidden">
+    <span aria-hidden className={`pointer-events-none absolute inset-y-0 flex items-center overflow-hidden whitespace-nowrap text-zinc-400 ${className}`}>
+      <span className="relative inline-flex h-6 min-w-0 items-center overflow-hidden">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
-            key={SEARCH_WORDS[i]}
+            key={item.text}
             initial={{ y: "100%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "-100%", opacity: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-block font-semibold text-kafunda-green"
+            className="inline-flex min-w-0 items-center gap-1"
           >
-            {SEARCH_WORDS[i]}
+            {item.kind === "word" ? (
+              <>
+                Search <span className="font-semibold text-kafunda-green">{item.text}</span>...
+              </>
+            ) : (
+              <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-kafunda-crimson">
+                <Gift className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{item.text}</span>
+              </span>
+            )}
           </motion.span>
         </AnimatePresence>
       </span>
-      ...
     </span>
   );
 }
@@ -521,7 +614,7 @@ const Navbar = () => {
                 aria-label="Search products"
                 className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-transparent text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
               />
-              {!searchValue && <AnimatedSearchHint className="left-11 text-sm" />}
+              {!searchValue && <AnimatedSearchHint className="left-11 right-28 text-sm" />}
               {searchValue && (
                 <button
                   type="button"
@@ -539,6 +632,11 @@ const Navbar = () => {
                 <Search className="h-3.5 w-3.5" /> Search
               </button>
 
+              {desktopOpen && query.length < 2 && (
+                <div className="absolute top-13 left-0 right-0 z-50 bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+                  <DealsPanel onPick={closeAll} />
+                </div>
+              )}
               {desktopOpen && query.length >= 2 && (
                 <div
                   id="navbar-search-suggestions"
@@ -758,7 +856,7 @@ const Navbar = () => {
                     aria-label="Search products"
                     className="w-full h-12 pl-12 pr-4 text-base bg-white border border-zinc-200 rounded-full placeholder:text-transparent text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors"
                   />
-                  {!searchValue && <AnimatedSearchHint className="left-12 text-base" />}
+                  {!searchValue && <AnimatedSearchHint className="left-12 right-4 text-base" />}
                 </div>
                 <button
                   type="button"
@@ -784,7 +882,11 @@ const Navbar = () => {
                   </div>
                 </div>
               ) : (
-                <div className="max-w-3xl mx-auto px-4 pb-4 flex flex-wrap gap-2">
+                <div className="max-w-3xl mx-auto px-4 pb-4 space-y-3">
+                <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
+                  <DealsPanel onPick={closeAll} />
+                </div>
+                <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map((cat) => (
                     <Link
                       key={cat.label}
@@ -795,6 +897,7 @@ const Navbar = () => {
                       {cat.label}
                     </Link>
                   ))}
+                </div>
                 </div>
               )}
             </motion.div>

@@ -578,6 +578,25 @@ function kafunda_mkt_mark_order($order_id) {
     // Customers who gave an email join the offers list (never re-adds someone who unsubscribed).
     if ($email) kafunda_mkt_add_subscriber($email, $order->get_billing_first_name(), $order->get_billing_phone(), 'order', false);
 }
+/**
+ * Festive gift on orders placed anywhere (kafundawines.com, the app, wp-admin): a private
+ * note tells whoever packs the order to add the mug. shop.kafundawines.com already writes
+ * "FREE GIFT" into the customer note, so those orders aren't noted twice.
+ */
+function kafunda_mkt_gift_note($order_id) {
+    $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
+    if (!$order || $order->get_meta('_kafunda_gift_noted')) return;
+    $created = $order->get_date_created();
+    $gift = kafunda_mkt_gift($created ? new DateTime('@' . $created->getTimestamp()) : new DateTime('now'));
+    if (!$gift || (float) $order->get_subtotal() < $gift['min']) return;
+    if (stripos((string) $order->get_customer_note(), 'FREE GIFT') === false) {
+        $order->add_order_note('FREE GIFT: 1 x ' . $gift['gift'] . ' (festive promo, order over ' . kafunda_mkt_ugx($gift['min']) . '). Please pack it.');
+    }
+    $order->update_meta_data('_kafunda_gift_noted', 1);
+    $order->save();
+}
+add_action('woocommerce_new_order', 'kafunda_mkt_gift_note', 30);
+
 add_action('woocommerce_new_order', 'kafunda_mkt_mark_order', 20);
 add_action('woocommerce_order_status_processing', 'kafunda_mkt_mark_order', 20);
 add_action('woocommerce_order_status_completed', 'kafunda_mkt_mark_order', 20);
@@ -993,6 +1012,28 @@ function kafunda_mkt_campaign(DateTime $at) {
     return null;
 }
 
+/**
+ * Spend-and-get gift running on a date, or null. Keep in step with GIFT_PROMO in
+ * src/lib/campaign.ts (same dates, threshold and gift), so pushes promise exactly
+ * what checkout gives.
+ */
+function kafunda_mkt_gift(DateTime $at) {
+    $gifts = [
+        ['gift' => 'Coffee Travel Mug', 'min' => 50000, 'from' => '2026-12-01', 'to' => '2026-12-31'],
+    ];
+    $d = (clone $at)->setTimezone(kafunda_mkt_tz())->format('Y-m-d');
+    foreach ($gifts as $g) if ($d >= $g['from'] && $d <= $g['to']) return $g;
+    return null;
+}
+
+/** "50k" for 50000. */
+function kafunda_mkt_k($n) { return rtrim(rtrim(number_format($n / 1000, 1), '0'), '.') . 'k'; }
+
+/** Short promise added to pushes while the gift runs. */
+function kafunda_mkt_gift_tag(array $g) {
+    return '🎁 Free ' . strtolower($g['gift']) . ' on orders of UGX ' . kafunda_mkt_k($g['min']) . '+.';
+}
+
 /** Drinks to try for slot $i, best first. Special days stick to the drinks that fit the occasion. */
 function kafunda_mkt_slot_themes(array $plan, $i) {
     $list = kafunda_mkt_offer_rotation();
@@ -1336,6 +1377,16 @@ function kafunda_mkt_copy() {
             ["End of month energy", "You worked for this. {short}, {price}."],
             ["Mobile Money feeling heavy?", "We can help with that. {short}, {price}."],
         ],
+        // ---- festive gift (kafunda_mkt_gift): every other push leads with it while it runs.
+        // {gift} gift name, {min} threshold like "50k". Only promise what checkout really gives.
+        'gift' => [
+            ["Spend more, get more 🎁", "Shop for UGX {min}+ and a {gift} comes free. Start with {short}, {price}."],
+            ["Free {gift}? Yes please ☕", "Orders of UGX {min} and up get one free. Start with {short}, {price}."],
+            ["This festive season, we're giving", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
+            ["Your morning coffee wants this", "A free {gift} on orders of UGX {min}+. Add {short}, {price}."],
+            ["Hit {min}, get a gift 🎄", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
+            ["The mug is free. The drinks aren't 😄", "Order UGX {min}+ and the {gift} is on us. {short}, {price}."],
+        ],
         // ---- real price cuts only: the one place the sale's name appears
         'sale' => [
             ["{deal} did something nice {emoji}", "{short} was {was}, now {price}. We checked twice."],
@@ -1441,11 +1492,14 @@ function kafunda_mkt_time_key(DateTime $at) {
  * Picks the line for a push: the first group with something not used lately, at random
  * inside the group. Remembers the last 24 (about 6 days at 4 pushes a day).
  */
-function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale) {
+function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = false) {
     $copy = kafunda_mkt_copy();
     $shelf = $copy['themes'][$theme] ?? [];
     if ($on_sale) {
+        // A real price cut is the strongest line; the gift still rides along as a tag.
         $groups = [$copy['sale']];
+    } elseif ($gift_first) {
+        $groups = [$copy['gift']];
     } elseif ($theme === 'party' || $theme === 'bundle') {
         // Not a plain drink, so the general lines don't fit: these use their own at any hour.
         $groups = [$shelf];
@@ -1490,6 +1544,7 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
 
     $sp = null;
     $lead = 0;
+    $gift = kafunda_mkt_gift($at);
     if (($plan['kind'] ?? '') === 'special') {
         [$key, $lead] = $plan['special'];
         $sp = kafunda_mkt_specials()[$key];
@@ -1512,9 +1567,13 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         // Variable products: "was" compares the dearest size with the cheapest, so no saving is claimed.
         $was = $p->is_type('variable') ? 0 : kafunda_mkt_was_price($p);
         $map = ['{theme}' => $label, '{emoji}' => $emoji, '{name}' => $name, '{short}' => kafunda_mkt_short_name($name),
-            '{price}' => kafunda_mkt_ugx($now), '{was}' => kafunda_mkt_ugx($was), '{deal}' => $sale ? $sale['name'] : 'Price drop'];
+            '{price}' => kafunda_mkt_ugx($now), '{was}' => kafunda_mkt_ugx($was), '{deal}' => $sale ? $sale['name'] : 'Price drop',
+            '{gift}' => $gift ? strtolower($gift['gift']) : '', '{min}' => $gift ? kafunda_mkt_k($gift['min']) : ''];
         // Holidays bring their own words, so they don't use up a line.
-        [$title, $msg] = $sp ? ['', ''] : kafunda_mkt_pick_line($at, $th, $was > 0);
+        // While the festive gift runs, every other push (slots 0, 2, …) leads with it.
+        $gift_first = $gift && $i % 2 === 0;
+        [$title, $msg] = $sp ? ['', ''] : kafunda_mkt_pick_line($at, $th, $was > 0, $gift_first);
+        $led_by_gift = $gift_first && !($was > 0) && !$sp;
         // Up to 3 more from the same shelf for the email.
         $more = array_filter(kafunda_mkt_push_pool($th), function ($x) use ($p) { return $x->get_id() !== $p->get_id(); });
         shuffle($more);
@@ -1523,7 +1582,9 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         $c['message'] = strtr($msg, $map);
         $c['subject'] = strtr('{emoji} {short} for {price}', $map);
         $c['heading'] = strtr('Today\'s {theme} picks {emoji}', $map);
-        $c['body'] = ($sale ? "{$sale['name']} is on. " : '') . "Here's what we picked for you today.\n\n$tip\n\n$close";
+        $c['body'] = ($sale ? "{$sale['name']} is on. " : '') . "Here's what we picked for you today.\n\n"
+            . ($gift ? 'Spend more, get more: every order of ' . kafunda_mkt_ugx($gift['min']) . ' or more gets a FREE ' . $gift['gift'] . ".\n\n" : '')
+            . "$tip\n\n$close";
         $c['products'] = array_merge([$p->get_id()], array_map(function ($x) { return $x->get_id(); }, array_slice($more, 0, 3)));
         $c['products_heading'] = 'Today\'s ' . strtolower($label) . ' picks';
         $c['link'] = kafunda_mkt_product_url($p);
@@ -1541,7 +1602,13 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         $c['title'] = str_replace('{when}', $when, $line[0]);
         $c['message'] = str_replace('{when}', $when, $line[1]) . ($p ? ' ' . strtr('Try {short}, {price}.', $map) : '');
         $c['subject'] = $c['heading'] = str_replace('{when}', $when, $mail[0]);
-        $c['body'] = str_replace('{when}', $when, $mail[1]) . "\n\n" . $close;
+        $c['body'] = str_replace('{when}', $when, $mail[1]) . "\n\n"
+            . ($gift ? 'Spend more, get more: every order of ' . kafunda_mkt_ugx($gift['min']) . ' or more gets a FREE ' . $gift['gift'] . ".\n\n" : '')
+            . $close;
+    }
+    // Pushes that don't lead with the gift still mention it while it runs.
+    if ($gift && empty($led_by_gift) && ($c['message'] ?? '') !== '') {
+        $c['message'] = rtrim($c['message']) . ' ' . kafunda_mkt_gift_tag($gift);
     }
     $c['title'] = mb_substr($c['title'], 0, 65);
     $c['message'] = mb_substr($c['message'], 0, 240);
@@ -1668,10 +1735,11 @@ function kafunda_mkt_auto_plan($force = false) {
     if (!$force && get_transient('kafunda_mkt_auto_plan_lock')) return;
     set_transient('kafunda_mkt_auto_plan_lock', 1, 5 * MINUTE_IN_SECONDS);
     // Pushes queued by an older version of this code are rebuilt once with the new messages.
-    if (get_option('kafunda_mkt_auto_ver') !== '2.7') {
+    // 2.8: festive gift lines — pushes already queued are rebuilt so they mention the free mug.
+    if (get_option('kafunda_mkt_auto_ver') !== '2.8') {
         kafunda_mkt_auto_cancel_future();
         delete_option('kafunda_mkt_day_plans'); // plans made by older code can still say "funny day"
-        update_option('kafunda_mkt_auto_ver', '2.7', false);
+        update_option('kafunda_mkt_auto_ver', '2.8', false);
     }
 
     $tz = kafunda_mkt_tz();
