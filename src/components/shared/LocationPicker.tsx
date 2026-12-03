@@ -304,7 +304,7 @@ export default function LocationPicker({
             className="w-full h-11 pl-10 pr-4 text-sm bg-gray-50 border border-gray-200 rounded-xl text-zinc-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-red/20 focus:border-primary-red transition-all"
           />
           {(suggestions.length > 0 || searching) && (
-            <div className="absolute z-20 left-0 right-0 top-12 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden">
+            <div className="absolute z-20 left-0 right-0 top-12 bg-white border border-gray-100 rounded-xl overflow-hidden">
               {searching && (
                 <div className="px-4 py-3 text-xs text-zinc-400 flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching…

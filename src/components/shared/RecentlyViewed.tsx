@@ -75,7 +75,7 @@ export default function RecentlyViewed() {
               {/* Remove button */}
               <button
                 onClick={() => remove(product.id)}
-                className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                 aria-label="Remove"
               >
                 <X className="h-3 w-3 text-zinc-500" />

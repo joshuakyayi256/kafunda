@@ -72,7 +72,7 @@ export default function CompleteYourOrder() {
   if (suggestions.length === 0) return null;
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-5 shadow-sm">
+    <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-5">
       <div className="flex items-center gap-2 mb-4">
         <PackagePlus className="h-4 w-4 text-primary-red" />
         <h3 className="text-sm font-black uppercase tracking-wide text-zinc-900">

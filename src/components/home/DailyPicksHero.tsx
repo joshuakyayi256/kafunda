@@ -55,7 +55,7 @@ export function PickCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="group relative flex min-w-0 flex-col rounded-2xl bg-white p-2.5 shadow-lg ring-1 ring-black/5">
+    <div className="group relative flex min-w-0 flex-col rounded-2xl bg-white p-2.5 ring-1 ring-black/5">
       {saving > 0 && (
         <span className="absolute left-2 top-2 z-10 rounded-full bg-kafunda-crimson px-2 py-0.5 text-[10px] font-black text-white">
           Save {formatUGX(saving)}

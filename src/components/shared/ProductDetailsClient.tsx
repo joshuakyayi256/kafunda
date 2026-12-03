@@ -166,7 +166,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <button
                             ref={addToCartBtnRef}
                             onClick={() => addToCart(product, quantity)}
-                            className="grow bg-primary-red hover:bg-primary-red-hover text-white py-4 px-8 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center space-x-3 shadow-lg transform hover:scale-[1.02]"
+                            className="grow bg-primary-red hover:bg-primary-red-hover text-white py-4 px-8 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center space-x-3 transform hover:scale-[1.02]"
                         >
                             <ShoppingBag className="h-5 w-5" />
                             <span>Add to Cart</span>

@@ -33,13 +33,13 @@ export const BRANDS: Brand[] = [
   { name: "Chivas", logo: "/logos/chivas.png" },
   { name: "Ciroc", logo: "/logos/ciroc.png" },
   { name: "Baileys", logo: "/logos/baileys.png" },
-  { name: "Absolut", logo: "/logos/absolut.jfif" },
+  { name: "Absolut", logo: "/logos/absolut.jpg" },
   { name: "Jagermeister", logo: "/logos/jagermeister.png" },
-  { name: "Amarula", logo: "/logos/amarula.jfif" },
-  { name: "Singleton", logo: "/logos/singleton.jfif" },
+  { name: "Amarula", logo: "/logos/amarula.jpg" },
+  { name: "Singleton", logo: "/logos/singleton.jpg" },
   { name: "Grants", logo: "/logos/grants.png" },
   { name: "Roe & Co", logo: "/logos/roe-and-co.png" },
-  { name: "Monin", logo: "/logos/monin.jfif" },
+  { name: "Monin", logo: "/logos/monin.jpg" },
 ];
 
 /** Lowercase, strip accents and everything that isn't a letter or digit. */

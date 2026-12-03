@@ -63,8 +63,8 @@ export default function Hero() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-7">
       <section
-        className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-kafunda-ink shadow-sm
-          h-[68vw] min-h-60 max-h-100 sm:h-[46vh] sm:max-h-none md:h-[54vh] md:min-h-105"
+        className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-kafunda-ink 
+ h-[68vw] min-h-60 max-h-100 sm:h-[46vh] sm:max-h-none md:h-[54vh] md:min-h-105"
       >
         {/* Imagery */}
         <AnimatePresence initial={false}>
@@ -116,7 +116,7 @@ export default function Hero() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <Link
                   href={slide.href}
-                  className="inline-flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors shadow-lg"
+                  className="inline-flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors"
                 >
                   {slide.cta} <ArrowRight className="h-4 w-4" />
                 </Link>

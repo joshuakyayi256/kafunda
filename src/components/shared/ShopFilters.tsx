@@ -283,7 +283,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed top-0 left-0 bottom-0 z-51 w-72 bg-white shadow-2xl overflow-y-auto lg:hidden"
+              className="fixed top-0 left-0 bottom-0 z-51 w-72 bg-white overflow-y-auto lg:hidden"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                 <h2 className="text-sm font-black uppercase tracking-widest text-zinc-900">
@@ -302,7 +302,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
               <div className="sticky bottom-0 px-6 py-6 bg-white border-t border-gray-100">
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  className="w-full bg-zinc-950 hover:bg-black text-white h-14 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl active:scale-95"
+                  className="w-full bg-zinc-950 hover:bg-black text-white h-14 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all active:scale-95"
                 >
                   Show {totalProducts} Results
                 </button>

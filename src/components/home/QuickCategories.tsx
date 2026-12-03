@@ -40,7 +40,7 @@ export default function QuickCategories({ festive = false }: { festive?: boolean
               <li key={t.label} className="shrink-0">
                 <Link
                   href={t.href}
-                  className="festive-tile block w-21 rounded-[22px] p-0.75 transition-transform hover:-translate-y-0.5 hover:shadow-md sm:w-auto"
+                  className="festive-tile block w-21 rounded-[22px] p-0.75 transition-transform hover:-translate-y-0.5 sm:w-auto"
                 >
                   <span
                     className={`flex h-full flex-col items-center gap-1.5 rounded-[19px] px-2 py-3 text-center ${
@@ -65,7 +65,7 @@ export default function QuickCategories({ festive = false }: { festive?: boolean
             <li key={t.label} className="shrink-0">
               <Link
                 href={t.href}
-                className="flex w-20 flex-col items-center gap-1 rounded-2xl border border-kafunda-bone-soft bg-white px-2 py-3 text-center transition-all hover:-translate-y-0.5 hover:border-kafunda-green/40 hover:shadow-md sm:w-auto"
+                className="flex w-20 flex-col items-center gap-1 rounded-2xl border border-kafunda-bone-soft bg-white px-2 py-3 text-center transition-all hover:-translate-y-0.5 hover:border-kafunda-green/40 sm:w-auto"
               >
                 <span className="text-2xl leading-none" aria-hidden>{t.icon}</span>
                 <span className="text-[11px] font-black uppercase tracking-wide text-kafunda-ink">{t.label}</span>

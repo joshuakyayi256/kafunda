@@ -88,7 +88,7 @@ export default function AboutPage() {
             </p>
             <Link
               href="/shop"
-              className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full shadow-lg"
+              className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
             >
               Browse Our Collection
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -145,7 +145,7 @@ export default function AboutPage() {
         </h2>
         <Link
           href="/shop"
-          className="inline-flex items-center bg-black hover:bg-zinc-800 text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full shadow-xl"
+          className="inline-flex items-center bg-black hover:bg-zinc-800 text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
         >
           Shop Now
           <ArrowRight className="ml-2 h-4 w-4" />

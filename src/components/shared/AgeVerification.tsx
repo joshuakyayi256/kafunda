@@ -33,7 +33,7 @@ const AgeVerification = () => {
 
     return (
         <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/80 backdrop-blur-md px-4">
-            <div className="bg-white rounded-xl max-w-md w-full p-8 sm:p-12 text-center shadow-2xl relative overflow-hidden">
+            <div className="bg-white rounded-xl max-w-md w-full p-8 sm:p-12 text-center relative overflow-hidden">
                 
                 {/* Background Watermark */}
                 <div className="absolute -bottom-10 left-0 w-full flex justify-center select-none pointer-events-none opacity-5">
@@ -58,7 +58,7 @@ const AgeVerification = () => {
                         <div className="flex flex-col space-y-3">
                             <button
                                 onClick={handleVerify}
-                                className="w-full bg-primary-red hover:bg-primary-red-hover text-white py-4 font-bold text-sm tracking-widest uppercase transition-all transform active:scale-[0.98] shadow-lg"
+                                className="w-full bg-primary-red hover:bg-primary-red-hover text-white py-4 font-bold text-sm tracking-widest uppercase transition-all transform active:scale-[0.98]"
                             >
                                 Yes, I am 18 or older
                             </button>

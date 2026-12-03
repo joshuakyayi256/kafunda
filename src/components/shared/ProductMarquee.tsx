@@ -65,7 +65,7 @@ const ProductMarquee: React.FC<Props> = ({
           {loop.map((product, idx) => (
             <div
               key={`${product.id}-${idx}`}
-              className="mx-3 inline-flex w-50 shrink-0 flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden hover:shadow-xl transition-shadow"
+              className="mx-3 inline-flex w-50 shrink-0 flex-col bg-white border border-gray-100 rounded-2xl overflow-hidden transition-colors"
             >
               <Link href={productPath(product)} className="relative block aspect-square bg-gray-50">
                 <Image

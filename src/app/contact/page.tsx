@@ -67,7 +67,7 @@ export default function ContactPage() {
           {contactItems.map((item) => (
             <div
               key={item.label}
-              className="bg-white border border-gray-100 rounded-2xl p-8 shadow-sm hover:shadow-lg transition-shadow flex flex-col"
+              className="bg-white border border-gray-100 rounded-2xl p-8 transition-colors flex flex-col"
             >
               <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-5">
                 <item.icon className="h-5 w-5 text-primary-red" />

@@ -101,7 +101,7 @@ export default function FestiveHero({
                 className="text-[28px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl"
               >
                 Spend more.
-                <span className="block text-amber-300 drop-shadow-[0_2px_0_rgba(0,0,0,0.15)]">Get more!</span>
+                <span className="block text-amber-300">Get more!</span>
               </h1>
 
               <p className="mt-2 max-w-md text-xs font-medium leading-relaxed text-white/85 sm:text-sm">
@@ -110,7 +110,7 @@ export default function FestiveHero({
               </p>
 
               {/* The offer */}
-              <div className="mt-3 inline-flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-lg sm:mt-4 sm:px-4 sm:py-3">
+              <div className="mt-3 inline-flex items-center gap-3 rounded-2xl bg-white px-3 py-2 sm:mt-4 sm:px-4 sm:py-3">
                 <div className="leading-none">
                   <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500 sm:text-[10px]">Shop for</p>
                   <p className="text-2xl font-black text-kafunda-crimson sm:text-4xl">{thresholdK}+</p>
@@ -130,7 +130,7 @@ export default function FestiveHero({
               <div className="mt-5 hidden flex-wrap gap-2 lg:flex">
                 <Link
                   href="/shop"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-7 py-3.5 text-xs font-black uppercase tracking-wider text-zinc-900 shadow-lg transition-colors hover:bg-amber-200"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-7 py-3.5 text-xs font-black uppercase tracking-wider text-zinc-900 transition-colors hover:bg-amber-200"
                 >
                   Shop Christmas drinks <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -154,7 +154,7 @@ export default function FestiveHero({
             <Link
               href="/shop"
               aria-label={`Shop now: free ${promo.giftName} on orders over UGX ${thresholdK}`}
-              className="relative block w-28 shrink-0 -rotate-2 overflow-hidden rounded-xl shadow-2xl ring-4 ring-white/90 transition-transform hover:rotate-0 sm:w-48 md:w-56 lg:w-64"
+              className="relative block w-28 shrink-0 -rotate-2 overflow-hidden rounded-xl ring-4 ring-white/90 transition-transform hover:rotate-0 sm:w-48 md:w-56 lg:w-64"
             >
               <Image
                 src={poster.src}

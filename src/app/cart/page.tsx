@@ -93,7 +93,7 @@ const CartPage = () => {
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center bg-primary-red hover:bg-black text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-colors rounded-full shadow-lg"
+            className="inline-flex items-center bg-primary-red hover:bg-black text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-colors rounded-full"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             <span>Start Shopping</span>
@@ -117,7 +117,7 @@ const CartPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Left: Item List */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-2 sm:p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-6">
             <div className="divide-y divide-gray-100">
               {cart.map((item) => (
                 <div
@@ -212,7 +212,7 @@ const CartPage = () => {
 
         {/* Right: Premium Order Summary Card */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-xl p-6 sm:p-8 sticky top-32">
+          <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 sticky top-32">
             <h2 className="text-lg font-black uppercase tracking-widest mb-6">
               Order Summary
             </h2>
@@ -262,7 +262,7 @@ const CartPage = () => {
             <button
               onClick={handleCheckout}
               disabled={isRedirecting}
-              className="w-full bg-black hover:bg-zinc-800 text-white py-5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center rounded-xl shadow-md disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full bg-black hover:bg-zinc-800 text-white py-5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center rounded-xl disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isRedirecting ? (
                 <>
@@ -289,11 +289,11 @@ const CartPage = () => {
 
       {/* Mobile: checkout always one tap away — the summary card sits below
           the item list, easy to never scroll to. Sits above the bottom nav. */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           onClick={handleCheckout}
           disabled={isRedirecting}
-          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider shadow-md disabled:opacity-70"
+          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider disabled:opacity-70"
         >
           <span>{formatUGX(subtotal)}</span>
           <span className="flex items-center gap-2">

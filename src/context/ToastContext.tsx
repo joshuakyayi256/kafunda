@@ -85,7 +85,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className={`pointer-events-auto flex items-center gap-2.5 pl-4 pr-3 py-3 rounded-2xl shadow-lg shadow-black/15 max-w-sm text-left ${STYLES[type]}`}
+                className={`pointer-events-auto flex items-center gap-2.5 pl-4 pr-3 py-3 rounded-2xl   max-w-sm text-left ${STYLES[type]}`}
               >
                 <Icon className="h-4.5 w-4.5 shrink-0" />
                 <span className="text-sm font-semibold leading-snug">{message}</span>

@@ -15,10 +15,10 @@ import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
 import GiftProgress from "@/components/shared/GiftProgress";
 
 const PAYMENT_LOGOS = [
-  { src: "/payments/mtn-momo.jfif", alt: "MTN Mobile Money" },
+  { src: "/payments/mtn-momo.jpg", alt: "MTN Mobile Money" },
   { src: "/payments/airtel-money.png", alt: "Airtel Money" },
   { src: "/payments/visa.png", alt: "Visa" },
-  { src: "/payments/mastercard.jfif", alt: "Mastercard" },
+  { src: "/payments/mastercard.jpg", alt: "Mastercard" },
 ];
 import LocationPicker, { PickedLocation } from "@/components/shared/LocationPicker";
 import PesapalModal, { cancelPesapalOrder } from "@/components/checkout/PesapalModal";
@@ -180,7 +180,7 @@ function SectionCard({ number, title, icon: Icon, children }: {
   number: number; title: string; icon: React.ElementType; children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
       <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 bg-gray-50/50">
         <div className="w-7 h-7 rounded-full bg-kafunda-green text-white flex items-center justify-center text-xs font-black shrink-0">
           {number}
@@ -676,7 +676,7 @@ export default function CheckoutPage() {
         </div>
 
         {/* Phones: what they're buying, up front (the full summary is at the bottom). */}
-        <div className="mb-5 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:hidden">
+        <div className="mb-5 overflow-hidden rounded-2xl border border-gray-100 bg-white lg:hidden">
           <button
             type="button"
             onClick={() => setSummaryOpen((o) => !o)}
@@ -903,7 +903,7 @@ export default function CheckoutPage() {
 
             {/* ── Right: Order Summary ── */}
             <div className="lg:col-span-5">
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-xl overflow-hidden sticky top-32">
+              <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden sticky top-32">
 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
@@ -1027,7 +1027,7 @@ export default function CheckoutPage() {
                   {/* Not disabled for a missing pin: tapping must always DO
                       something — handleSubmit explains what's missing. */}
                   <button type="submit" disabled={isSubmitting || !idempotencyKey}
-                    className={`w-full py-4 font-bold text-sm tracking-widest uppercase rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
+                    className={`w-full py-4 font-bold text-sm tracking-widest uppercase rounded-xl  transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
                       ${form.paymentMethod === "cod"
                         ? "bg-zinc-900 hover:bg-black text-white"
                         : "bg-kafunda-green hover:bg-kafunda-green-deep text-white"
@@ -1078,12 +1078,12 @@ export default function CheckoutPage() {
           {/* Mobile: the Pay button lives in the summary at the very bottom of
               the page — keep a copy pinned to the screen so it's never out of
               reach. Same submit, so validation/guidance is identical. */}
-          <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+          <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {serverError && (
               <p role="alert" className="mb-2 text-xs font-semibold text-red-600 line-clamp-2">{serverError}</p>
             )}
             <button type="submit" disabled={isSubmitting || !idempotencyKey}
-              className={`w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider shadow-md text-white disabled:opacity-70
+              className={`w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider  text-white disabled:opacity-70
                 ${form.paymentMethod === "cod" ? "bg-zinc-900 hover:bg-black" : "bg-kafunda-green hover:bg-kafunda-green-deep"}`}>
               <span className="flex flex-col items-start leading-tight">
                 <span>{formatUGX(payableTotal)}</span>

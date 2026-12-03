@@ -38,7 +38,7 @@ export default function Error({
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                     <button
                         onClick={() => unstable_retry()}
-                        className="inline-flex items-center justify-center gap-3 h-12 px-8 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all shadow-lg active:scale-95"
+                        className="inline-flex items-center justify-center gap-3 h-12 px-8 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all active:scale-95"
                     >
                         <RotateCw className="w-4 h-4" />
                         Try again

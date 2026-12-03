@@ -70,7 +70,7 @@ export default function CartDrawer() {
                 aria-modal="true"
                 aria-label="Your cart"
                 aria-hidden={!isCartOpen}
-                className={`fixed top-0 right-0 h-dvh w-[92vw] max-w-md bg-white z-110 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+                className={`fixed top-0 right-0 h-dvh w-[92vw] max-w-md bg-white z-110  flex flex-col transform transition-transform duration-300 ease-out ${
                     isCartOpen ? "translate-x-0" : "translate-x-full"
                 }`}
             >
@@ -206,7 +206,7 @@ export default function CartDrawer() {
                         <Link
                             href="/checkout"
                             onClick={closeCart}
-                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white py-4 rounded-xl text-sm font-black uppercase tracking-widest transition-colors shadow-lg"
+                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white py-4 rounded-xl text-sm font-black uppercase tracking-widest transition-colors"
                         >
                             Checkout <ArrowRight className="h-4 w-4" />
                         </Link>

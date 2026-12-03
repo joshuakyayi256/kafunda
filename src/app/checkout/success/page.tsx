@@ -36,7 +36,7 @@ const MAX_POLLS = 22; // ≈ 90 seconds
 
 function NextStepsCard() {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+    <div className="bg-white rounded-2xl border border-gray-100 p-6">
       <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500 mb-4">What Happens Next</h2>
       <div className="space-y-4">
         {[
@@ -202,7 +202,7 @@ export default function CheckoutSuccessPage() {
   if (status === "failed") return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 bg-gray-50">
       <div className="max-w-md w-full">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-xl p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
           <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-6">
             <XCircle className="h-10 w-10 text-kafunda-crimson" />
           </div>
@@ -240,7 +240,7 @@ export default function CheckoutSuccessPage() {
   if (status === "confirming") return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-gray-50">
       <div className="max-w-md w-full space-y-4">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-xl p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
           <div className="w-20 h-20 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-6">
             <Clock className="h-10 w-10 text-amber-500" />
           </div>
@@ -282,7 +282,7 @@ export default function CheckoutSuccessPage() {
       <div className="max-w-md w-full space-y-4">
 
         {/* Main confirmation card */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-xl p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
           <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="h-10 w-10 text-success-green" />
           </div>

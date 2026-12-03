@@ -50,8 +50,8 @@ export default function QuickViewModal({ product, onClose }: Props) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
-            className="fixed bottom-0 left-0 right-0 z-51 bg-white rounded-t-3xl shadow-2xl max-h-[90vh] overflow-y-auto
-                       md:inset-0 md:m-auto md:rounded-2xl md:max-w-3xl md:max-h-[85vh] md:h-fit"
+            className="fixed bottom-0 left-0 right-0 z-51 bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto
+ md:inset-0 md:m-auto md:rounded-2xl md:max-w-3xl md:max-h-[85vh] md:h-fit"
           >
             {/* Drag handle (mobile only) */}
             <div className="flex justify-center pt-3 pb-1 md:hidden">
@@ -134,7 +134,7 @@ export default function QuickViewModal({ product, onClose }: Props) {
                   <button
                     onClick={() => { addToCart(product); onClose(); }}
                     disabled={!product.in_stock}
-                    className="flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors shadow-md"
+                    className="flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     Add to Cart

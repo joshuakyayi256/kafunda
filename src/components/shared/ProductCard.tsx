@@ -66,7 +66,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         <>
             {/* h-full so the card fills its (now fixed-width) shelf cell and all
                 cards in a row share one height. */}
-            <div className="group relative h-full w-full bg-white rounded-2xl overflow-hidden border border-kafunda-bone-soft hover:border-kafunda-green/30 hover:shadow-[0_12px_32px_rgba(27,122,67,0.10)] transition-all duration-300 flex flex-col">
+            <div className="group relative h-full w-full bg-white rounded-2xl overflow-hidden border border-kafunda-bone-soft hover:border-kafunda-green/30 transition-all duration-300 flex flex-col">
 
                 {/* Image — fixed square box; identical height on every card */}
                 <div className={`relative aspect-square overflow-hidden shrink-0 ${imgLoaded ? "bg-white" : "shimmer"}`}>
@@ -90,14 +90,14 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                     />
 
                     {product.is_sale && (
-                        <span className="absolute top-3 left-3 z-20 bg-kafunda-crimson text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-md shadow-sm">
+                        <span className="absolute top-3 left-3 z-20 bg-kafunda-crimson text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-md">
                             {discountPct >= 5 ? `−${discountPct}%` : "Sale"}
                         </span>
                     )}
 
                     <button
                         onClick={handleQuickView}
-                        className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-sm border border-kafunda-bone-soft flex items-center justify-center text-zinc-400 hover:text-kafunda-green active:scale-90 transition-all md:opacity-0 md:scale-90 md:group-hover:opacity-100 md:group-hover:scale-100"
+                        className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm border border-kafunda-bone-soft flex items-center justify-center text-zinc-400 hover:text-kafunda-green active:scale-90 transition-all md:opacity-0 md:scale-90 md:group-hover:opacity-100 md:group-hover:scale-100"
                         aria-label={`Quick view ${product.name}`}
                     >
                         <Eye className="h-3.5 w-3.5" />
@@ -114,7 +114,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                     {product.in_stock && (
                         <button
                             onClick={handleAdd}
-                            className={`absolute bottom-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-all duration-200 text-white ${
+                            className={`absolute bottom-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center  active:scale-90 transition-all duration-200 text-white ${
                                 justAdded
                                     ? "bg-kafunda-green-deep"
                                     : "bg-kafunda-green hover:bg-kafunda-green-deep"

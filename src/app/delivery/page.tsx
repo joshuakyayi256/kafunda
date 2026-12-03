@@ -150,7 +150,7 @@ export default function DeliveryPage() {
         <div className="text-center">
           <Link
             href="/shop"
-            className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full shadow-lg"
+            className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
           >
             Start Shopping
             <ArrowRight className="ml-2 h-4 w-4" />

@@ -104,7 +104,7 @@ export default function OffersSignup() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="offers-title"
-        className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl"
+        className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button onClick={close} aria-label="Close" className="absolute right-3 top-3 rounded-full p-2 text-zinc-400 hover:bg-gray-100 hover:text-zinc-700">

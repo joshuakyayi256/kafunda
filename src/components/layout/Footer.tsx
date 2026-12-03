@@ -43,8 +43,8 @@ const STORE_BADGES = [
 
 const PAYMENT_LOGOS = [
   { src: "/payments/visa.png", alt: "Visa" },
-  { src: "/payments/mastercard.jfif", alt: "Mastercard" },
-  { src: "/payments/mtn-momo.jfif", alt: "MTN Mobile Money" },
+  { src: "/payments/mastercard.jpg", alt: "Mastercard" },
+  { src: "/payments/mtn-momo.jpg", alt: "MTN Mobile Money" },
   { src: "/payments/airtel-money.png", alt: "Airtel Money" },
   { src: "/payments/pesapal.png", alt: "Pesapal" },
 ];
@@ -88,7 +88,7 @@ export default function Footer() {
           whileInView="show"
           viewport={{ once: true, amount: 0.4 }}
           variants={containerVariants}
-          className="relative overflow-hidden rounded-4xl bg-white shadow-2xl px-7 py-10 md:px-16 md:py-14"
+          className="relative overflow-hidden rounded-4xl bg-white px-7 py-10 md:px-16 md:py-14"
         >
           {/* brand accent wash so the white card still feels Kafunda */}
           <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-kafunda-green/10 blur-3xl" />
@@ -214,7 +214,7 @@ export default function Footer() {
             {PAYMENT_LOGOS.map((p) => (
               <div
                 key={p.alt}
-                className="bg-white rounded-lg h-11 min-w-15 px-3 flex items-center justify-center shadow-sm"
+                className="bg-white rounded-lg h-11 min-w-15 px-3 flex items-center justify-center"
                 title={p.alt}
               >
                 <Image

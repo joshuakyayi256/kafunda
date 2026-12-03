@@ -23,7 +23,7 @@ export default function NotFound() {
 
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-3 h-14 px-10 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all shadow-lg active:scale-95"
+                    className="inline-flex items-center gap-3 h-14 px-10 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all active:scale-95"
                 >
                     <MoveLeft className="w-4 h-4" />
                     Return to Store

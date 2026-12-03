@@ -22,8 +22,8 @@ function BrandTile({ brand, count }: { brand: Brand; count?: number }) {
         <Link
             href={`/shop?brand=${encodeURIComponent(brand.name)}`}
             className="group/tile mx-1.5 sm:mx-2 shrink-0 w-32 sm:w-44 rounded-2xl bg-white border border-kafunda-bone-soft
-                shadow-[0_1px_2px_rgba(20,20,20,0.04)] hover:border-kafunda-green/40 hover:shadow-[0_10px_28px_rgba(27,122,67,0.12)]
-                hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
+ hover:border-kafunda-green/40 
+ hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
             aria-label={`Shop ${brand.name}${count ? ` (${count} products)` : ""}`}
         >
             <div className="relative h-16 sm:h-20 mx-3 sm:mx-4 mt-3 sm:mt-4">

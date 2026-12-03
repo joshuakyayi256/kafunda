@@ -440,9 +440,7 @@ const Navbar = () => {
 
       <header
         className={`sticky top-0 z-50 w-full bg-white transition-all duration-300 ${
-          isScrolled
-            ? "shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
-            : "border-b border-zinc-100"
+          isScrolled ? "border-b border-zinc-200" : "border-b border-zinc-100"
         }`}
       >
         {/* Main row */}
@@ -486,7 +484,7 @@ const Navbar = () => {
                 aria-expanded={desktopOpen && query.length >= 2}
                 aria-controls="navbar-search-suggestions"
                 aria-label="Search products"
-                className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-zinc-400 text-zinc-900 shadow-sm focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
+                className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-zinc-400 text-zinc-900 focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
               />
               {searchValue && (
                 <button
@@ -508,7 +506,7 @@ const Navbar = () => {
               {desktopOpen && query.length >= 2 && (
                 <div
                   id="navbar-search-suggestions"
-                  className="absolute top-13 left-0 right-0 z-50 bg-white border border-zinc-200 rounded-2xl shadow-[0_16px_48px_rgba(110,31,42,0.16)] overflow-hidden"
+                  className="absolute top-13 left-0 right-0 z-50 bg-white border border-zinc-200 rounded-2xl overflow-hidden"
                 >
                   <SearchSuggestionsList
                     suggestions={suggestions}
@@ -568,7 +566,7 @@ const Navbar = () => {
                 href="https://wa.me/256785498279"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden md:flex items-center gap-2 h-11 bg-kafunda-green hover:bg-kafunda-green-deep active:scale-95 text-white px-5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all ml-1 shadow-sm"
+                className="hidden md:flex items-center gap-2 h-11 bg-kafunda-green hover:bg-kafunda-green-deep active:scale-95 text-white px-5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all ml-1"
               >
                 <MessageCircle className="h-4 w-4" />
                 Order on WhatsApp
@@ -621,7 +619,7 @@ const Navbar = () => {
       </header>
 
       {/* Mobile bottom tab bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-kafunda-cream-soft safe-area-inset-bottom shadow-[0_-4px_16px_rgba(110,31,42,0.06)]">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-kafunda-cream-soft safe-area-inset-bottom">
         <div className="flex items-stretch h-16">
           {[
             { href: "/", label: "Home", Icon: Home, exact: true },
@@ -706,7 +704,7 @@ const Navbar = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ type: "spring", stiffness: 500, damping: 40 }}
-              className="fixed top-0 left-0 right-0 z-61 bg-white shadow-2xl border-b border-kafunda-cream-soft"
+              className="fixed top-0 left-0 right-0 z-61 bg-white border-b border-kafunda-cream-soft"
             >
               <form
                 onSubmit={handleSearch}
@@ -736,7 +734,7 @@ const Navbar = () => {
 
               {query.length >= 2 ? (
                 <div className="max-w-3xl mx-auto px-4 pb-4">
-                  <div className="bg-white border border-kafunda-cream-soft rounded-2xl shadow-sm overflow-hidden">
+                  <div className="bg-white border border-kafunda-cream-soft rounded-2xl overflow-hidden">
                     <SearchSuggestionsList
                       suggestions={suggestions}
                       loading={isSuggesting}
@@ -784,7 +782,7 @@ const Navbar = () => {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed bottom-16 left-0 right-0 z-51 md:hidden bg-white rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(110,31,42,0.15)] max-h-[85vh] overflow-y-auto"
+              className="fixed bottom-16 left-0 right-0 z-51 md:hidden bg-white rounded-t-[2.5rem] max-h-[85vh] overflow-y-auto"
             >
               <div className="flex justify-center pt-4 pb-2">
                 <div className="w-12 h-1.5 bg-kafunda-cream rounded-full" />

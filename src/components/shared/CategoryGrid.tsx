@@ -29,7 +29,7 @@ export default function CategoryGrid({ categories }: { categories: WPCategory[] 
             <Link
               key={cat.id}
               href={`/shop?category=${encodeURIComponent(cat.name)}`}
-              className="group flex items-center justify-center text-center rounded-2xl border border-kafunda-bone-soft bg-white px-4 py-5 hover:border-primary-red/40 hover:shadow-md transition-all"
+              className="group flex items-center justify-center text-center rounded-2xl border border-kafunda-bone-soft bg-white px-4 py-5 hover:border-primary-red/40 transition-all"
             >
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-kafunda-ink group-hover:text-primary-red transition-colors leading-tight">
                 {cat.name}

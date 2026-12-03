@@ -17,7 +17,7 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
   return (
     <section aria-labelledby="festive-band-title" className="mx-auto max-w-7xl px-3 py-8 sm:px-6 md:py-12 lg:px-8">
       <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-amber-50 via-white to-red-50 p-5 ring-1 ring-amber-200/60 sm:p-8 md:grid-cols-[minmax(0,360px)_1fr] md:gap-10">
-        <Link href="/shop" className="mx-auto block w-full max-w-xs overflow-hidden rounded-2xl shadow-xl md:max-w-none">
+        <Link href="/shop" className="mx-auto block w-full max-w-xs overflow-hidden rounded-2xl md:max-w-none">
           <Image
             src={poster.src}
             alt={poster.alt}
@@ -57,7 +57,7 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 rounded-full bg-kafunda-green px-7 py-3.5 text-xs font-black uppercase tracking-wider text-white shadow-lg transition-colors hover:bg-kafunda-green-deep"
+              className="inline-flex items-center gap-2 rounded-full bg-kafunda-green px-7 py-3.5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-kafunda-green-deep"
             >
               Start shopping <ArrowRight className="h-4 w-4" />
             </Link>

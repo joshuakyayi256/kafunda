@@ -286,7 +286,7 @@ export default function PesapalModal({
       aria-modal="true"
       aria-label="Pesapal payment"
     >
-      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:max-w-md sm:rounded-2xl">
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-auto sm:max-h-[90vh] sm:max-w-md sm:rounded-2xl">
 
         {/* Header. Cancel is always available; it re-checks with Pesapal first
             so an already-approved payment is never thrown away. The window
@@ -332,7 +332,7 @@ export default function PesapalModal({
                 <button
                   type="button"
                   onClick={openFullPage}
-                  className="mt-3 rounded-xl bg-kafunda-green px-6 py-3.5 text-sm font-black uppercase tracking-wide text-white shadow-md transition-colors hover:bg-kafunda-green-deep"
+                  className="mt-3 rounded-xl bg-kafunda-green px-6 py-3.5 text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-kafunda-green-deep"
                 >
                   Continue on Pesapal&apos;s secure page
                 </button>
