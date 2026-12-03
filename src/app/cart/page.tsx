@@ -130,6 +130,7 @@ const CartPage = () => {
                       src={item.image_url}
                       alt={item.name}
                       fill
+          sizes="112px"
                       className="object-contain p-3 group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>

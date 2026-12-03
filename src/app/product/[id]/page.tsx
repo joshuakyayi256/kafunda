@@ -16,7 +16,7 @@ function plainDescription(product: Product): string {
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
-  const fallback = `Buy ${product.name} online in Uganda from Kafunda Wines & Spirits. Fast delivery across Kampala — pay by mobile money, card or cash on delivery.`;
+  const fallback = `Buy ${product.name} online in Uganda from Kafunda Wines & Spirits. Fast delivery across Kampala. Pay by mobile money, card or cash on delivery.`;
   // Woo placeholder text is not a description.
   if (!text || /^no description( available)?\.?$/i.test(text)) return fallback;
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
@@ -32,10 +32,10 @@ export async function generateMetadata(
     return { title: "Product Not Found", robots: { index: false } };
   }
 
-  const title = `${product.name} — Price in Uganda`;
+  const title = `${product.name} Price in Uganda`;
   // Price + delivery up front in the search snippet: that's what wins the click.
   const price = product.price_ugx > 0 ? `UGX ${product.price_ugx.toLocaleString("en-US")}` : "";
-  const lead = `${product.name}${price ? ` for ${price}` : ""} — ${product.in_stock ? "in stock, " : ""}delivered in Kampala in 1–2 hours.`;
+  const lead = `${product.name}${price ? ` for ${price}` : ""}. ${product.in_stock ? "In stock, " : ""}${product.in_stock ? "d" : "D"}elivered in Kampala in 1–2 hours.`;
   const body = plainDescription(product);
   const description = (`${lead} ${body}`.length > 160 ? `${lead} ${body}`.slice(0, 157).trimEnd() + "…" : `${lead} ${body}`);
 

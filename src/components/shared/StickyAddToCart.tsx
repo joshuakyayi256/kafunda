@@ -45,6 +45,7 @@ export default function StickyAddToCart({ product, quantity, triggerRef }: Props
                 src={product.image_url}
                 alt={product.name}
                 fill
+          sizes="48px"
                 className="object-contain p-1"
               />
             </div>

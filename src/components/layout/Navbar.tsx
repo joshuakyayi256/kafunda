@@ -100,9 +100,16 @@ function InlineCountdown() {
   const [time, setTime] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
-    const tick = () => setTime(getTimeLeft(SALE_END));
+    // Sale over: don't keep a 1-second timer re-rendering the header forever.
+    if (SALE_END.getTime() <= Date.now()) return;
+    let id = 0;
+    const tick = () => {
+      const t = getTimeLeft(SALE_END);
+      setTime(t);
+      if (t.expired) window.clearInterval(id);
+    };
     const initial = setTimeout(tick, 0);
-    const id = setInterval(tick, 1000);
+    id = window.setInterval(tick, 1000);
     return () => {
       clearTimeout(initial);
       clearInterval(id);
@@ -434,8 +441,8 @@ const Navbar = () => {
       <header
         className={`sticky top-0 z-50 w-full bg-white transition-all duration-300 ${
           isScrolled
-            ? "shadow-[0_4px_24px_rgba(110,31,42,0.12)]"
-            : "border-b border-kafunda-cream-soft"
+            ? "shadow-[0_4px_20px_rgba(0,0,0,0.08)]"
+            : "border-b border-zinc-100"
         }`}
       >
         {/* Main row */}
@@ -466,7 +473,7 @@ const Navbar = () => {
               className="hidden md:flex flex-1 max-w-2xl mx-auto relative"
             >
               <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                <Search className="h-4 w-4 text-kafunda-burgundy/40" />
+                <Search className="h-4 w-4 text-zinc-400" />
               </div>
               <input
                 type="text"
@@ -478,28 +485,30 @@ const Navbar = () => {
                 role="combobox"
                 aria-expanded={desktopOpen && query.length >= 2}
                 aria-controls="navbar-search-suggestions"
-                className="w-full h-11 pl-10 pr-10 text-sm bg-kafunda-cream/40 border border-kafunda-cream-soft rounded-2xl placeholder:text-kafunda-burgundy/40 text-zinc-900 focus:outline-none focus:border-primary-red focus:bg-white focus:ring-2 focus:ring-primary-red/10 transition-all duration-200"
+                aria-label="Search products"
+                className="w-full h-11 pl-11 pr-28 text-sm bg-white border border-zinc-200 rounded-full placeholder:text-zinc-400 text-zinc-900 shadow-sm focus:outline-none focus:border-kafunda-green focus:ring-2 focus:ring-kafunda-green/15 transition-colors duration-200"
               />
-              {searchValue ? (
+              {searchValue && (
                 <button
                   type="button"
                   onClick={() => setSearchValue("")}
-                  className="absolute inset-y-0 right-3 flex items-center text-kafunda-burgundy/40 hover:text-kafunda-burgundy"
+                  aria-label="Clear search"
+                  className="absolute inset-y-0 right-24 flex items-center px-1 text-zinc-400 hover:text-zinc-700"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
-              ) : (
-                <div className="absolute inset-y-0 right-4 flex items-center pointer-events-none">
-                  <kbd className="hidden lg:inline-flex items-center gap-0.5 text-[10px] font-medium text-kafunda-burgundy/50 bg-white px-1.5 py-0.5 rounded border border-kafunda-cream-soft">
-                    Enter
-                  </kbd>
-                </div>
               )}
+              <button
+                type="submit"
+                className="absolute inset-y-1 right-1 flex items-center gap-1.5 rounded-full bg-kafunda-green px-4 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-kafunda-green-deep"
+              >
+                <Search className="h-3.5 w-3.5" /> Search
+              </button>
 
               {desktopOpen && query.length >= 2 && (
                 <div
                   id="navbar-search-suggestions"
-                  className="absolute top-12 left-0 right-0 z-50 bg-white border border-kafunda-cream-soft rounded-2xl shadow-[0_16px_48px_rgba(110,31,42,0.16)] overflow-hidden"
+                  className="absolute top-13 left-0 right-0 z-50 bg-white border border-zinc-200 rounded-2xl shadow-[0_16px_48px_rgba(110,31,42,0.16)] overflow-hidden"
                 >
                   <SearchSuggestionsList
                     suggestions={suggestions}
@@ -520,14 +529,14 @@ const Navbar = () => {
                   setIsSearchOpen(true);
                   setIsMoreOpen(false);
                 }}
-                className="md:hidden p-2.5 rounded-xl text-kafunda-burgundy/70 hover:bg-kafunda-cream/40 hover:text-kafunda-burgundy transition-colors"
+                className="md:hidden p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label="Open search"
               >
                 <Search className="h-5 w-5" />
               </button>
 
               <button
-                className="hidden md:flex p-2.5 rounded-xl text-kafunda-burgundy/70 hover:bg-kafunda-cream/40 hover:text-kafunda-burgundy transition-colors"
+                className="hidden md:flex p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label="My Account"
               >
                 <User className="h-5 w-5" />
@@ -536,7 +545,7 @@ const Navbar = () => {
               <Link
                 href="/cart"
                 onClick={(e) => { e.preventDefault(); openCart(); }}
-                className="relative p-2.5 rounded-xl text-kafunda-burgundy/70 hover:bg-kafunda-cream/40 hover:text-kafunda-burgundy transition-colors"
+                className="relative p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label={`Cart with ${itemsCount} items`}
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -559,7 +568,7 @@ const Navbar = () => {
                 href="https://wa.me/256785498279"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden md:flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white px-4 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-all ml-1 shadow-sm shadow-emerald-500/20"
+                className="hidden md:flex items-center gap-2 h-11 bg-kafunda-green hover:bg-kafunda-green-deep active:scale-95 text-white px-5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all ml-1 shadow-sm"
               >
                 <MessageCircle className="h-4 w-4" />
                 Order on WhatsApp
@@ -572,15 +581,15 @@ const Navbar = () => {
             Deeper green, clearer active/hover states, an underline accent on
             hover, and a right-aligned flash-sale countdown. No emojis. */}
         <div className="relative bg-kafunda-green border-t border-white/10">
-          <div className="absolute top-0 inset-x-0 h-px bg-kafunda-mustard/40" />
+          
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center h-11 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
               <Link
                 href="/shop"
-                className={`flex items-center gap-1.5 px-4 h-full text-[11px] font-black uppercase tracking-widest shrink-0 transition-colors ${
+                className={`flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 ${
                   pathname === "/shop"
-                    ? "bg-white/15 text-white"
-                    : "text-white hover:bg-white/10"
+                    ? "border-white bg-white/10 text-white"
+                    : "border-transparent text-white/90 hover:text-white hover:bg-white/10 hover:border-amber-300"
                 }`}
               >
                 <Flame className="h-3 w-3" />
@@ -591,7 +600,7 @@ const Navbar = () => {
                 <Link
                   key={cat.label}
                   href={cat.href}
-                  className="flex items-center px-4 h-full text-[11px] font-semibold uppercase tracking-widest text-white/85 hover:text-white hover:bg-white/10 transition-colors border-b-2 border-transparent hover:border-kafunda-mustard shrink-0"
+                  className="flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-white/90 hover:text-white hover:bg-white/10 hover:border-amber-300"
                 >
                   {cat.label}
                 </Link>
@@ -599,7 +608,7 @@ const Navbar = () => {
 
               <Link
                 href="/shop?filter=offers"
-                className="flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest text-kafunda-mustard hover:text-white hover:bg-white/10 transition-colors border-b-2 border-transparent hover:border-kafunda-mustard shrink-0"
+                className="flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-amber-300 hover:text-amber-200 hover:bg-white/10 hover:border-amber-300"
               >
                 <Sparkles className="h-3 w-3" />
                 Today&apos;s Offers
@@ -718,7 +727,7 @@ const Navbar = () => {
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="shrink-0 p-2.5 rounded-xl text-kafunda-burgundy/70 hover:bg-kafunda-cream/40 hover:text-kafunda-burgundy transition-colors"
+                  className="shrink-0 p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                   aria-label="Close search"
                 >
                   <X className="h-5 w-5" />

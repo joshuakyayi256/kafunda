@@ -33,7 +33,6 @@ function BrandTile({ brand, count }: { brand: Brand; count?: number }) {
                     fill
                     sizes="176px"
                     className="object-contain transition-transform duration-300 group-hover/tile:scale-105"
-                    unoptimized
                     onError={() => setFailed(true)}
                 />
             </div>

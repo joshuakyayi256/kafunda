@@ -135,7 +135,7 @@ export default async function Home() {
             </p>
             <p className="text-xs text-kafunda-burgundy/60 leading-relaxed max-w-md mx-auto">
               We&apos;re loading the latest products and prices. Please check back
-              in a moment — or reach us on WhatsApp and we&apos;ll take your order
+              in a moment, or reach us on WhatsApp and we&apos;ll take your order
               right away.
             </p>
             <a
@@ -165,7 +165,7 @@ export default async function Home() {
             <>Today&apos;s <span className="text-primary-red">Picks</span></>
           )
         }
-        note="A fresh selection every visit — delivered in 1–2 hours."
+        note="A fresh selection every visit, delivered in 1–2 hours."
         href="/shop"
       />
 

@@ -66,7 +66,7 @@ export const GIFT_PROMO: GiftPromo = {
     },
     {
       src: "/promo/festive-mug-gold.jpg",
-      alt: "Festive Season Special at Kafunda WineStore: spend more, get more — free coffee travel mug on orders of 50k and above",
+      alt: "Festive Season Special at Kafunda WineStore. Spend more, get more: free coffee travel mug on orders of 50k and above",
       width: 1024,
       height: 1280,
     },

@@ -44,7 +44,7 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
 
           <ul className="mt-4 space-y-1.5 text-sm font-semibold text-zinc-700">
             {[
-              "Applied automatically — no code needed",
+              "Applied automatically, no code needed",
               "Delivered with your order in 1–2 hours",
               "Pay by Mobile Money, card or cash on delivery",
             ].map((t) => (

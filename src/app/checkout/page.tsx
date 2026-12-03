@@ -367,11 +367,11 @@ export default function CheckoutPage() {
     } else if (!/^(\+?256|0)?[7][0-9]{8}$/.test(phone)) {
       const digits = phone.replace(/\D/g, "").replace(/^256/, "").replace(/^0/, "");
       e.phone = digits.length < 9
-        ? `This number is too short — it should have 10 digits, like 0712 345 678.`
-        : "Please check this number — it should look like 0712 345 678.";
+        ? `This number is too short. It should have 10 digits, like 0712 345 678.`
+        : "Please check this number. It should look like 0712 345 678.";
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      e.email = "This email doesn't look right — or leave it empty.";
+      e.email = "This email doesn't look right. Check it, or leave it empty.";
     }
     if (!form.address.trim() && !pinLabel) e.address = "Please tell us where to deliver (building, street or area).";
     setErrors(e);
@@ -542,7 +542,7 @@ export default function CheckoutPage() {
     if (quoteState !== "ok" || !quote) {
       setServerError(
         quoteState === "loading"
-          ? "Still calculating your delivery fee — give it a second and tap again."
+          ? "Still calculating your delivery fee. Give it a second and tap again."
           : quoteState === "fallback"
             ? "We can't deliver to that pin (it may be outside our delivery range). Please pin a location within Kampala."
             : "Please pin your delivery location on the map so we can calculate your delivery fee."
@@ -601,7 +601,7 @@ export default function CheckoutPage() {
           ) : codFeeAtOrder > 0 ? (
             <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order. Your total, including the <span className="font-bold text-zinc-900">{formatUGX(codFeeAtOrder)}</span> delivery fee, is paid in cash on arrival.</>
           ) : (
-            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order{freeDelivery ? " — your order qualifies for free delivery." : " and the delivery fee for your area."}</>
+            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order{freeDelivery ? ". Your order qualifies for free delivery." : " and the delivery fee for your area."}</>
           )}
         </p>
         {giftWon && giftPromo && (
@@ -645,7 +645,7 @@ export default function CheckoutPage() {
           onFailed={(message) => endPesapalSession(message)}
           onDismiss={() =>
             endPesapalSession(
-              "Payment cancelled. Your cart is saved — tap Pay to try again, or pay cash on delivery."
+              "Payment cancelled. Your cart is saved. Tap Pay to try again, or pay cash on delivery."
             )
           }
         />
@@ -665,7 +665,7 @@ export default function CheckoutPage() {
               <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Checkout</span>
             </div>
             <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">Almost there!</h1>
-            <p className="text-sm font-medium text-zinc-500">3 quick steps — about a minute.</p>
+            <p className="text-sm font-medium text-zinc-500">3 quick steps, about a minute.</p>
           </div>
           {/* Reassurance, right where doubt starts */}
           <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-bold text-zinc-600">
@@ -792,7 +792,7 @@ export default function CheckoutPage() {
                   {/* Pin location FIRST → instant delivery fee + auto-filled address */}
                   <div id="delivery-pin" className="scroll-mt-32">
                     <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500 mb-2">
-                      Where should we deliver? <span className="text-red-600">*</span> <span className="text-gray-400 font-normal normal-case tracking-normal text-[10px]">(tap Locate me — we fill in the rest)</span>
+                      Where should we deliver? <span className="text-red-600">*</span> <span className="text-gray-400 font-normal normal-case tracking-normal text-[10px]">(tap Locate me and we fill in the rest)</span>
                     </label>
                     <LocationPicker onChange={handlePinChange} />
 
@@ -808,9 +808,9 @@ export default function CheckoutPage() {
                         <Truck className="h-4 w-4 text-kafunda-green mt-0.5 shrink-0" />
                         <p className="text-[11px] leading-relaxed text-kafunda-green-deep font-medium">
                           {freeDelivery ? (
-                            <>Location set — <span className="font-black uppercase">free delivery</span>.</>
+                            <>Location set: <span className="font-black uppercase">free delivery</span>.</>
                           ) : (
-                            <>Location set — delivery: <span className="font-black">{formatUGX(quote.feeUgx)}</span>.</>
+                            <>Location set. Delivery: <span className="font-black">{formatUGX(quote.feeUgx)}</span>.</>
                           )}
                         </p>
                       </div>
@@ -820,15 +820,15 @@ export default function CheckoutPage() {
                         <Truck className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                         <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
                           {quoteState === "fallback"
-                            ? "We can't calculate a fee for that pin — it may be outside our delivery range, or the map service is busy. Please pin a location within Kampala to continue."
-                            : "We deliver across Kampala. Pin your exact location above to calculate your delivery fee — it's required to place an order."}
+                            ? "We can't calculate a fee for that pin. It may be outside our delivery range, or the map service is busy. Please pin a location within Kampala to continue."
+                            : "We deliver across Kampala. Pin your exact location above to calculate your delivery fee. It's required to place an order."}
                         </p>
                       </div>
                     )}
                   </div>
 
                   <InputField label="Delivery Address" name="address"
-                    placeholder="Filled in from your pin — add building / gate if you like" required
+                    placeholder="Filled in from your pin. Add building / gate if you like" required
                     autoComplete="street-address"
                     value={form.address} onChange={handleChange} error={errors.address} />
 
@@ -869,7 +869,7 @@ export default function CheckoutPage() {
                       </div>
                       <p className="text-xs text-zinc-500 mb-2">
                         {quoteState === "ok"
-                          ? "Pay for your items and delivery now — nothing to settle on arrival."
+                          ? "Pay for your items and delivery now, nothing to settle on arrival."
                           : "Pay for your items now. Delivery is settled separately on the confirmation call."}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -915,7 +915,7 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div key={item.id} className="flex items-center gap-3">
                       <div className="relative w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
-                        <Image src={item.image_url} alt={item.name} fill className="object-contain p-1" />
+                        <Image src={item.image_url} alt={item.name} fill sizes="48px" className="object-contain p-1" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-bold text-zinc-900 line-clamp-1">{item.name}</p>
@@ -1004,7 +1004,7 @@ export default function CheckoutPage() {
                       Still want your order?
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-                      Keep everything as it is and pay cash when the rider arrives — no card, no
+                      Keep everything as it is and pay cash when the rider arrives. No card, no
                       mobile money needed.
                     </p>
                     <button
@@ -1045,7 +1045,7 @@ export default function CheckoutPage() {
 
                   {form.paymentMethod === "pesapal" && (
                     <p className="mt-2 text-center text-[10px] text-zinc-400 font-medium">
-                      Pesapal opens securely on this page — you won&apos;t be redirected away.
+                      Pesapal opens securely on this page. You won&apos;t be redirected away.
                     </p>
                   )}
 
@@ -1067,7 +1067,7 @@ export default function CheckoutPage() {
                     rel="noopener noreferrer"
                     className="mt-3 block text-center text-[11px] font-bold text-zinc-500 hover:text-kafunda-green"
                   >
-                    Stuck? Chat with us — we&apos;ll take your order on WhatsApp.
+                    Stuck? Chat with us and we&apos;ll take your order on WhatsApp.
                   </a>
                 </div>
               </div>

@@ -32,11 +32,11 @@ export async function generateMetadata({
 
     const canonical = category ? `/shop?category=${encodeURIComponent(category)}` : "/shop";
     const title = category
-        ? `Buy ${category} Online in Uganda — Prices & Delivery in Kampala`
+        ? `Buy ${category} Online in Uganda | Prices & Delivery in Kampala`
         : "Shop Wines, Spirits & Beer Online in Uganda";
     const description = category
-        ? `Shop ${category.toLowerCase()} at the best prices in Uganda. Order online from Kafunda Wines & Spirits for 1–2 hour delivery across Kampala — pay by Mobile Money, card or cash on delivery.`
-        : "Browse 500+ wines, whiskies, gins, tequilas, beers and spirits at Kafunda. 1–2 hour delivery across Kampala — pay by Mobile Money, card or cash on delivery.";
+        ? `Shop ${category.toLowerCase()} at the best prices in Uganda. Order online from Kafunda Wines & Spirits for 1–2 hour delivery across Kampala. Pay by Mobile Money, card or cash on delivery.`
+        : "Browse 500+ wines, whiskies, gins, tequilas, beers and spirits at Kafunda. 1–2 hour delivery across Kampala. Pay by Mobile Money, card or cash on delivery.";
 
     return {
         title,

@@ -153,7 +153,7 @@ export default function FestiveHero({
             {/* Poster */}
             <Link
               href="/shop"
-              aria-label={`Shop now — free ${promo.giftName} on orders over UGX ${thresholdK}`}
+              aria-label={`Shop now: free ${promo.giftName} on orders over UGX ${thresholdK}`}
               className="relative block w-28 shrink-0 -rotate-2 overflow-hidden rounded-xl shadow-2xl ring-4 ring-white/90 transition-transform hover:rotate-0 sm:w-48 md:w-56 lg:w-64"
             >
               <Image

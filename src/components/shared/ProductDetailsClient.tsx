@@ -69,6 +69,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             src={activeImage}
                             alt={product.name}
                             fill
+          sizes="(max-width: 1024px) 100vw, 600px"
                             className="object-contain p-8"
                             priority
                         />
@@ -86,6 +87,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                                         src={url}
                                         alt={`${product.name} thumbnail ${idx + 1}`}
                                         fill
+          sizes="120px"
                                         className="object-contain p-2"
                                     />
                                 </button>

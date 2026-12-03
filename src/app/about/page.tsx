@@ -47,6 +47,7 @@ export default function AboutPage() {
           src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?q=80&w=2000"
           alt="Wine cellar"
           fill
+          sizes="100vw"
           priority
           className="object-cover opacity-30"
         />
@@ -98,6 +99,7 @@ export default function AboutPage() {
               src="https://images.unsplash.com/photo-1474722883778-792e7990302f?q=80&w=1000"
               alt="Premium wine bottles"
               fill
+          sizes="(max-width: 768px) 100vw, 600px"
               className="object-cover"
             />
           </div>

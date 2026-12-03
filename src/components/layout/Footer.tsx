@@ -138,7 +138,6 @@ export default function Footer() {
                     width={200}
                     height={60}
                     className="h-14 md:h-16 w-auto object-contain"
-                    unoptimized
                   />
                 </a>
               ))}
@@ -224,7 +223,6 @@ export default function Footer() {
                   width={64}
                   height={32}
                   className="h-6 w-auto max-w-13 object-contain"
-                  unoptimized
                 />
               </div>
             ))}

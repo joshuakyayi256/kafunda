@@ -3,7 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactCompiler: true,
   images: {
-    unoptimized: true, // TEMP: until kafundawines.com serves its full SSL chain
+    // Optimization back ON (Dec 2026): kafundawines.com now serves a full,
+    // verifiable SSL chain. Product photos are resized to the size actually
+    // shown and served as WebP — a 236 KB PNG bottle becomes ~15 KB.
+    formats: ["image/webp"],
+    qualities: [75],
+    // Product photo URLs don't change content, so cache resized copies 30 days.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "plus.unsplash.com" },
@@ -11,6 +17,15 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "kafundawines.com" },
       { protocol: "https", hostname: "www.kafundawines.com" },
     ],
+  },
+  // Static artwork in /public: let browsers and the CDN keep it for a day and
+  // refresh in the background (file names are reused, so not "immutable").
+  async headers() {
+    const cache = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return ["/promo/:path*", "/badges/:path*", "/logos/:path*", "/payments/:path*"].map((source) => ({
+      source,
+      headers: cache,
+    }));
   },
   // The marketing dashboard lives in WordPress (Kafunda Marketing snippet).
   async redirects() {

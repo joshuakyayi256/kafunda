@@ -17,7 +17,7 @@ function faqs(): { q: string; a: string }[] {
     ...(gift
       ? [{
           q: "What is the Kafunda festive season offer?",
-          a: `Spend more, get more: shop for UGX ${gift.thresholdUgx.toLocaleString("en-US")} or more and get a FREE ${gift.giftName} with your order. It's added automatically — no code needed.`,
+          a: `Spend more, get more: shop for UGX ${gift.thresholdUgx.toLocaleString("en-US")} or more and get a FREE ${gift.giftName} with your order. It's added automatically, no code needed.`,
         }]
       : []),
     {
@@ -67,7 +67,7 @@ export default function HomeFaq() {
       />
       <p className="text-[10px] font-black uppercase tracking-[0.2em] text-kafunda-green">Good to know</p>
       <h2 id="home-faq-title" className="mt-1 text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">
-        Alcohol delivery in Kampala — your questions answered
+        Alcohol delivery in Kampala: your questions answered
       </h2>
       <div className="mt-5 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
         {items.map((f) => (
