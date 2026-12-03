@@ -21,7 +21,7 @@ function faqs(): { q: string; a: string }[] {
         }]
       : []),
     {
-      q: "Do you deliver alcohol in Kampala?",
+      q: "Do you deliver wine and spirits in Kampala?",
       a: `Yes. Kafunda Wines & Spirits delivers wine, whisky, beer, gin, champagne and other drinks across Kampala, usually within 1–2 hours. Orders go out from our stores in ${stores}.`,
     },
     {
@@ -42,7 +42,7 @@ function faqs(): { q: string; a: string }[] {
     },
     {
       q: "Do I need to be 18 to order?",
-      a: "Yes. We only sell alcohol to adults aged 18 and over, and riders may ask for ID on delivery.",
+      a: "Yes. We only sell to adults aged 18 and over, and riders may ask for ID on delivery.",
     },
   ];
 }
@@ -67,7 +67,7 @@ export default function HomeFaq() {
       />
       <p className="text-[10px] font-black uppercase tracking-[0.2em] text-kafunda-green">Good to know</p>
       <h2 id="home-faq-title" className="mt-1 text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">
-        Alcohol delivery in Kampala: your questions answered
+        Wine &amp; spirits delivery in Kampala: your questions answered
       </h2>
       <div className="mt-5 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
         {items.map((f) => (

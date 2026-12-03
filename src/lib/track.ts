@@ -26,6 +26,7 @@ interface OneSignalLike {
 declare global {
   interface Window {
     gtag?: Gtag;
+    fbq?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
     OneSignalDeferred?: ((os: OneSignalLike) => void | Promise<void>)[];
   }
@@ -38,6 +39,14 @@ const ONESIGNAL_ON = true; // App ID is built in (see MarketingScripts)
 function gtag(...args: unknown[]) {
   if (typeof window !== "undefined" && typeof window.gtag === "function") window.gtag(...args);
 }
+
+/** Meta (Facebook/Instagram) Pixel. No-op unless NEXT_PUBLIC_META_PIXEL_ID is set. */
+function fbq(...args: unknown[]) {
+  if (typeof window !== "undefined" && typeof window.fbq === "function") window.fbq(...args);
+}
+
+const metaContents = (items: { id: string; quantity: number; price_ugx: number }[]) =>
+  items.map((i) => ({ id: i.id, quantity: i.quantity, item_price: i.price_ugx }));
 
 function onesignal(fn: (os: OneSignalLike) => void | Promise<void>) {
   if (typeof window === "undefined" || !ONESIGNAL_ON) return;
@@ -70,13 +79,38 @@ const gaItem = (p: Product, quantity: number) => ({
   quantity,
 });
 
-// ── Google Ads / GA4 ─────────────────────────────────────────────────────────
+// ── Google Ads / GA4 + Meta Pixel ────────────────────────────────────────────
+
+/** Product page viewed — builds remarketing audiences ("viewed, didn't buy"). */
+export function trackViewItem(product: Product) {
+  gtag("event", "view_item", {
+    currency: "UGX",
+    value: product.price_ugx,
+    items: [gaItem(product, 1)],
+  });
+  fbq("track", "ViewContent", {
+    content_ids: [product.id],
+    content_name: product.name,
+    content_category: product.category,
+    content_type: "product",
+    value: product.price_ugx,
+    currency: "UGX",
+  });
+}
 
 export function trackAddToCart(product: Product, quantity: number) {
   gtag("event", "add_to_cart", {
     currency: "UGX",
     value: product.price_ugx * quantity,
     items: [gaItem(product, quantity)],
+  });
+  fbq("track", "AddToCart", {
+    content_ids: [product.id],
+    content_name: product.name,
+    content_type: "product",
+    contents: [{ id: product.id, quantity, item_price: product.price_ugx }],
+    value: product.price_ugx * quantity,
+    currency: "UGX",
   });
 }
 
@@ -85,6 +119,14 @@ export function trackBeginCheckout(cart: CartItem[], value: number) {
     currency: "UGX",
     value,
     items: cart.map((i) => gaItem(i, i.quantity)),
+  });
+  fbq("track", "InitiateCheckout", {
+    content_ids: cart.map((i) => i.id),
+    contents: metaContents(cart),
+    content_type: "product",
+    num_items: cart.reduce((n, i) => n + i.quantity, 0),
+    value,
+    currency: "UGX",
   });
 }
 
@@ -119,6 +161,20 @@ export function trackPurchase(orderId: string, value: number, items: CartItem[] 
       transaction_id: orderId,
     });
   }
+  // eventID = order id, so Meta never counts the same order twice.
+  fbq(
+    "track",
+    "Purchase",
+    {
+      content_ids: items.map((i) => i.id),
+      contents: metaContents(items),
+      content_type: "product",
+      num_items: items.reduce((n, i) => n + i.quantity, 0),
+      value,
+      currency: "UGX",
+    },
+    { eventID: orderId },
+  );
   onesignal((os) => os.User.addTags({ last_order: String(Math.floor(Date.now() / 1000)) }));
 }
 

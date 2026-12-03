@@ -109,7 +109,7 @@ export const metadata: Metadata = {
     "Kampala's premium online liquor store. Shop 500+ wines, whiskies, gins, and spirits with 1–2 hour delivery to your door.",
   keywords: [
     "wine delivery kampala", "whisky uganda", "spirits delivery", "kafunda wines",
-    "alcohol delivery kampala", "buy wine online uganda", "liquor store kampala",
+    "wine and spirits delivery kampala", "buy wine online uganda", "liquor store kampala",
     "gin uganda", "champagne kampala", "beer delivery kampala",
     "christmas drinks kampala", "christmas wine uganda", "festive season offers kampala",
     "online liquor store uganda", "whisky price in uganda",

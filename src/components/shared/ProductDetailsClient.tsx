@@ -11,6 +11,7 @@ import { CONTACT, FREE_DELIVERY } from "@/lib/constants";
 import ProductCard from "@/components/shared/ProductCard";
 import StickyAddToCart from "@/components/shared/StickyAddToCart";
 import { Product } from "@/types";
+import { trackViewItem } from "@/lib/track";
 
 const RV_KEY = "kafunda_recently_viewed";
 
@@ -38,6 +39,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
     // Track this product in Recently Viewed on full page load
     useEffect(() => {
         trackPageView(product);
+        trackViewItem(product); // Google + Meta: product viewed
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [product.id]);
 
