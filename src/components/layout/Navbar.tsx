@@ -8,36 +8,62 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Search, ShoppingCart, X, MessageCircle,
   Flame, Sparkles, Home, Store, Menu,
-  Zap, ArrowRight, User, Loader2, Truck, Clock, Gift,
+  Zap, ArrowRight, User, Loader2, Truck, Clock, Gift, Smartphone,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useScrollLock } from "@/lib/useScrollLock";
 import { formatUGX, productPath } from "@/lib/utils";
-import { FREE_DELIVERY } from "@/lib/constants";
-import { activeGiftPromo } from "@/lib/campaign";
+import { APP_LINKS, FREE_DELIVERY } from "@/lib/constants";
+import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
 
 // Config
 const SALE_END = new Date("2026-04-30T23:59:59");
 
 // Announcement ticker. Each item pairs a lucide icon with a message -- NO emoji
 // (unicode emoji was corrupting into mojibake on save). Icons are real SVGs.
-const BASE_TICKER = [
-  { Icon: Zap, text: "1-2 Hour Delivery across Kampala" },
-  { Icon: Truck, text: FREE_DELIVERY.label },
-  { Icon: MessageCircle, text: "Order directly via WhatsApp: +256 785 498 279" },
+interface TickerItem {
+  Icon: typeof Zap;
+  text: string;
+  cta: string;
+  /** "app" = App Store on iPhone/iPad, Google Play everywhere else. */
+  href: string | "app";
+}
+
+const WHATSAPP_ORDER = "https://wa.me/256785498279";
+
+const BASE_TICKER: TickerItem[] = [
+  { Icon: Zap, text: "1-2 Hour Delivery across Kampala", cta: "Order Now", href: "/shop" },
+  { Icon: Truck, text: FREE_DELIVERY.label, cta: "Shop Now", href: "/shop" },
+  { Icon: MessageCircle, text: "Order directly via WhatsApp: +256 785 498 279", cta: "Chat Now", href: WHATSAPP_ORDER },
 ];
 
-// Festive gift leads the ticker while it runs (lib/campaign.ts).
+// Festive promos lead the ticker while they run (lib/campaign.ts); the bar
+// also turns Christmas red.
 const giftPromo = activeGiftPromo();
-const TICKER = giftPromo
-  ? [
-      {
+const saleCampaign = currentCampaign();
+const FESTIVE = !!giftPromo || saleCampaign?.name === "Christmas Sale";
+const TICKER: TickerItem[] = [
+  ...(giftPromo
+    ? [{
         Icon: Gift,
-        text: `Shop for UGX ${giftPromo.thresholdUgx / 1000}k+ and get a FREE ${giftPromo.giftName}`,
-      },
-      ...BASE_TICKER,
-    ]
-  : BASE_TICKER;
+        text: `Spend more, get more! Shop for UGX ${giftPromo.thresholdUgx / 1000}k+ and get a FREE ${giftPromo.giftName}`,
+        cta: "Shop Now",
+        href: "/shop",
+      }]
+    : []),
+  ...(saleCampaign
+    ? [{
+        Icon: Sparkles,
+        text: `${saleCampaign.name} is on - ${saleCampaign.endsLabel}`,
+        cta: "See Offers",
+        href: "/shop?filter=offers",
+      }]
+    : []),
+  ...BASE_TICKER,
+  ...(FESTIVE
+    ? [{ Icon: Smartphone, text: "Get the Kafunda WineStore app for faster ordering", cta: "Download", href: "app" }]
+    : []),
+];
 
 // Top-bar categories -- NO emoji (encoding-safe). category= values match the
 // real WooCommerce names; the shop page also normalises spaces/hyphens.
@@ -124,10 +150,24 @@ function AnnouncementBar() {
 
   const msg = TICKER[idx];
   const Icon = msg.Icon;
+  const external = msg.href === "app" || msg.href.startsWith("http");
+
+  // App link picks the store on tap (iPhone/iPad → App Store).
+  const openApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (msg.href !== "app") return;
+    e.preventDefault();
+    const ios = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
+    window.open(ios ? APP_LINKS.ios : APP_LINKS.android, "_blank", "noopener,noreferrer");
+  };
 
   return (
-    <div className="relative w-full bg-kafunda-burgundy text-white py-2 px-4 overflow-hidden">
+    <div
+      className={`relative w-full text-white py-2 px-4 overflow-hidden ${
+        FESTIVE ? "bg-linear-to-r from-[#a3121a] via-[#d0201f] to-[#a3121a]" : "bg-kafunda-burgundy"
+      }`}
+    >
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-kafunda-mustard/40 to-transparent" />
+      {FESTIVE && <div aria-hidden className="festive-tile absolute bottom-0 inset-x-0 h-0.75 opacity-90" />}
       <AnimatePresence mode="wait">
         <motion.div
           key={idx}
@@ -137,14 +177,26 @@ function AnnouncementBar() {
           transition={{ duration: 0.35 }}
           className="flex items-center justify-center gap-2 text-[11px] font-medium tracking-wide"
         >
-          <Icon className="h-3.5 w-3.5 text-kafunda-mustard shrink-0" />
-          <span className="text-white/90">{msg.text}</span>
-          <a
-            href="https://wa.me/256785498279"
-            className="text-kafunda-mustard font-bold hover:text-amber-300 underline underline-offset-2 transition-colors ml-1"
-          >
-            Order Now
-          </a>
+          <Icon className={`h-3.5 w-3.5 shrink-0 ${FESTIVE ? "text-amber-300" : "text-kafunda-mustard"}`} />
+          <span className={FESTIVE ? "text-white font-semibold line-clamp-1" : "text-white/90"}>{msg.text}</span>
+          {external ? (
+            <a
+              href={msg.href === "app" ? APP_LINKS.android : msg.href}
+              onClick={openApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 font-bold underline underline-offset-2 transition-colors ml-1 text-amber-300 hover:text-amber-200"
+            >
+              {msg.cta}
+            </a>
+          ) : (
+            <Link
+              href={msg.href}
+              className="shrink-0 font-bold underline underline-offset-2 transition-colors ml-1 text-amber-300 hover:text-amber-200"
+            >
+              {msg.cta}
+            </Link>
+          )}
         </motion.div>
       </AnimatePresence>
     </div>

@@ -19,6 +19,7 @@ import { getAllProducts } from "@/lib/api";
 import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
 import FestiveHero from "@/components/home/FestiveHero";
 import FestivePromoBand from "@/components/home/FestivePromoBand";
+import HomeFaq from "@/components/seo/HomeFaq";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
 
@@ -199,6 +200,7 @@ export default async function Home() {
       <RecommendedForYou />
       <BrandMarquee counts={brandCounts} />
       <RecentlyViewed />
+      <HomeFaq />
     </main>
   );
 }

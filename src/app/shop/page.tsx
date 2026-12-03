@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { smartSearch } from "@/lib/search-intent";
 import { matchesBrand } from "@/lib/brands";
 import { CONTACT } from "@/lib/constants";
+import ShopSeo from "@/components/seo/ShopSeo";
 
 /**
  * Category pages are real landing pages ("buy whisky online uganda"), so each
@@ -295,6 +296,13 @@ export default async function ShopPage({
                         )}
                     </div>
                 </div>
+
+                <ShopSeo
+                    category={currentCategory !== "All" ? currentCategory : null}
+                    products={paginatedProducts}
+                    showCopy={!currentSearch && !currentBrand && !currentFilter
+                        && currentMinPrice === null && currentMaxPrice === null && currentPage === 1}
+                />
             </div>
         </div>
     );
