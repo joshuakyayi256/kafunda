@@ -10,8 +10,8 @@ export default function WhatsAppBand({ campaign }: { campaign?: string }) {
     campaign ? `Hi Kafunda! I saw ${campaign} and I'd like to order.` : "Hi Kafunda! I'd like to place an order."
   );
   return (
-    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 md:py-6 lg:px-8">
-      <div className="flex flex-col items-start gap-4 rounded-2xl bg-emerald-600 px-5 py-6 text-white sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <section className="mx-auto max-w-7xl px-2.5 py-3.5 sm:px-4 md:py-4 lg:px-5.5">
+      <div className="flex flex-col items-start gap-4 rounded-2xl bg-emerald-600 px-4.5 py-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-5.5">
         <div>
           <p className="text-lg font-black uppercase tracking-tight sm:text-2xl">Know what you want?</p>
           <p className="text-sm text-white/85">Send us your list on WhatsApp — we confirm the price and deliver in 1–2 hours.</p>
@@ -21,13 +21,13 @@ export default function WhatsAppBand({ campaign }: { campaign?: string }) {
             href={`${CONTACT.whatsapp}?text=${text}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black uppercase tracking-wider text-emerald-700 hover:bg-emerald-50 sm:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-black uppercase tracking-wider text-emerald-700 hover:bg-emerald-50 sm:flex-none"
           >
             <MessageCircle className="h-4 w-4" /> WhatsApp us
           </a>
           <a
             href={`tel:${CONTACT.phoneDial}`}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-5 py-3 text-sm font-black uppercase tracking-wider text-white hover:bg-white/10"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-4.5 py-2.5 text-sm font-black uppercase tracking-wider text-white hover:bg-white/10"
           >
             <Phone className="h-4 w-4" /> Call
           </a>

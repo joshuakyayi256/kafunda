@@ -71,7 +71,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Toast stack — above the mobile pill nav (bottom-24), bottom-right on desktop */}
       <div
         aria-live="polite"
-        className="fixed z-100 inset-x-0 bottom-24 md:inset-x-auto md:right-6 md:bottom-6 flex flex-col items-center md:items-end gap-2 px-4 md:px-0 pointer-events-none"
+        className="fixed z-100 inset-x-0 bottom-24 md:inset-x-auto md:right-6 md:bottom-6 flex flex-col items-center md:items-end gap-2 px-3.5 md:px-0 pointer-events-none"
       >
         <AnimatePresence>
           {toasts.map(({ id, message, type }) => {
@@ -85,7 +85,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.97 }}
                 transition={{ duration: 0.18, ease: "easeOut" }}
-                className={`pointer-events-auto flex items-center gap-2.5 pl-4 pr-3 py-3 rounded-2xl   max-w-sm text-left ${STYLES[type]}`}
+                className={`pointer-events-auto flex items-center gap-2.5 pl-4 pr-3 py-2.5 rounded-2xl   max-w-sm text-left ${STYLES[type]}`}
               >
                 <Icon className="h-4.5 w-4.5 shrink-0" />
                 <span className="text-sm font-semibold leading-snug">{message}</span>

@@ -42,9 +42,9 @@ export default function RecentlyViewed() {
   if (!mounted || items.length === 0) return null;
 
   return (
-    <section className="py-6 md:py-8 bg-white border-t border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-8">
+    <section className="py-4 md:py-5.5 bg-white border-t border-gray-100">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
+        <div className="flex items-end justify-between mb-5.5">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center">
               <Clock className="h-4 w-4 text-zinc-500" />
@@ -66,7 +66,7 @@ export default function RecentlyViewed() {
         </div>
 
         {/* Horizontal scroll row */}
-        <div className="flex gap-4 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
+        <div className="flex gap-4 overflow-x-auto pb-3.5 -mx-4 px-3.5 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
           {items.map((product) => (
             <div
               key={product.id}
@@ -87,7 +87,7 @@ export default function RecentlyViewed() {
                     src={product.image_url}
                     alt={product.name}
                     fill
-                    className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+                    className="object-contain p-2.5 group-hover:scale-105 transition-transform duration-300"
                     sizes="(max-width: 640px) 144px, 176px"
                   />
                   {product.is_sale && (
@@ -113,7 +113,7 @@ export default function RecentlyViewed() {
             className="shrink-0 w-36 sm:w-44 aspect-square rounded-2xl bg-zinc-950 flex flex-col items-center justify-center gap-3 text-white hover:bg-primary-red transition-colors group"
           >
             <ArrowRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-center px-3">
+            <span className="text-[10px] font-black uppercase tracking-widest text-center px-2.5">
               Browse All Products
             </span>
           </Link>

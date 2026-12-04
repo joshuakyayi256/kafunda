@@ -61,7 +61,7 @@ export default function Hero() {
   const slide = SLIDES[index];
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 md:pt-7">
+    <div className="max-w-7xl mx-auto px-2.5 sm:px-4 lg:px-5.5 pt-2.5 md:pt-5">
       <section
         className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-kafunda-ink 
  h-[68vw] min-h-60 max-h-100 sm:h-[46vh] sm:max-h-none md:h-[54vh] md:min-h-105"
@@ -91,7 +91,7 @@ export default function Hero() {
         <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/45 to-black/5" />
 
         {/* Copy + CTAs, bottom-left */}
-        <div className="absolute inset-x-0 bottom-0 px-4 sm:px-8 lg:px-12 pb-4 sm:pb-8 md:pb-12">
+        <div className="absolute inset-x-0 bottom-0 px-3.5 sm:px-5.5 lg:px-8 pb-3.5 sm:pb-5.5 md:pb-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={slide.id}
@@ -116,13 +116,13 @@ export default function Hero() {
               <div className="flex items-center gap-2 sm:gap-3">
                 <Link
                   href={slide.href}
-                  className="inline-flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-4.5 sm:px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors"
                 >
                   {slide.cta} <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/shop"
-                  className="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white px-4 sm:px-6 py-3 sm:py-3.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors"
+                  className="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider transition-colors"
                 >
                   Browse All
                 </Link>

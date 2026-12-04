@@ -63,9 +63,9 @@ export default function RecommendedForYou({ limit = 12 }: { limit?: number }) {
   if (recommended.length === 0) return null;
 
   return (
-    <section className="py-5 md:py-8 bg-white border-t border-kafunda-bone-soft">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-end justify-between mb-6 md:mb-8">
+    <section className="py-4.5 md:py-5.5 bg-white border-t border-kafunda-bone-soft">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
+        <div className="flex items-end justify-between mb-6 md:mb-5.5">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-kafunda-green-tint flex items-center justify-center">
               <Sparkles className="h-4 w-4 text-kafunda-green" />
@@ -82,7 +82,7 @@ export default function RecommendedForYou({ limit = 12 }: { limit?: number }) {
         </div>
 
         <div
-          className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4 scrollbar-hide"
+          className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3.5 scrollbar-hide"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {recommended.map((product) => (

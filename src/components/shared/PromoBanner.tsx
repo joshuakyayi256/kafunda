@@ -31,8 +31,8 @@ export default function PromoBanner({
   href,
 }: PromoBannerProps) {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-      <div className="relative overflow-hidden rounded-3xl bg-kafunda-bone border border-kafunda-bone-soft px-8 py-10 md:px-14 md:py-14">
+    <section className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-4 md:py-5.5">
+      <div className="relative overflow-hidden rounded-3xl bg-kafunda-bone border border-kafunda-bone-soft px-5.5 py-7 md:px-10 md:py-10">
 
         {/* Organic accent shapes - continuous gentle drift */}
         <motion.div
@@ -55,7 +55,7 @@ export default function PromoBanner({
         />
 
         <div className="relative">
-          <span className="inline-block bg-kafunda-green text-white text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 rounded-full mb-4">
+          <span className="inline-block bg-kafunda-green text-white text-[10px] font-black uppercase tracking-[0.2em] px-2.5 py-1.5 rounded-full mb-4">
             {eyebrow}
           </span>
 
@@ -74,7 +74,7 @@ export default function PromoBanner({
 
           <Link
             href={href}
-            className="inline-flex items-center gap-2 mt-7 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-6 py-3.5 rounded-full text-xs font-black uppercase tracking-widest transition-colors group"
+            className="inline-flex items-center gap-2 mt-7 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-4 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-colors group"
           >
             {ctaLabel}
             <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />

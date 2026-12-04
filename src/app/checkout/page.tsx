@@ -144,7 +144,7 @@ function InputField({
       </label>
       <div className="relative flex">
         {prefix && (
-          <span className="inline-flex items-center px-3 bg-gray-100 border border-r-0 border-gray-200 rounded-l-xl text-xs font-bold text-zinc-500">
+          <span className="inline-flex items-center px-2.5 bg-gray-100 border border-r-0 border-gray-200 rounded-l-xl text-xs font-bold text-zinc-500">
             {prefix}
           </span>
         )}
@@ -159,7 +159,7 @@ function InputField({
           inputMode={inputMode}
           aria-invalid={!!error}
           aria-describedby={error ? `${name}-error` : undefined}
-          className={`w-full h-12 px-4 text-base sm:text-sm bg-gray-50 border text-zinc-900 placeholder:text-gray-400
+          className={`w-full h-12 px-3.5 text-base sm:text-sm bg-gray-50 border text-zinc-900 placeholder:text-gray-400
             focus:outline-none focus:ring-2 transition-all
             ${prefix ? "rounded-r-xl" : "rounded-xl"}
             ${error
@@ -181,14 +181,14 @@ function SectionCard({ number, title, icon: Icon, children }: {
 }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-      <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+      <div className="flex items-center gap-3 px-4 py-3.5 border-b border-gray-100 bg-gray-50/50">
         <div className="w-7 h-7 rounded-full bg-kafunda-green text-white flex items-center justify-center text-xs font-black shrink-0">
           {number}
         </div>
         <Icon className="h-4 w-4 text-zinc-400" />
         <h2 className="text-sm font-black uppercase tracking-widest text-zinc-800">{title}</h2>
       </div>
-      <div className="p-6">{children}</div>
+      <div className="p-4">{children}</div>
     </div>
   );
 }
@@ -572,12 +572,12 @@ export default function CheckoutPage() {
   );
 
   if (itemsCount === 0 && !isSuccess) return (
-    <div className="max-w-7xl mx-auto px-4 py-24 text-center">
-      <div className="bg-gray-50 rounded-2xl p-12 max-w-md mx-auto border border-gray-100">
+    <div className="max-w-7xl mx-auto px-3.5 py-17 text-center">
+      <div className="bg-gray-50 rounded-2xl p-8 max-w-md mx-auto border border-gray-100">
         <h1 className="text-2xl font-black uppercase tracking-tighter mb-4">Your Cart is Empty</h1>
-        <p className="text-zinc-500 mb-8">Add products before checking out.</p>
+        <p className="text-zinc-500 mb-5.5">Add products before checking out.</p>
         <Link href="/shop"
-          className="inline-flex items-center bg-kafunda-green hover:bg-kafunda-green-deep text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-colors rounded-full">
+          className="inline-flex items-center bg-kafunda-green hover:bg-kafunda-green-deep text-white px-5.5 py-3.5 text-sm font-bold tracking-widest uppercase transition-colors rounded-full">
           <ArrowLeft className="mr-2 h-4 w-4" /> Back to Shop
         </Link>
       </div>
@@ -586,7 +586,7 @@ export default function CheckoutPage() {
 
   // ── Success screen (COD placed, or Pesapal payment confirmed in the modal) ───
   if (isSuccess) return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4">
+    <div className="min-h-[80vh] flex items-center justify-center px-3.5">
       <div className="max-w-md w-full text-center">
         <CheckCircle className="h-20 w-20 text-success-green mx-auto mb-6" />
         <h1 className="text-3xl font-black uppercase tracking-tighter mb-3">
@@ -595,7 +595,7 @@ export default function CheckoutPage() {
         <p className="text-zinc-500 mb-2 font-medium">
           Order <span className="font-black text-zinc-900">{orderNumber}</span> received.
         </p>
-        <p className="text-zinc-500 mb-8 font-medium">
+        <p className="text-zinc-500 mb-5.5 font-medium">
           {paidOnline ? (
             <>Your payment went through and your order is being prepared. Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> to confirm delivery.</>
           ) : codFeeAtOrder > 0 ? (
@@ -605,13 +605,13 @@ export default function CheckoutPage() {
           )}
         </p>
         {giftWon && giftPromo && (
-          <p className="-mt-4 mb-8 inline-flex items-center gap-2 rounded-full bg-red-50 px-4 py-2 text-xs font-bold text-kafunda-crimson ring-1 ring-kafunda-crimson/15">
+          <p className="-mt-4 mb-5.5 inline-flex items-center gap-2 rounded-full bg-red-50 px-3.5 py-2 text-xs font-bold text-kafunda-crimson ring-1 ring-kafunda-crimson/15">
             <Gift className="h-4 w-4" /> Your free {giftPromo.giftName} comes with this order
           </p>
         )}
         <a href={`https://wa.me/256785498279?text=Hi! I just ${paidOnline ? `paid for order ${orderNumber}` : `placed order ${orderNumber}`} on the Kafunda website.`}
           target="_blank" rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-4 w-full justify-center">
+          className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5.5 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-4 w-full justify-center">
           <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
         </a>
         <Link href="/shop" className="inline-flex items-center gap-2 text-zinc-500 hover:text-black font-bold text-xs uppercase tracking-widest transition-colors">
@@ -651,10 +651,10 @@ export default function CheckoutPage() {
         />
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-36 lg:py-12">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-5.5 pb-25 lg:py-8">
 
         {/* Header */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:mb-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 lg:mb-5.5">
           <div>
             <div className="mb-2 flex items-center gap-2">
               <Link href="/cart"
@@ -682,7 +682,7 @@ export default function CheckoutPage() {
             onClick={() => setSummaryOpen((o) => !o)}
             aria-expanded={summaryOpen}
             aria-controls="mobile-order-summary"
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+            className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left"
           >
             <span className="flex items-center gap-2 text-xs font-bold text-zinc-700">
               <span className="flex -space-x-2">
@@ -698,7 +698,7 @@ export default function CheckoutPage() {
             <span className="text-base font-black text-kafunda-green">{formatUGX(payableTotal)}</span>
           </button>
           {summaryOpen && (
-            <div id="mobile-order-summary" className="space-y-3 border-t border-gray-100 px-4 py-3">
+            <div id="mobile-order-summary" className="space-y-3 border-t border-gray-100 px-3.5 py-2.5">
               {cart.map((item) => (
                 <div key={item.id} className="flex items-center gap-3">
                   <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
@@ -716,7 +716,7 @@ export default function CheckoutPage() {
             </div>
           )}
           {giftPromo && (
-            <div className="border-t border-gray-100 p-3">
+            <div className="border-t border-gray-100 p-2.5">
               <GiftProgress subtotal={subtotal} showShopLink />
             </div>
           )}
@@ -724,7 +724,7 @@ export default function CheckoutPage() {
 
         {/* Unfinished payment from an earlier attempt — one tap back into it. */}
         {resumable && !pesapal && !isSuccess && (
-          <div className="mb-6 flex flex-col gap-3 rounded-2xl border-2 border-kafunda-green/30 bg-kafunda-green-tint/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-6 flex flex-col gap-3 rounded-2xl border-2 border-kafunda-green/30 bg-kafunda-green-tint/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
                 <CreditCard className="h-4 w-4 text-kafunda-green" />
@@ -743,7 +743,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={() => { setOfferCod(false); setPesapal(resumable); setResumable(null); }}
-                className="rounded-xl bg-kafunda-green px-5 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-kafunda-green-deep"
+                className="rounded-xl bg-kafunda-green px-4.5 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-kafunda-green-deep"
               >
                 Resume Payment
               </button>
@@ -755,7 +755,7 @@ export default function CheckoutPage() {
                   clearPendingPayment();
                   setResumable(null);
                 }}
-                className="px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:text-zinc-700"
+                className="px-2.5 py-2.5 text-[10px] font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:text-zinc-700"
               >
                 Start Over
               </button>
@@ -798,13 +798,13 @@ export default function CheckoutPage() {
 
                     {/* Quote status */}
                     {quoteState === "loading" && (
-                      <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-gray-50 border border-gray-100 px-3.5 py-3">
+                      <div className="mt-3 flex items-center gap-2.5 rounded-xl bg-gray-50 border border-gray-100 px-3 py-2.5">
                         <Loader2 className="h-4 w-4 text-zinc-400 animate-spin shrink-0" />
                         <p className="text-[11px] text-zinc-500 font-medium">Calculating your delivery fee…</p>
                       </div>
                     )}
                     {quoteState === "ok" && quote && (
-                      <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-kafunda-green-tint border border-kafunda-green/20 px-3.5 py-3">
+                      <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-kafunda-green-tint border border-kafunda-green/20 px-3 py-2.5">
                         <Truck className="h-4 w-4 text-kafunda-green mt-0.5 shrink-0" />
                         <p className="text-[11px] leading-relaxed text-kafunda-green-deep font-medium">
                           {freeDelivery ? (
@@ -816,7 +816,7 @@ export default function CheckoutPage() {
                       </div>
                     )}
                     {(quoteState === "idle" || quoteState === "fallback") && (
-                      <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-amber-50/70 border border-amber-100 px-3.5 py-3">
+                      <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-amber-50/70 border border-amber-100 px-3 py-2.5">
                         <Truck className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                         <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
                           {quoteState === "fallback"
@@ -840,7 +840,7 @@ export default function CheckoutPage() {
                       </label>
                       <textarea id="notes" name="notes" value={form.notes} onChange={handleChange} rows={2}
                         placeholder="Gate, landmark, or anything the rider should know"
-                        className="w-full px-4 py-3 text-base sm:text-sm bg-gray-50 border border-gray-200 rounded-xl text-zinc-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kafunda-green/20 focus:border-kafunda-green transition-all resize-none" />
+                        className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-gray-50 border border-gray-200 rounded-xl text-zinc-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kafunda-green/20 focus:border-kafunda-green transition-all resize-none" />
                     </div>
                   ) : (
                     <button type="button" onClick={() => setShowNotes(true)}
@@ -856,7 +856,7 @@ export default function CheckoutPage() {
                 <div className="space-y-3">
 
                   {/* Pesapal */}
-                  <label className={`flex items-start gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  <label className={`flex items-start gap-4 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                     form.paymentMethod === "pesapal" ? "border-kafunda-green bg-kafunda-green-tint/40" : "border-gray-100 hover:border-gray-200 bg-white"
                   }`}>
                     <input type="radio" name="paymentMethod" value="pesapal"
@@ -883,7 +883,7 @@ export default function CheckoutPage() {
                   </label>
 
                   {/* COD */}
-                  <label className={`flex items-start gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                  <label className={`flex items-start gap-4 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                     form.paymentMethod === "cod" ? "border-zinc-800 bg-zinc-50/50" : "border-gray-100 hover:border-gray-200 bg-white"
                   }`}>
                     <input type="radio" name="paymentMethod" value="cod"
@@ -906,12 +906,12 @@ export default function CheckoutPage() {
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden sticky top-32">
 
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+                <div className="px-4 py-3.5 border-b border-gray-100 bg-gray-50/50">
                   <h2 className="text-sm font-black uppercase tracking-widest text-zinc-800">Order Summary</h2>
                 </div>
 
                 {/* Items */}
-                <div className="px-6 py-4 max-h-60 overflow-y-auto space-y-3 border-b border-gray-100">
+                <div className="px-4 py-3.5 max-h-60 overflow-y-auto space-y-3 border-b border-gray-100">
                   {cart.map((item) => (
                     <div key={item.id} className="flex items-center gap-3">
                       <div className="relative w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
@@ -942,13 +942,13 @@ export default function CheckoutPage() {
 
                 {/* Festive gift progress */}
                 {giftPromo && !giftUnlocked && (
-                  <div className="hidden px-6 pt-4 lg:block">
+                  <div className="hidden px-4 pt-3.5 lg:block">
                     <GiftProgress subtotal={subtotal} showShopLink />
                   </div>
                 )}
 
                 {/* Totals */}
-                <div className="px-6 py-4 space-y-3 border-b border-gray-100">
+                <div className="px-4 py-3.5 space-y-3 border-b border-gray-100">
                   <div className="flex justify-between text-sm text-zinc-500 font-medium">
                     <span>Subtotal ({itemsCount} items)</span>
                     <span className="font-bold text-zinc-800">{formatUGX(subtotal)}</span>
@@ -991,7 +991,7 @@ export default function CheckoutPage() {
 
                 {/* Error */}
                 {serverError && (
-                  <div role="alert" className="mx-6 mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-semibold leading-relaxed">
+                  <div role="alert" className="mx-6 mt-4 p-2.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-semibold leading-relaxed">
                     {serverError}
                   </div>
                 )}
@@ -999,7 +999,7 @@ export default function CheckoutPage() {
                 {/* A failed online payment should cost us the payment, not the
                     order — same cart, same details, settled on the doorstep. */}
                 {offerCod && !isSuccess && (
-                  <div className="mx-6 mt-3 rounded-xl border-2 border-zinc-900/10 bg-zinc-50 p-4">
+                  <div className="mx-6 mt-3 rounded-xl border-2 border-zinc-900/10 bg-zinc-50 p-3.5">
                     <p className="text-xs font-black uppercase tracking-tight text-zinc-900">
                       Still want your order?
                     </p>
@@ -1011,7 +1011,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={placeCodInstead}
                       disabled={isSubmitting || quoteState !== "ok"}
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-70"
+                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {isSubmitting ? (
                         <><Loader2 className="h-4 w-4 animate-spin" /> Placing Order...</>
@@ -1023,11 +1023,11 @@ export default function CheckoutPage() {
                 )}
 
                 {/* Submit */}
-                <div className="px-6 pb-6 pt-4">
+                <div className="px-4 pb-4 pt-3.5">
                   {/* Not disabled for a missing pin: tapping must always DO
                       something — handleSubmit explains what's missing. */}
                   <button type="submit" disabled={isSubmitting || !idempotencyKey}
-                    className={`w-full py-4 font-bold text-sm tracking-widest uppercase rounded-xl  transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
+                    className={`w-full py-3.5 font-bold text-sm tracking-widest uppercase rounded-xl  transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
                       ${form.paymentMethod === "cod"
                         ? "bg-zinc-900 hover:bg-black text-white"
                         : "bg-kafunda-green hover:bg-kafunda-green-deep text-white"
@@ -1078,12 +1078,12 @@ export default function CheckoutPage() {
           {/* Mobile: the Pay button lives in the summary at the very bottom of
               the page — keep a copy pinned to the screen so it's never out of
               reach. Same submit, so validation/guidance is identical. */}
-          <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-3.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {serverError && (
               <p role="alert" className="mb-2 text-xs font-semibold text-red-600 line-clamp-2">{serverError}</p>
             )}
             <button type="submit" disabled={isSubmitting || !idempotencyKey}
-              className={`w-full flex items-center justify-between gap-3 px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider  text-white disabled:opacity-70
+              className={`w-full flex items-center justify-between gap-3 px-4.5 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider  text-white disabled:opacity-70
                 ${form.paymentMethod === "cod" ? "bg-zinc-900 hover:bg-black" : "bg-kafunda-green hover:bg-kafunda-green-deep"}`}>
               <span className="flex flex-col items-start leading-tight">
                 <span>{formatUGX(payableTotal)}</span>

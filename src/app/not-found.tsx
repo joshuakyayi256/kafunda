@@ -3,8 +3,8 @@ import { MoveLeft, Wine } from "lucide-react";
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-zinc-950 flex flex-center flex-col items-center justify-center p-4 text-center">
-            <div className="relative mb-12">
+        <div className="min-h-screen bg-zinc-950 flex flex-center flex-col items-center justify-center p-3.5 text-center">
+            <div className="relative mb-8">
                 <div className="absolute inset-0 bg-primary-red/20 blur-3xl rounded-full scale-150 animate-pulse" />
                 <Wine className="w-24 h-24 text-primary-red relative z-10 animate-bounce" />
             </div>
@@ -17,13 +17,13 @@ export default function NotFound() {
                     <span className="text-primary-red italic">Empty.</span>
                 </h2>
 
-                <p className="text-zinc-500 font-medium mb-10 leading-relaxed">
+                <p className="text-zinc-500 font-medium mb-7 leading-relaxed">
                     Looks like the vintage you&apos;re looking for doesn&apos;t exist or has been moved to a private cellar.
                 </p>
 
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-3 h-14 px-10 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all active:scale-95"
+                    className="inline-flex items-center gap-3 h-14 px-7 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-black uppercase tracking-[0.2em] rounded-2xl transition-all active:scale-95"
                 >
                     <MoveLeft className="w-4 h-4" />
                     Return to Store

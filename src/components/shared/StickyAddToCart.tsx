@@ -38,7 +38,7 @@ export default function StickyAddToCart({ product, quantity, triggerRef }: Props
           transition={{ type: "spring", stiffness: 400, damping: 35 }}
           className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-4">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-2.5 flex items-center gap-4">
             {/* Thumbnail */}
             <div className="relative w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0 hidden sm:block">
               <Image
@@ -59,7 +59,7 @@ export default function StickyAddToCart({ product, quantity, triggerRef }: Props
             {/* CTA */}
             <button
               onClick={() => addToCart(product, quantity)}
-              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shrink-0"
+              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shrink-0"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>Add to Cart</span>

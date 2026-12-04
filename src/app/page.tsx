@@ -128,8 +128,8 @@ export default async function Home() {
 
       {/* Empty-catalogue notice (only when Woo is briefly unreachable) */}
       {catalogueEmpty && (
-        <div className="max-w-3xl mx-auto px-4 py-10 text-center">
-          <div className="rounded-2xl border border-kafunda-cream-soft bg-white/60 px-6 py-8">
+        <div className="max-w-3xl mx-auto px-3.5 py-7 text-center">
+          <div className="rounded-2xl border border-kafunda-cream-soft bg-white/60 px-4 py-5.5">
             <p className="text-sm font-black uppercase tracking-widest text-kafunda-burgundy mb-1">
               Our shelves are being restocked
             </p>
@@ -142,7 +142,7 @@ export default async function Home() {
               href="https://wa.me/256785498279"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-4 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-colors"
+              className="inline-flex items-center gap-2 mt-4 bg-emerald-500 hover:bg-emerald-600 text-white px-4.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-colors"
             >
               Order on WhatsApp
             </a>
@@ -150,7 +150,7 @@ export default async function Home() {
         </div>
       )}
 
-      <div className="pt-3 md:pt-4">
+      <div className="pt-2.5 md:pt-3.5">
         <TrustStrip />
       </div>
 

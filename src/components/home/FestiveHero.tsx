@@ -78,7 +78,7 @@ export default function FestiveHero({
   )}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 md:pt-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
       <section
         aria-labelledby="festive-hero-title"
         className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#b3141c] via-[#d0201f] to-[#7d0d12] md:rounded-3xl"
@@ -88,11 +88,11 @@ export default function FestiveHero({
         <div aria-hidden className="pointer-events-none absolute -bottom-28 right-10 h-80 w-80 rounded-full bg-kafunda-green/30 blur-3xl" />
         <div aria-hidden className="festive-snow pointer-events-none absolute inset-0 opacity-60" />
 
-        <div className="relative p-3 sm:p-6 lg:p-8">
+        <div className="relative p-2.5 sm:p-4 lg:p-5.5">
           <div className="grid grid-cols-[1fr_auto] items-center gap-3 sm:gap-6 lg:grid-cols-[1fr_auto]">
             {/* Copy */}
             <div className="min-w-0 px-1 pt-1 sm:p-0">
-              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-amber-200 ring-1 ring-white/25">
+              <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-amber-200 ring-1 ring-white/25">
                 <Gift className="h-3 w-3" /> Festive season{saleEnds ? ` · ${saleEnds}` : ""}
               </p>
 
@@ -110,7 +110,7 @@ export default function FestiveHero({
               </p>
 
               {/* The offer */}
-              <div className="mt-3 inline-flex items-center gap-3 rounded-2xl bg-white px-3 py-2 sm:mt-4 sm:px-4 sm:py-3">
+              <div className="mt-3 inline-flex items-center gap-3 rounded-2xl bg-white px-2.5 py-2 sm:mt-4 sm:px-3.5 sm:py-2.5">
                 <div className="leading-none">
                   <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500 sm:text-[10px]">Shop for</p>
                   <p className="text-2xl font-black text-kafunda-crimson sm:text-4xl">{thresholdK}+</p>
@@ -130,7 +130,7 @@ export default function FestiveHero({
               <div className="mt-5 hidden flex-wrap gap-2 lg:flex">
                 <Link
                   href="/shop"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-7 py-3.5 text-xs font-black uppercase tracking-wider text-zinc-900 transition-colors hover:bg-amber-200"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-amber-300 px-5 py-3 text-xs font-black uppercase tracking-wider text-zinc-900 transition-colors hover:bg-amber-200"
                 >
                   Shop Christmas drinks <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -138,7 +138,7 @@ export default function FestiveHero({
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-3 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-white/20"
                 >
                   <MessageCircle className="h-4 w-4" /> Order on WhatsApp
                 </a>
@@ -189,7 +189,7 @@ export default function FestiveHero({
           <div className="mt-3 grid grid-cols-2 gap-2 lg:hidden">
             <Link
               href="/shop"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-amber-300 px-3 py-3 text-[11px] font-black uppercase tracking-wide text-zinc-900"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-amber-300 px-2.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-zinc-900"
             >
               Shop now <ArrowRight className="h-4 w-4" />
             </Link>
@@ -197,7 +197,7 @@ export default function FestiveHero({
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-3 text-[11px] font-black uppercase tracking-wide text-white"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-2.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>

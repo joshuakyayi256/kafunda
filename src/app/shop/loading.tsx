@@ -6,9 +6,9 @@ export default function ShopLoading() {
     return (
         <div className="bg-white min-h-screen">
             <LoadingAnnouncement label="Loading products" />
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-4 lg:py-7">
                 {/* Header */}
-                <div className="mb-5 lg:mb-8 space-y-2">
+                <div className="mb-5 lg:mb-5.5 space-y-2">
                     <Skeleton className="h-7 md:h-10 w-56 md:w-80" />
                     <Skeleton className="h-3 w-24" />
                 </div>
@@ -32,7 +32,7 @@ export default function ShopLoading() {
 
                     <div className="flex-1 min-w-0">
                         {/* Desktop pills */}
-                        <div className="hidden lg:flex gap-2 mb-8 overflow-hidden">
+                        <div className="hidden lg:flex gap-2 mb-5.5 overflow-hidden">
                             {Array.from({ length: 7 }).map((_, i) => (
                                 <Skeleton key={i} className="h-10 w-28 shrink-0 rounded-full" />
                             ))}

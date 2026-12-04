@@ -38,7 +38,7 @@ export default function QuickViewModal({ product, onClose }: Props) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.15 }}
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
             onClick={onClose}
           />
@@ -49,19 +49,19 @@ export default function QuickViewModal({ product, onClose }: Props) {
             initial={{ y: "100%", opacity: 1 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 36 }}
+            transition={{ type: "spring", stiffness: 560, damping: 44, mass: 0.8 }}
             className="fixed bottom-0 left-0 right-0 z-51 bg-white rounded-t-3xl max-h-[90vh] overflow-y-auto
  md:inset-0 md:m-auto md:rounded-2xl md:max-w-3xl md:max-h-[85vh] md:h-fit"
           >
             {/* Drag handle (mobile only) */}
-            <div className="flex justify-center pt-3 pb-1 md:hidden">
+            <div className="flex justify-center pt-2.5 pb-1 md:hidden">
               <div className="w-10 h-1 bg-gray-200 rounded-full" />
             </div>
 
             {/* Close button */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-zinc-600 transition-colors"
+              className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/90 ring-1 ring-black/5 backdrop-blur hover:bg-gray-100 text-zinc-600 transition-colors"
               aria-label="Close quick view"
             >
               <X className="h-4 w-4" />
@@ -69,9 +69,9 @@ export default function QuickViewModal({ product, onClose }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
               {/* Image */}
-              <div className="relative aspect-square bg-gray-50 flex items-center justify-center p-10 md:rounded-l-2xl overflow-hidden">
+              <div className="relative aspect-square bg-gray-50 flex items-center justify-center p-7 md:rounded-l-2xl overflow-hidden">
                 {product.is_sale && (
-                  <span className="absolute top-4 left-4 bg-primary-red text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-sm z-10">
+                  <span className="absolute top-4 left-4 bg-primary-red text-white text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-sm z-10">
                     Sale
                   </span>
                 )}
@@ -79,13 +79,13 @@ export default function QuickViewModal({ product, onClose }: Props) {
                   src={product.image_url}
                   alt={product.name}
                   fill
-                  className="object-contain p-8"
+                  className="object-contain p-5.5"
                   sizes="(max-width: 768px) 100vw, 400px"
                 />
               </div>
 
               {/* Details */}
-              <div className="px-6 py-6 md:py-8 flex flex-col">
+              <div className="px-4 py-4 md:py-5.5 flex flex-col">
                 <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-400 mb-1">
                   {product.brand}
                 </p>
@@ -134,7 +134,7 @@ export default function QuickViewModal({ product, onClose }: Props) {
                   <button
                     onClick={() => { addToCart(product); onClose(); }}
                     disabled={!product.in_stock}
-                    className="flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
+                    className="flex items-center justify-center gap-2 bg-primary-red hover:bg-primary-red-hover disabled:opacity-50 disabled:cursor-not-allowed text-white py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     Add to Cart
@@ -142,7 +142,7 @@ export default function QuickViewModal({ product, onClose }: Props) {
                   <Link
                     href={productPath(product)}
                     onClick={onClose}
-                    className="flex items-center justify-center gap-2 border-2 border-gray-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
+                    className="flex items-center justify-center gap-2 border-2 border-gray-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 py-3 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors"
                   >
                     View Full Details
                     <ArrowRight className="h-4 w-4" />

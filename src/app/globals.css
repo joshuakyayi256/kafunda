@@ -4,6 +4,14 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
+  /* ── Lighter type (Dec 2026): every font-black / font-bold in the site
+        renders one step lighter. Inter + Manrope are variable fonts, so
+        in-between weights render exactly. ─────────────────────────────── */
+  --font-weight-black: 750;
+  --font-weight-extrabold: 700;
+  --font-weight-bold: 600;
+  --font-weight-semibold: 550;
+
   /* ── Primary action = bottle green ──────────────────────────────────────────
      NOTE: the token is still named `primary-red` so the ~27 components that
      reference `bg-primary-red` / `text-primary-red` flip to green with no edits.
@@ -82,7 +90,7 @@ body {
 @layer base {
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    @apply font-bold;
+    @apply font-semibold;
   }
 }
 
@@ -298,4 +306,38 @@ html {
     #f5c518 24px 30px,
     #ffffff 30px 33px
   );
+}
+
+/* ============================================================
+   POPUPS (Dec 2026) — one quick, GPU-only entrance for every
+   dialog: backdrop fades in 160ms, panel lifts + scales in 220ms.
+   Pure CSS, so popups appear instantly without JS animation cost.
+   Phones: panels marked --sheet rise from the bottom.
+   ============================================================ */
+.k-pop-overlay {
+  animation: k-pop-fade 160ms ease-out both;
+}
+.k-pop-panel {
+  animation: k-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (max-width: 639px) {
+  .k-pop-panel--sheet {
+    animation-name: k-pop-sheet;
+  }
+}
+@keyframes k-pop-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes k-pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes k-pop-sheet {
+  from { opacity: 0.6; transform: translateY(100%); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-pop-overlay,
+  .k-pop-panel { animation-duration: 1ms; }
 }

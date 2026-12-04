@@ -32,47 +32,59 @@ const AgeVerification = () => {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed inset-0 z-999 flex items-center justify-center bg-black/80 backdrop-blur-md px-4">
-            <div className="bg-white rounded-xl max-w-md w-full p-8 sm:p-12 text-center relative overflow-hidden">
-                
-                {/* Background Watermark */}
-                <div className="absolute -bottom-10 left-0 w-full flex justify-center select-none pointer-events-none opacity-5">
-                    <span className="text-[120px] font-black text-black leading-none tracking-tighter uppercase italic">
-                        K
-                    </span>
+        <div className="k-pop-overlay fixed inset-0 z-999 flex items-center justify-center bg-zinc-950/80 backdrop-blur-md px-4">
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="age-title"
+                className="k-pop-panel relative w-full max-w-sm overflow-hidden rounded-3xl bg-white ring-1 ring-black/5"
+            >
+                {/* Brand header */}
+                <div className="relative overflow-hidden bg-linear-to-br from-kafunda-green to-kafunda-green-deep px-5 pt-6 pb-7 text-center text-white">
+                    <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-kafunda-mustard/30 blur-2xl" />
+                    <div className="pointer-events-none absolute -bottom-14 -left-12 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+                    <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/15 ring-1 ring-white/30">
+                        <span className="text-2xl font-bold tracking-tight">18+</span>
+                    </div>
+                    <p className="relative mt-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/75">
+                        Kafunda Wines &amp; Spirits
+                    </p>
                 </div>
 
-                <div className="relative z-10">
-                    <h2 className="text-3xl font-black uppercase tracking-tighter mb-2">
+                <div className="px-5 pt-5 pb-5 text-center">
+                    <h2 id="age-title" className="text-xl font-bold tracking-tight text-zinc-900">
                         Are you of legal drinking age?
                     </h2>
-                    <p className="text-zinc-500 font-medium text-sm mb-8">
-                        You must be 18 years of age or older to enter this site and purchase alcohol in Uganda.
+                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+                        You must be 18 or older to enter this site and buy alcohol in Uganda.
                     </p>
 
                     {isRejected ? (
-                        <div className="bg-red-50 text-primary-red p-4 rounded-lg font-bold text-sm uppercase tracking-widest animate-in fade-in zoom-in duration-300">
+                        <div role="alert" className="k-pop-panel mt-5 rounded-2xl bg-red-50 px-4 py-3.5 text-sm font-medium text-kafunda-crimson">
                             Sorry, you must be 18+ to enter.
                         </div>
                     ) : (
-                        <div className="flex flex-col space-y-3">
-                            <button
-                                onClick={handleVerify}
-                                className="w-full bg-primary-red hover:bg-primary-red-hover text-white py-4 font-bold text-sm tracking-widest uppercase transition-all transform active:scale-[0.98]"
-                            >
-                                Yes, I am 18 or older
-                            </button>
+                        <div className="mt-5 grid grid-cols-2 gap-2.5">
                             <button
                                 onClick={handleReject}
-                                className="w-full bg-secondary-gray hover:bg-gray-200 text-zinc-900 py-4 font-bold text-sm tracking-widest uppercase transition-all"
+                                className="h-12 rounded-xl border border-gray-200 bg-white text-sm font-medium text-zinc-700 transition-[background-color,transform] hover:bg-gray-50 active:scale-[0.97]"
                             >
-                                No, I am under 18
+                                I&apos;m under 18
+                            </button>
+                            <button
+                                onClick={handleVerify}
+                                autoFocus
+                                className="h-12 rounded-xl bg-kafunda-green text-sm font-semibold text-white transition-[background-color,transform] hover:bg-kafunda-green-deep active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-kafunda-green/25"
+                            >
+                                Yes, I&apos;m 18+
                             </button>
                         </div>
                     )}
 
-                    <p className="text-[10px] text-gray-400 mt-8 uppercase tracking-widest font-bold">
-                        By entering, you agree to our Terms of Service and Privacy Policy.
+                    <p className="mt-4 text-[10.5px] text-zinc-400">
+                        By entering, you agree to our{" "}
+                        <a href="/terms" className="underline hover:text-zinc-600">Terms</a> and{" "}
+                        <a href="/privacy" className="underline hover:text-zinc-600">Privacy Policy</a>.
                     </p>
                 </div>
             </div>

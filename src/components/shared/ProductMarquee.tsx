@@ -39,8 +39,8 @@ const ProductMarquee: React.FC<Props> = ({
   const loop = [...products, ...products];
 
   return (
-    <section className="py-16 md:py-20 bg-white border-y border-gray-100 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-10">
+    <section className="py-11 md:py-14 bg-white border-y border-gray-100 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 mb-5.5 md:mb-7">
         <div className="flex items-end justify-between">
           <div>
             <p className={`text-[10px] font-bold uppercase tracking-[0.3em] mb-2 ${accentClass}`}>
@@ -61,7 +61,7 @@ const ProductMarquee: React.FC<Props> = ({
 
       {/* Marquee — reversed direction, pauses on hover */}
       <div className="relative flex overflow-x-hidden marquee-paused">
-        <div className="flex animate-marquee-reverse whitespace-nowrap py-4">
+        <div className="flex animate-marquee-reverse whitespace-nowrap py-3.5">
           {loop.map((product, idx) => (
             <div
               key={`${product.id}-${idx}`}
@@ -81,12 +81,12 @@ const ProductMarquee: React.FC<Props> = ({
                   </span>
                 )}
                 {!product.in_stock && (
-                  <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-widest text-zinc-500 px-3 py-1 rounded-full border border-gray-200 whitespace-nowrap">
+                  <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-widest text-zinc-500 px-2.5 py-1 rounded-full border border-gray-200 whitespace-nowrap">
                     Out of Stock
                   </span>
                 )}
               </Link>
-              <div className="p-2 sm:p-2.5 flex flex-col">
+              <div className="p-2 sm:p-2 flex flex-col">
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1 truncate">
                   {product.category.split(",")[0].trim()}
                 </p>

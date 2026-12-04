@@ -46,7 +46,7 @@ export default function DeliveryPage() {
   return (
     <main className="bg-white min-h-screen">
       {/* Header */}
-      <section className="bg-zinc-950 py-20 md:py-28 text-center px-4">
+      <section className="bg-zinc-950 py-14 md:py-20 text-center px-3.5">
         <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
           Delivery
         </p>
@@ -56,7 +56,7 @@ export default function DeliveryPage() {
         </h1>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-16">
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-14 space-y-16">
 
         {/* Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -65,7 +65,7 @@ export default function DeliveryPage() {
             { icon: Truck, title: "UGX 5,000 Fee", body: "Free on orders over UGX 200,000." },
             { icon: MapPin, title: "Kampala-Wide", body: "All major areas in and around Kampala." },
           ].map((item) => (
-            <div key={item.title} className="bg-zinc-50 border border-gray-100 rounded-2xl p-6">
+            <div key={item.title} className="bg-zinc-50 border border-gray-100 rounded-2xl p-4">
               <item.icon className="h-6 w-6 text-primary-red mb-4" />
               <h3 className="font-black text-zinc-900 uppercase tracking-wider text-sm mb-2">{item.title}</h3>
               <p className="text-sm text-zinc-500">{item.body}</p>
@@ -75,7 +75,7 @@ export default function DeliveryPage() {
 
         {/* How it works */}
         <section>
-          <h2 className="text-2xl font-black uppercase tracking-tighter mb-8">How It Works</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tighter mb-5.5">How It Works</h2>
           <ol className="space-y-6">
             {[
               { step: "01", title: "Place your order", body: "Add items to your cart and checkout online, or message us directly on WhatsApp." },
@@ -105,7 +105,7 @@ export default function DeliveryPage() {
             {deliveryAreas.map((area) => (
               <span
                 key={area}
-                className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-xs font-bold uppercase tracking-widest text-zinc-700"
+                className="px-3.5 py-2 bg-gray-50 border border-gray-100 rounded-full text-xs font-bold uppercase tracking-widest text-zinc-700"
               >
                 {area}
               </span>
@@ -114,7 +114,7 @@ export default function DeliveryPage() {
         </section>
 
         {/* Returns */}
-        <section className="bg-zinc-50 border border-gray-100 rounded-2xl p-8">
+        <section className="bg-zinc-50 border border-gray-100 rounded-2xl p-5.5">
           <div className="flex items-start gap-4 mb-6">
             <RotateCcw className="h-6 w-6 text-primary-red shrink-0 mt-0.5" />
             <div>
@@ -135,10 +135,10 @@ export default function DeliveryPage() {
 
         {/* FAQ */}
         <section>
-          <h2 className="text-2xl font-black uppercase tracking-tighter mb-8">Common Questions</h2>
+          <h2 className="text-2xl font-black uppercase tracking-tighter mb-5.5">Common Questions</h2>
           <div className="space-y-6">
             {faqs.map((faq) => (
-              <div key={faq.q} className="border-b border-gray-100 pb-6">
+              <div key={faq.q} className="border-b border-gray-100 pb-4">
                 <h3 className="font-black text-zinc-900 text-sm uppercase tracking-wider mb-2">{faq.q}</h3>
                 <p className="text-sm text-zinc-500 font-medium leading-relaxed">{faq.a}</p>
               </div>
@@ -150,7 +150,7 @@ export default function DeliveryPage() {
         <div className="text-center">
           <Link
             href="/shop"
-            className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
+            className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-7 py-3.5 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
           >
             Start Shopping
             <ArrowRight className="ml-2 h-4 w-4" />

@@ -36,7 +36,7 @@ const MAX_POLLS = 22; // ≈ 90 seconds
 
 function NextStepsCard() {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-6">
+    <div className="bg-white rounded-2xl border border-gray-100 p-4">
       <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500 mb-4">What Happens Next</h2>
       <div className="space-y-4">
         {[
@@ -182,7 +182,7 @@ export default function CheckoutSuccessPage() {
 
   // ── Loading / verifying ─────────────────────────────────────────────────────
   if (status === "loading") return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 px-4">
+    <div className="min-h-[80vh] flex flex-col items-center justify-center gap-4 px-3.5">
       <div className="relative">
         <div className="w-16 h-16 rounded-full border-4 border-gray-100" />
         <Loader2 className="h-16 w-16 animate-spin text-kafunda-green absolute inset-0" />
@@ -200,9 +200,9 @@ export default function CheckoutSuccessPage() {
 
   // ── Failed ──────────────────────────────────────────────────────────────────
   if (status === "failed") return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 bg-gray-50">
+    <div className="min-h-[80vh] flex items-center justify-center px-3.5 bg-gray-50">
       <div className="max-w-md w-full">
-        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-5.5 text-center">
           <div className="w-20 h-20 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-6">
             <XCircle className="h-10 w-10 text-kafunda-crimson" />
           </div>
@@ -212,18 +212,18 @@ export default function CheckoutSuccessPage() {
           <p className="text-zinc-500 mb-2 font-medium">
             {failReason || "Your payment was cancelled or could not be processed."}
           </p>
-          <p className="text-zinc-400 text-sm mb-8">
+          <p className="text-zinc-400 text-sm mb-5.5">
             Your cart has been saved — you can try again or choose a different payment method.
           </p>
 
           <div className="space-y-3">
             <button onClick={() => router.push("/checkout")}
-              className="w-full bg-kafunda-green hover:bg-kafunda-green-deep text-white py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors">
+              className="w-full bg-kafunda-green hover:bg-kafunda-green-deep text-white py-3 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors">
               Try Again
             </button>
             <a href="https://wa.me/256785498279?text=Hi! I had trouble completing my payment on the Kafunda website."
               target="_blank" rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 border-2 border-emerald-200 hover:bg-emerald-50 text-emerald-700 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors">
+              className="w-full inline-flex items-center justify-center gap-2 border-2 border-emerald-200 hover:bg-emerald-50 text-emerald-700 py-3 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors">
               <MessageCircle className="h-4 w-4" /> Get Help on WhatsApp
             </a>
             <Link href="/shop"
@@ -238,9 +238,9 @@ export default function CheckoutSuccessPage() {
 
   // ── Confirming (timed out / unverifiable here) ──────────────────────────────
   if (status === "confirming") return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-gray-50">
+    <div className="min-h-[80vh] flex items-center justify-center px-3.5 py-8 bg-gray-50">
       <div className="max-w-md w-full space-y-4">
-        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-5.5 text-center">
           <div className="w-20 h-20 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-6">
             <Clock className="h-10 w-10 text-amber-500" />
           </div>
@@ -248,7 +248,7 @@ export default function CheckoutSuccessPage() {
             Order Received
           </h1>
           {orderRef && (
-            <div className="inline-block bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 mb-4">
+            <div className="inline-block bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 mb-4">
               <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Order Reference</p>
               <p className="text-lg font-black text-zinc-900">{orderRef}</p>
             </div>
@@ -261,7 +261,7 @@ export default function CheckoutSuccessPage() {
 
           <a href={`https://wa.me/256785498279?text=Hi! I just paid for order ${orderRef} on the Kafunda website but the page is still confirming. Please check for me.`}
             target="_blank" rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-3">
+            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5.5 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-3">
             <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
           </a>
 
@@ -278,11 +278,11 @@ export default function CheckoutSuccessPage() {
 
   // ── Success (verified with Pesapal) ─────────────────────────────────────────
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-gray-50">
+    <div className="min-h-[80vh] flex items-center justify-center px-3.5 py-8 bg-gray-50">
       <div className="max-w-md w-full space-y-4">
 
         {/* Main confirmation card */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center">
+        <div className="bg-white rounded-2xl border border-gray-100 p-5.5 text-center">
           <div className="w-20 h-20 rounded-full bg-emerald-50 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="h-10 w-10 text-success-green" />
           </div>
@@ -290,7 +290,7 @@ export default function CheckoutSuccessPage() {
             Payment Confirmed!
           </h1>
           {orderRef && (
-            <div className="inline-block bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 mb-4">
+            <div className="inline-block bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 mb-4">
               <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Order Reference</p>
               <p className="text-lg font-black text-zinc-900">{orderRef}</p>
             </div>
@@ -301,7 +301,7 @@ export default function CheckoutSuccessPage() {
 
           <a href={`https://wa.me/256785498279?text=Hi! I just completed payment for order ${orderRef} on the Kafunda website. Please confirm delivery.`}
             target="_blank" rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-4 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-3">
+            className="w-full inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5.5 py-3.5 rounded-xl font-bold text-sm tracking-widest uppercase transition-colors mb-3">
             <MessageCircle className="h-4 w-4" /> Confirm on WhatsApp
           </a>
 

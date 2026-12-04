@@ -82,18 +82,18 @@ const CartPage = () => {
 
   if (itemsCount === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-24 text-center">
-        <div className="bg-gray-50 rounded-2xl p-12 max-w-2xl mx-auto border border-gray-100">
+      <div className="max-w-7xl mx-auto px-3.5 py-17 text-center">
+        <div className="bg-gray-50 rounded-2xl p-8 max-w-2xl mx-auto border border-gray-100">
           <h1 className="text-3xl md:text-4xl font-black mb-4 uppercase tracking-tighter text-zinc-900">
             Your Cart is Empty
           </h1>
-          <p className="text-zinc-500 mb-8">
+          <p className="text-zinc-500 mb-5.5">
             Looks like you haven&apos;t added any premium selections to your
             cart yet.
           </p>
           <Link
             href="/shop"
-            className="inline-flex items-center bg-primary-red hover:bg-black text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-colors rounded-full"
+            className="inline-flex items-center bg-primary-red hover:bg-black text-white px-5.5 py-3.5 text-sm font-bold tracking-widest uppercase transition-colors rounded-full"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             <span>Start Shopping</span>
@@ -104,12 +104,12 @@ const CartPage = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-32 lg:pb-12">
-      <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-8 pb-22 lg:pb-8">
+      <div className="flex items-center justify-between mb-5.5 pb-3.5 border-b border-gray-100">
         <h1 className="text-3xl font-black uppercase tracking-tighter text-zinc-900">
           Your Cart
         </h1>
-        <span className="bg-gray-100 text-zinc-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+        <span className="bg-gray-100 text-zinc-600 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
           {itemsCount} {itemsCount === 1 ? "Item" : "Items"}
         </span>
       </div>
@@ -117,12 +117,12 @@ const CartPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Left: Item List */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-4">
             <div className="divide-y divide-gray-100">
               {cart.map((item) => (
                 <div
                   key={item.id}
-                  className="py-6 flex flex-col sm:flex-row sm:items-center gap-6 group"
+                  className="py-4 flex flex-col sm:flex-row sm:items-center gap-6 group"
                 >
                   {/* Product Image */}
                   <div className="relative w-28 h-28 bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0 mx-auto sm:mx-0">
@@ -131,7 +131,7 @@ const CartPage = () => {
                       alt={item.name}
                       fill
           sizes="112px"
-                      className="object-contain p-3 group-hover:scale-110 transition-transform duration-500"
+                      className="object-contain p-2.5 group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
 
@@ -159,7 +159,7 @@ const CartPage = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-50">
+                    <div className="flex items-center justify-between mt-6 pt-3.5 border-t border-gray-50">
                       {/* Quantity Controls */}
                       <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50/50">
                         <button
@@ -170,7 +170,7 @@ const CartPage = () => {
                         >
                           <Minus className="h-4 w-4" />
                         </button>
-                        <span className="px-4 font-black text-sm text-zinc-900 min-w-10 text-center">
+                        <span className="px-3.5 font-black text-sm text-zinc-900 min-w-10 text-center">
                           {item.quantity}
                         </span>
                         <button
@@ -186,7 +186,7 @@ const CartPage = () => {
                       {/* Remove Button */}
                       <button
                         onClick={() => removeFromCart(item.id)}
-                        className="flex items-center text-xs font-bold text-gray-400 hover:text-primary-red transition-colors uppercase tracking-widest px-3 py-2 rounded-lg hover:bg-red-50"
+                        className="flex items-center text-xs font-bold text-gray-400 hover:text-primary-red transition-colors uppercase tracking-widest px-2.5 py-2 rounded-lg hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4 sm:mr-2" />
                         <span className="hidden sm:inline">Remove</span>
@@ -203,7 +203,7 @@ const CartPage = () => {
 
           <Link
             href="/shop"
-            className="inline-flex items-center text-zinc-500 font-bold uppercase tracking-widest text-xs hover:text-black transition-colors px-4"
+            className="inline-flex items-center text-zinc-500 font-bold uppercase tracking-widest text-xs hover:text-black transition-colors px-3.5"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             <span>Continue Shopping</span>
@@ -212,7 +212,7 @@ const CartPage = () => {
 
         {/* Right: Premium Order Summary Card */}
         <div className="lg:col-span-4">
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 sticky top-32">
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5.5 sticky top-32">
             <h2 className="text-lg font-black uppercase tracking-widest mb-6">
               Order Summary
             </h2>
@@ -230,7 +230,7 @@ const CartPage = () => {
               </div>
 
               {/* Delivery: quoted on the confirmation call, not charged here */}
-              <div className="flex justify-between text-sm text-zinc-600 font-medium pb-6 border-b border-gray-100">
+              <div className="flex justify-between text-sm text-zinc-600 font-medium pb-4 border-b border-gray-100">
                 <span className="flex items-center">Delivery</span>
                 <span className="text-xs text-zinc-400 text-right">
                   Quoted on confirmation call
@@ -248,7 +248,7 @@ const CartPage = () => {
             </div>
 
             {/* Delivery explainer */}
-            <div className="mb-8 bg-gray-50 rounded-xl p-4 border border-gray-100">
+            <div className="mb-5.5 bg-gray-50 rounded-xl p-3.5 border border-gray-100">
               <div className="flex items-start gap-3">
                 <Truck className="h-5 w-5 text-zinc-500 mt-0.5 shrink-0" />
                 <p className="text-xs text-zinc-500 leading-relaxed">
@@ -262,7 +262,7 @@ const CartPage = () => {
             <button
               onClick={handleCheckout}
               disabled={isRedirecting}
-              className="w-full bg-black hover:bg-zinc-800 text-white py-5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center rounded-xl disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full bg-black hover:bg-zinc-800 text-white py-4.5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center rounded-xl disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isRedirecting ? (
                 <>
@@ -289,11 +289,11 @@ const CartPage = () => {
 
       {/* Mobile: checkout always one tap away — the summary card sits below
           the item list, easy to never scroll to. Sits above the bottom nav. */}
-      <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           onClick={handleCheckout}
           disabled={isRedirecting}
-          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-5 py-4 rounded-xl font-black text-sm uppercase tracking-wider disabled:opacity-70"
+          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-4.5 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider disabled:opacity-70"
         >
           <span>{formatUGX(subtotal)}</span>
           <span className="flex items-center gap-2">

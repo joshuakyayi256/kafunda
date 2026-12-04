@@ -43,7 +43,7 @@ export default function CountdownBanner() {
 
   return (
     <section className="bg-zinc-950 border-b border-zinc-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Left: label */}
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary-red shrink-0">
@@ -60,7 +60,7 @@ export default function CountdownBanner() {
         </div>
 
         {/* Centre: countdown */}
-        <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl px-5 py-2.5">
+        <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl px-4.5 py-2">
           <div className="flex flex-col items-center">
             <Pad n={time.hours} />
             <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 mt-0.5">Hrs</span>
@@ -80,7 +80,7 @@ export default function CountdownBanner() {
         {/* Right: CTA */}
         <Link
           href="/shop?filter=offers"
-          className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-bold uppercase tracking-widest px-5 py-2.5 rounded-xl transition-colors shrink-0"
+          className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white text-xs font-bold uppercase tracking-widest px-4.5 py-2 rounded-xl transition-colors shrink-0"
         >
           Shop Deals
           <ArrowRight className="h-3.5 w-3.5" />

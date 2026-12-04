@@ -51,9 +51,9 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
     const savings = product.original_price_ugx ? product.original_price_ugx - product.price_ugx : 0;
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-5.5">
             {/* Breadcrumbs */}
-            <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-8 overflow-x-auto whitespace-nowrap pb-2">
+            <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-5.5 overflow-x-auto whitespace-nowrap pb-2">
                 <Link href="/" className="hover:text-black transition-colors">Home</Link>
                 <ChevronRight className="h-3 w-3" />
                 <Link href={`/shop?category=${product.category.split(',')[0]}`} className="hover:text-black transition-colors">
@@ -63,16 +63,16 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                 <span className="text-zinc-900 truncate max-w-50">{product.name}</span>
             </nav>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-14">
                 {/* Left: Gallery */}
                 <div className="space-y-4">
-                    <div className="relative aspect-square bg-white rounded-lg overflow-hidden border border-gray-100 flex items-center justify-center p-12">
+                    <div className="relative aspect-square bg-white rounded-lg overflow-hidden border border-gray-100 flex items-center justify-center p-8">
                         <Image
                             src={activeImage}
                             alt={product.name}
                             fill
           sizes="(max-width: 1024px) 100vw, 600px"
-                            className="object-contain p-8"
+                            className="object-contain p-5.5"
                             priority
                         />
                     </div>
@@ -125,20 +125,20 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                                 <span className="text-lg text-gray-400 line-through">
                                     {formatUGX(product.original_price_ugx)}
                                 </span>
-                                <span className="bg-kafunda-crimson text-white px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wide">
+                                <span className="bg-kafunda-crimson text-white px-2 py-1 rounded-md text-xs font-black uppercase tracking-wide">
                                     Save {formatUGX(savings)}
                                 </span>
                             </>
                         )}
                         {product.in_stock && (
-                            <span className="bg-emerald-50 text-success-green px-3 py-1 rounded-full text-xs font-bold flex items-center">
+                            <span className="bg-emerald-50 text-success-green px-2.5 py-1 rounded-full text-xs font-bold flex items-center">
                                 <span className="w-2 h-2 bg-success-green rounded-full mr-2 animate-pulse"></span>
                                 In Stock
                             </span>
                         )}
                     </div>
 
-                    <p className="text-zinc-600 leading-relaxed mb-8 font-medium">
+                    <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
                         {product.description}
                     </p>
 
@@ -147,15 +147,15 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <div className="flex items-center border border-gray-200 rounded-md overflow-hidden w-full sm:w-auto">
                             <button
                                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                className="p-4 hover:bg-gray-50 transition-colors"
+                                className="p-3.5 hover:bg-gray-50 transition-colors"
                                 aria-label="Decrease quantity"
                             >
                                 <Minus className="h-4 w-4" />
                             </button>
-                            <span className="px-6 font-bold text-zinc-900 min-w-12.5 text-center">{quantity}</span>
+                            <span className="px-4 font-bold text-zinc-900 min-w-12.5 text-center">{quantity}</span>
                             <button
                                 onClick={() => setQuantity(quantity + 1)}
-                                className="p-4 hover:bg-gray-50 transition-colors"
+                                className="p-3.5 hover:bg-gray-50 transition-colors"
                                 aria-label="Increase quantity"
                             >
                                 <Plus className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <button
                             ref={addToCartBtnRef}
                             onClick={() => addToCart(product, quantity)}
-                            className="grow bg-primary-red hover:bg-primary-red-hover text-white py-4 px-8 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center space-x-3 transform hover:scale-[1.02]"
+                            className="grow bg-primary-red hover:bg-primary-red-hover text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center space-x-3 transform hover:scale-[1.02]"
                         >
                             <ShoppingBag className="h-5 w-5" />
                             <span>Add to Cart</span>
@@ -194,7 +194,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         href={`${CONTACT.whatsapp}?text=${encodeURIComponent(`Hi! I'd like to order ${quantity} x ${product.name} (${formatUGX(product.price_ugx)}) from the Kafunda website.`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mb-10 inline-flex items-center justify-center gap-2 border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50 py-3 px-6 rounded-md text-xs font-bold uppercase tracking-widest transition-colors"
+                        className="mb-7 inline-flex items-center justify-center gap-2 border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50 py-2.5 px-4 rounded-md text-xs font-bold uppercase tracking-widest transition-colors"
                     >
                         <MessageCircle className="h-4 w-4" /> Prefer to order on WhatsApp?
                     </a>
@@ -263,22 +263,22 @@ function RelatedCarousel({ products }: { products: Product[] }) {
     };
 
     return (
-        <section className="mt-20 pt-20 border-t border-gray-100">
-            <div className="flex items-end justify-between mb-8">
+        <section className="mt-14 pt-14 border-t border-gray-100">
+            <div className="flex items-end justify-between mb-5.5">
                 <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tighter">
                     You May Also Like
                 </h2>
                 <div className="flex items-center gap-2">
                     <button
                         onClick={() => scroll("left")}
-                        className="p-2.5 rounded-full border-2 border-gray-200 hover:border-zinc-900 text-zinc-500 hover:text-zinc-900 transition-all"
+                        className="p-2 rounded-full border-2 border-gray-200 hover:border-zinc-900 text-zinc-500 hover:text-zinc-900 transition-all"
                         aria-label="Scroll left"
                     >
                         <ChevronLeft className="h-4 w-4" />
                     </button>
                     <button
                         onClick={() => scroll("right")}
-                        className="p-2.5 rounded-full border-2 border-gray-200 hover:border-zinc-900 text-zinc-500 hover:text-zinc-900 transition-all"
+                        className="p-2 rounded-full border-2 border-gray-200 hover:border-zinc-900 text-zinc-500 hover:text-zinc-900 transition-all"
                         aria-label="Scroll right"
                     >
                         <ChevronRight className="h-4 w-4" />
@@ -288,7 +288,7 @@ function RelatedCarousel({ products }: { products: Product[] }) {
 
             <div
                 ref={scrollRef}
-                className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
+                className="flex gap-5 overflow-x-auto pb-3.5 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']"
             >
                 {products.map((p) => (
                     <div key={p.id} className="shrink-0 w-56 sm:w-64 snap-start">
@@ -301,7 +301,7 @@ function RelatedCarousel({ products }: { products: Product[] }) {
 }
 
 const AccordionItem = ({ title, children, isOpen, toggle }: { title: string, children: React.ReactNode, isOpen: boolean, toggle: () => void }) => (
-    <div className="py-4">
+    <div className="py-3.5">
         <button
             onClick={toggle}
             className="w-full flex items-center justify-between text-left group"

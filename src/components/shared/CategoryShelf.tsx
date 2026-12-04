@@ -63,8 +63,8 @@ export default function CategoryShelf({
   }
 
   return (
-    <section className={`py-4 md:py-7 ${textured ? "bg-transparent" : "bg-white"} border-t border-kafunda-bone-soft`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className={`py-3.5 md:py-5 ${textured ? "bg-transparent" : "bg-white"} border-t border-kafunda-bone-soft`}>
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
         <div className="flex justify-between items-end mb-3 md:mb-5">
           <div>
             {eyebrow && (
@@ -120,7 +120,7 @@ export default function CategoryShelf({
         */}
         <div
           ref={scrollRef}
-          className="flex items-stretch gap-2 sm:gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory md:snap-proximity scroll-smooth pb-3 sm:pb-4 scrollbar-hide"
+          className="flex items-stretch gap-2 sm:gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory md:snap-proximity scroll-smooth pb-2.5 sm:pb-3.5 scrollbar-hide"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {items.map((product) => (

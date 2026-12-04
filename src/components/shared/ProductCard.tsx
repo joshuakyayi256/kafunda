@@ -84,7 +84,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         onLoad={() => setImgLoaded(true)}
                         onError={() => setImgLoaded(true)}
-                        className={`object-contain p-1.5 sm:p-2.5 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
+                        className={`object-contain p-1.5 sm:p-2 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
                             !imgLoaded ? "opacity-0" : !product.in_stock ? "opacity-40 grayscale" : "opacity-100"
                         }`}
                     />
@@ -104,8 +104,8 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                     </button>
 
                     {!product.in_stock && (
-                        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center pb-3">
-                            <span className="bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-widest text-zinc-500 px-3 py-1 rounded-full border border-gray-200">
+                        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center pb-2.5">
+                            <span className="bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-widest text-zinc-500 px-2.5 py-1 rounded-full border border-gray-200">
                                 Out of Stock
                             </span>
                         </div>
@@ -129,7 +129,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                 </div>
 
                 {/* Info — grows to fill remaining height; price pinned to bottom */}
-                <div className="px-2 sm:px-3 pt-1.5 sm:pt-2 pb-2 sm:pb-3 flex flex-col grow">
+                <div className="px-2 sm:px-2.5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col grow">
                     <p className="text-[9px] font-bold text-kafunda-green uppercase tracking-widest mb-0.5 truncate">
                         {category}
                     </p>

@@ -30,9 +30,9 @@ const OffersToday = () => {
     };
 
     return (
-        <section className="py-20 bg-gray-50 border-t border-gray-100">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-end mb-12">
+        <section className="py-14 bg-gray-50 border-t border-gray-100">
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
+                <div className="flex justify-between items-end mb-8">
                     <h2 className="text-3xl font-black uppercase tracking-tighter">
                         Offers of the Day
                     </h2>

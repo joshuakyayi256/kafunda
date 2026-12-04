@@ -47,7 +47,7 @@ export default function ContactPage() {
   return (
     <main className="bg-white min-h-screen">
       {/* Header */}
-      <section className="bg-zinc-950 py-20 md:py-28 text-center px-4">
+      <section className="bg-zinc-950 py-14 md:py-20 text-center px-3.5">
         <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
           Get In Touch
         </p>
@@ -62,12 +62,12 @@ export default function ContactPage() {
       </section>
 
       {/* Contact Cards */}
-      <section className="py-20 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
+      <section className="py-14 max-w-5xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
           {contactItems.map((item) => (
             <div
               key={item.label}
-              className="bg-white border border-gray-100 rounded-2xl p-8 transition-colors flex flex-col"
+              className="bg-white border border-gray-100 rounded-2xl p-5.5 transition-colors flex flex-col"
             >
               <div className="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center mb-5">
                 <item.icon className="h-5 w-5 text-primary-red" />
@@ -81,7 +81,7 @@ export default function ContactPage() {
                 href={item.href}
                 target={item.href.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className={`${item.color} text-white text-xs font-bold uppercase tracking-widest px-6 py-3 rounded-xl transition-colors text-center`}
+                className={`${item.color} text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-xl transition-colors text-center`}
               >
                 {item.cta}
               </a>
@@ -90,7 +90,7 @@ export default function ContactPage() {
         </div>
 
         {/* Info Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 bg-zinc-50 rounded-2xl p-8 border border-gray-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 bg-zinc-50 rounded-2xl p-5.5 border border-gray-100">
           <div className="flex items-start gap-4">
             <MapPin className="h-5 w-5 text-primary-red shrink-0 mt-0.5" />
             <div>

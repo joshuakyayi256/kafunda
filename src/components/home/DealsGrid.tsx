@@ -46,7 +46,7 @@ export default function DealsGrid({
 
   if (pool.length === 0) return null;
   return (
-    <section className="mx-auto max-w-7xl px-3 py-4 sm:px-6 md:py-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-2.5 py-3.5 sm:px-4 md:py-4 lg:px-5.5">
       <div className="mb-3 flex items-end justify-between gap-3 md:mb-4">
         <div>
           <p className="mb-1 text-[10px] font-black uppercase tracking-[0.3em] text-kafunda-crimson">{eyebrow}</p>
@@ -66,7 +66,7 @@ export default function DealsGrid({
 
       <Link
         href={href}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full border-2 border-kafunda-ink bg-white py-3.5 text-xs font-black uppercase tracking-widest text-kafunda-ink transition-colors hover:bg-kafunda-ink hover:text-white sm:mx-auto sm:w-80"
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-full border-2 border-kafunda-ink bg-white py-3 text-xs font-black uppercase tracking-widest text-kafunda-ink transition-colors hover:bg-kafunda-ink hover:text-white sm:mx-auto sm:w-80"
       >
         Shop all products <ArrowRight className="h-4 w-4" />
       </Link>

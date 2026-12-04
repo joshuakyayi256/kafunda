@@ -33,8 +33,8 @@ export default function GiftProgress({
     <div
       className={
         variant === "bar"
-          ? "border-b border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 px-4 py-3 sm:px-6"
-          : "rounded-xl border border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 p-3.5"
+          ? "border-b border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 px-3.5 py-2.5 sm:px-4"
+          : "rounded-xl border border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 p-3"
       }
       aria-live="polite"
     >

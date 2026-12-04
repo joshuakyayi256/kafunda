@@ -28,10 +28,10 @@ const TrustBadges = ({ centered = true }: { centered?: boolean }) => {
     ];
 
     return (
-        <div className={`grid grid-cols-2 lg:grid-cols-4 gap-8 py-10 ${centered ? "text-center" : ""}`}>
+        <div className={`grid grid-cols-2 lg:grid-cols-4 gap-8 py-7 ${centered ? "text-center" : ""}`}>
             {badges.map((badge, idx) => (
                 <div key={idx} className="flex flex-col items-center">
-                    <div className="mb-3 p-3 bg-emerald-50 rounded-full">
+                    <div className="mb-3 p-2.5 bg-emerald-50 rounded-full">
                         {badge.icon}
                     </div>
                     <h4 className="text-zinc-900 font-bold text-sm uppercase tracking-wider mb-1">

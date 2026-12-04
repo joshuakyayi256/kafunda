@@ -130,7 +130,7 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
 
   if (uiState === "confirming") {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+      <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-amber-900">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
         <p className="text-sm font-medium">
           Confirming your payment… this usually takes a few seconds.
@@ -141,7 +141,7 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
 
   if (uiState === "confirmed") {
     return (
-      <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-900">
+      <div className="rounded-lg border border-green-200 bg-green-50 px-3.5 py-2.5 text-green-900">
         <p className="text-sm font-semibold">Payment confirmed ✓</p>
         <p className="text-sm">
           Your order {merchantRef && <strong>{merchantRef}</strong>} is now being
@@ -153,7 +153,7 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
 
   if (uiState === "failed") {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+      <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-red-900">
         <p className="text-sm font-semibold">Payment was not completed</p>
         <p className="text-sm">
           The payment for {merchantRef ? <strong>{merchantRef}</strong> : "your order"} did
@@ -166,7 +166,7 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
 
   // pending (timed out) — be honest, don't fake success or failure.
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-amber-900">
       <p className="text-sm font-semibold">Payment still being confirmed</p>
       <p className="text-sm">
         Your payment {merchantRef && <>for <strong>{merchantRef}</strong></>} is taking a

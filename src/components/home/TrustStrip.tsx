@@ -11,8 +11,8 @@ const ITEMS = [
 
 export default function TrustStrip() {
   return (
-    <section className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-      <ul className="grid grid-cols-2 gap-2 rounded-2xl border border-kafunda-bone-soft bg-white p-3 sm:gap-4 sm:p-5 lg:grid-cols-4">
+    <section className="mx-auto max-w-7xl px-2.5 sm:px-4 lg:px-5.5">
+      <ul className="grid grid-cols-2 gap-2 rounded-2xl border border-kafunda-bone-soft bg-white p-2.5 sm:gap-4 sm:p-4.5 lg:grid-cols-4">
         {ITEMS.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-kafunda-green-tint">

@@ -137,7 +137,7 @@ function InlineCountdown() {
 
       <Link
         href="/shop?filter=offers"
-        className="hidden sm:flex items-center gap-1 bg-kafunda-mustard hover:bg-amber-400 text-kafunda-burgundy text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg transition-colors"
+        className="hidden sm:flex items-center gap-1 bg-kafunda-mustard hover:bg-amber-400 text-kafunda-burgundy text-[10px] font-bold uppercase tracking-widest px-2.5 py-1.5 rounded-lg transition-colors"
       >
         Shop Deals
         <ArrowRight className="h-3 w-3" />
@@ -169,7 +169,7 @@ function AnnouncementBar() {
 
   return (
     <div
-      className={`relative w-full text-white py-2 px-4 overflow-hidden ${
+      className={`relative w-full text-white py-2 px-3.5 overflow-hidden ${
         FESTIVE ? "bg-linear-to-r from-[#a3121a] via-[#d0201f] to-[#a3121a]" : "bg-kafunda-burgundy"
       }`}
     >
@@ -245,14 +245,14 @@ function SearchSuggestionsList({
 }) {
   if (loading && suggestions.length === 0) {
     return (
-      <div className="px-4 py-4 flex items-center gap-2 text-xs text-kafunda-burgundy/50 font-medium">
+      <div className="px-3.5 py-3.5 flex items-center gap-2 text-xs text-kafunda-burgundy/50 font-medium">
         <Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching the cellar...
       </div>
     );
   }
   if (suggestions.length === 0) {
     return (
-      <div className="px-4 py-4 text-xs text-kafunda-burgundy/50 font-medium">
+      <div className="px-3.5 py-3.5 text-xs text-kafunda-burgundy/50 font-medium">
         No matches for &ldquo;{query}&rdquo; -- press Enter to search the full shop.
       </div>
     );
@@ -265,7 +265,7 @@ function SearchSuggestionsList({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => onSelect(s)}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+            className={`w-full flex items-center gap-3 px-3.5 py-2 text-left transition-colors ${
               i === activeIdx ? "bg-kafunda-cream/60" : "hover:bg-kafunda-cream/40"
             }`}
           >
@@ -294,7 +294,7 @@ function SearchSuggestionsList({
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onSeeAll}
-          className={`w-full flex items-center justify-center gap-1.5 px-4 py-3 text-[11px] font-black uppercase tracking-widest text-primary-red border-t border-kafunda-cream-soft transition-colors ${
+          className={`w-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-[11px] font-black uppercase tracking-widest text-primary-red border-t border-kafunda-cream-soft transition-colors ${
             activeIdx === suggestions.length ? "bg-kafunda-cream/60" : "hover:bg-kafunda-cream/40"
           }`}
         >
@@ -354,7 +354,7 @@ const DEALS: Deal[] = [
 function DealsPanel({ onPick }: { onPick: () => void }) {
   return (
     <div className="p-2">
-      <p className="px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-[0.18em] text-kafunda-crimson">
+      <p className="px-2.5 pb-1 pt-2 text-[10px] font-black uppercase tracking-[0.18em] text-kafunda-crimson">
         Deals going on now
       </p>
       {DEALS.map((d) => (
@@ -362,7 +362,7 @@ function DealsPanel({ onPick }: { onPick: () => void }) {
           key={d.title}
           href={d.href}
           onClick={onPick}
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-red-50"
+          className="flex items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-red-50"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-kafunda-crimson">
             <d.Icon className="h-4 w-4" />
@@ -572,7 +572,7 @@ const Navbar = () => {
         }`}
       >
         {/* Main row */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
           <div className="flex items-center h-16 md:h-18 gap-3">
             {/* Logo */}
             <Link
@@ -627,7 +627,7 @@ const Navbar = () => {
               )}
               <button
                 type="submit"
-                className="absolute inset-y-1 right-1 flex items-center gap-1.5 rounded-full bg-kafunda-green px-4 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-kafunda-green-deep"
+                className="absolute inset-y-1 right-1 flex items-center gap-1.5 rounded-full bg-kafunda-green px-3.5 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-kafunda-green-deep"
               >
                 <Search className="h-3.5 w-3.5" /> Search
               </button>
@@ -661,14 +661,14 @@ const Navbar = () => {
                   setIsSearchOpen(true);
                   setIsMoreOpen(false);
                 }}
-                className="md:hidden p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
+                className="md:hidden p-2 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label="Open search"
               >
                 <Search className="h-5 w-5" />
               </button>
 
               <button
-                className="hidden md:flex p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
+                className="hidden md:flex p-2 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label="My Account"
               >
                 <User className="h-5 w-5" />
@@ -677,7 +677,7 @@ const Navbar = () => {
               <Link
                 href="/cart"
                 onClick={(e) => { e.preventDefault(); openCart(); }}
-                className="relative p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
+                className="relative p-2 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label={`Cart with ${itemsCount} items`}
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -700,7 +700,7 @@ const Navbar = () => {
                 href="https://wa.me/256785498279"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden md:flex items-center gap-2 h-11 bg-kafunda-green hover:bg-kafunda-green-deep active:scale-95 text-white px-5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all ml-1"
+                className="hidden md:flex items-center gap-2 h-11 bg-kafunda-green hover:bg-kafunda-green-deep active:scale-95 text-white px-4.5 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all ml-1"
               >
                 <MessageCircle className="h-4 w-4" />
                 Order on WhatsApp
@@ -714,11 +714,11 @@ const Navbar = () => {
             hover, and a right-aligned flash-sale countdown. No emojis. */}
         <div className="relative bg-kafunda-green border-t border-white/10">
           
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
             <div className="flex items-center h-11 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
               <Link
                 href="/shop"
-                className={`flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 ${
+                className={`flex items-center gap-1.5 px-3.5 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 ${
                   pathname === "/shop"
                     ? "border-white bg-white/10 text-white"
                     : "border-transparent text-white/90 hover:text-white hover:bg-white/10 hover:border-amber-300"
@@ -732,7 +732,7 @@ const Navbar = () => {
                 <Link
                   key={cat.label}
                   href={cat.href}
-                  className="flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-white/90 hover:text-white hover:bg-white/10 hover:border-amber-300"
+                  className="flex items-center gap-1.5 px-3.5 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-white/90 hover:text-white hover:bg-white/10 hover:border-amber-300"
                 >
                   {cat.label}
                 </Link>
@@ -740,7 +740,7 @@ const Navbar = () => {
 
               <Link
                 href="/shop?filter=offers"
-                className="flex items-center gap-1.5 px-4 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-amber-300 hover:text-amber-200 hover:bg-white/10 hover:border-amber-300"
+                className="flex items-center gap-1.5 px-3.5 h-full text-[11px] font-bold uppercase tracking-widest shrink-0 transition-colors border-b-2 border-transparent text-amber-300 hover:text-amber-200 hover:bg-white/10 hover:border-amber-300"
               >
                 <Sparkles className="h-3 w-3" />
                 Today&apos;s Offers
@@ -842,7 +842,7 @@ const Navbar = () => {
             >
               <form
                 onSubmit={handleSearch}
-                className="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3"
+                className="max-w-3xl mx-auto px-3.5 py-3.5 flex items-center gap-3"
               >
                 <div className="relative flex-1">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-zinc-400" />
@@ -861,7 +861,7 @@ const Navbar = () => {
                 <button
                   type="button"
                   onClick={() => setIsSearchOpen(false)}
-                  className="shrink-0 p-2.5 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
+                  className="shrink-0 p-2 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                   aria-label="Close search"
                 >
                   <X className="h-5 w-5" />
@@ -869,7 +869,7 @@ const Navbar = () => {
               </form>
 
               {query.length >= 2 ? (
-                <div className="max-w-3xl mx-auto px-4 pb-4">
+                <div className="max-w-3xl mx-auto px-3.5 pb-3.5">
                   <div className="bg-white border border-kafunda-cream-soft rounded-2xl overflow-hidden">
                     <SearchSuggestionsList
                       suggestions={suggestions}
@@ -882,7 +882,7 @@ const Navbar = () => {
                   </div>
                 </div>
               ) : (
-                <div className="max-w-3xl mx-auto px-4 pb-4 space-y-3">
+                <div className="max-w-3xl mx-auto px-3.5 pb-3.5 space-y-3">
                 <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
                   <DealsPanel onPick={closeAll} />
                 </div>
@@ -892,7 +892,7 @@ const Navbar = () => {
                       key={cat.label}
                       href={cat.href}
                       onClick={closeAll}
-                      className="flex items-center px-3 py-1.5 bg-kafunda-cream/50 hover:bg-kafunda-cream rounded-full text-xs font-semibold text-kafunda-burgundy hover:text-kafunda-burgundy-hover transition-colors"
+                      className="flex items-center px-2.5 py-1.5 bg-kafunda-cream/50 hover:bg-kafunda-cream rounded-full text-xs font-semibold text-kafunda-burgundy hover:text-kafunda-burgundy-hover transition-colors"
                     >
                       {cat.label}
                     </Link>
@@ -925,11 +925,11 @@ const Navbar = () => {
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
               className="fixed bottom-16 left-0 right-0 z-51 md:hidden bg-white rounded-t-[2.5rem] max-h-[85vh] overflow-y-auto"
             >
-              <div className="flex justify-center pt-4 pb-2">
+              <div className="flex justify-center pt-3.5 pb-2">
                 <div className="w-12 h-1.5 bg-kafunda-cream rounded-full" />
               </div>
 
-              <div className="px-6 pt-4 pb-12 space-y-8">
+              <div className="px-4 pt-3.5 pb-8 space-y-8">
                 <div className="flex items-center justify-between">
                   <div className="relative h-10 w-35">
                     <Image
@@ -967,7 +967,7 @@ const Navbar = () => {
                         key={cat.label}
                         href={cat.href}
                         onClick={closeAll}
-                        className="flex items-center justify-center text-center py-5 px-2 rounded-2xl bg-kafunda-cream/40 border border-kafunda-cream-soft active:scale-95 transition-all"
+                        className="flex items-center justify-center text-center py-4.5 px-2 rounded-2xl bg-kafunda-cream/40 border border-kafunda-cream-soft active:scale-95 transition-all"
                       >
                         <span className="text-[10px] font-black uppercase tracking-tight text-kafunda-burgundy leading-tight">
                           {cat.label}
@@ -981,7 +981,7 @@ const Navbar = () => {
                   <Link
                     href="/shop?filter=offers"
                     onClick={closeAll}
-                    className="flex items-center justify-between w-full p-5 rounded-2xl bg-amber-50 text-amber-900 border border-amber-100"
+                    className="flex items-center justify-between w-full p-4.5 rounded-2xl bg-amber-50 text-amber-900 border border-amber-100"
                   >
                     <div className="flex items-center gap-3 font-black text-xs uppercase tracking-widest">
                       <div className="w-8 h-8 bg-kafunda-mustard rounded-lg flex items-center justify-center text-white">
@@ -997,7 +997,7 @@ const Navbar = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={closeAll}
-                    className="flex items-center justify-between w-full p-5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-100"
+                    className="flex items-center justify-between w-full p-4.5 rounded-2xl bg-emerald-50 text-emerald-900 border border-emerald-100"
                   >
                     <div className="flex items-center gap-3 font-black text-xs uppercase tracking-widest">
                       <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white">
@@ -1009,7 +1009,7 @@ const Navbar = () => {
                   </a>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-t border-kafunda-cream-soft pt-8">
+                <div className="grid grid-cols-2 gap-4 border-t border-kafunda-cream-soft pt-5.5">
                   {[
                     { label: "About Us",       href: "/about"    },
                     { label: "Delivery Info",  href: "/delivery" },

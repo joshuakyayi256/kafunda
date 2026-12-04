@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { Heart } from "lucide-react";
 import { CONTACT, SOCIAL, SITE, APP_LINKS } from "@/lib/constants";
 
 /**
@@ -35,6 +36,13 @@ const COMPANY_LINKS = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
 ];
+
+// Footer credit — taps open WhatsApp chat with PeralsoftUganda, message pre-filled.
+const DEV_CREDIT_URL =
+  "https://wa.me/256704892253?text=" +
+  encodeURIComponent(
+    "Hello PeralsoftUganda, I want to know about your services and all the services you offer."
+  );
 
 const STORE_BADGES = [
   { href: APP_LINKS.android, src: "/badges/google-play.png", alt: "Get it on Google Play" },
@@ -79,16 +87,16 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-kafunda-green-deep text-white pb-28 md:pb-0">
+    <footer className="bg-kafunda-green-deep text-white pb-20 md:pb-0">
 
       {/* ── App CTA panel — BIG white card, animated text ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 md:pt-16">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 pt-8 md:pt-11">
         <motion.div
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.4 }}
           variants={containerVariants}
-          className="relative overflow-hidden rounded-4xl bg-white px-7 py-10 md:px-16 md:py-14"
+          className="relative overflow-hidden rounded-4xl bg-white px-5 py-7 md:px-11 md:py-10"
         >
           {/* brand accent wash so the white card still feels Kafunda */}
           <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-kafunda-green/10 blur-3xl" />
@@ -147,7 +155,7 @@ export default function Footer() {
       </div>
 
       {/* ── Footer body ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 md:pt-20 md:pb-14">
+      <div className="relative max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 pt-10 pb-7 md:pt-14 md:pb-10">
         <span
           aria-hidden="true"
           className="pointer-events-none select-none absolute inset-x-0 bottom-0 z-0 text-center font-heading font-black uppercase tracking-tighter leading-none text-white/5 text-[26vw] md:text-[20vw] whitespace-nowrap"
@@ -206,7 +214,7 @@ export default function Footer() {
         </div>
 
         {/* ── Accepted payment methods (uniform white chips) ── */}
-        <div className="relative z-10 mt-12 pt-8 border-t border-white/10">
+        <div className="relative z-10 mt-8 pt-5.5 border-t border-white/10">
           <p className="text-[10px] font-bold text-white/50 uppercase tracking-[0.25em] mb-4 text-center md:text-left">
             We Accept
           </p>
@@ -214,7 +222,7 @@ export default function Footer() {
             {PAYMENT_LOGOS.map((p) => (
               <div
                 key={p.alt}
-                className="bg-white rounded-lg h-11 min-w-15 px-3 flex items-center justify-center"
+                className="bg-white rounded-lg h-11 min-w-15 px-2.5 flex items-center justify-center"
                 title={p.alt}
               >
                 <Image
@@ -232,7 +240,7 @@ export default function Footer() {
 
       {/* ── Legal bar ── */}
       <div className="border-t border-white/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex flex-col md:flex-row items-center gap-2 md:gap-5 text-center">
             <p className="text-[10px] text-white/55 font-medium uppercase tracking-widest">
               &copy; {year} {SITE.name}
@@ -248,6 +256,21 @@ export default function Footer() {
               </Link>
             ))}
           </div>
+        </div>
+
+        {/* ── Developer credit → opens WhatsApp with a ready message ── */}
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 pb-4 flex justify-center">
+          <a
+            href={DEV_CREDIT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[11px] text-white/60 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+          >
+            Made with
+            <Heart className="h-3 w-3 fill-kafunda-crimson text-kafunda-crimson transition-transform group-hover:scale-125" aria-hidden="true" />
+            <span className="sr-only">love</span>
+            by <span className="font-semibold text-white/85 group-hover:text-white">PeralsoftUganda</span>
+          </a>
         </div>
       </div>
     </footer>

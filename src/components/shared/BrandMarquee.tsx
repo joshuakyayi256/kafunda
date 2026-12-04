@@ -36,7 +36,7 @@ function BrandTile({ brand, count }: { brand: Brand; count?: number }) {
                     onError={() => setFailed(true)}
                 />
             </div>
-            <div className="mt-2.5 sm:mt-3 px-3 py-2 border-t border-kafunda-bone-soft bg-kafunda-bone/60 group-hover/tile:bg-kafunda-green-tint transition-colors">
+            <div className="mt-2.5 sm:mt-3 px-2.5 py-2 border-t border-kafunda-bone-soft bg-kafunda-bone/60 group-hover/tile:bg-kafunda-green-tint transition-colors">
                 <p className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-kafunda-ink truncate text-center">
                     {brand.name}
                 </p>
@@ -104,8 +104,8 @@ const BrandMarquee = ({ counts }: { counts?: Record<string, number> }) => {
     const rowB = brands.length >= 8 ? brands.slice(half) : brands;
 
     return (
-        <section className="py-5 md:py-8 bg-kafunda-bone border-t border-kafunda-bone-soft overflow-hidden">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-end mb-4 md:mb-8">
+        <section className="py-4.5 md:py-5.5 bg-kafunda-bone border-t border-kafunda-bone-soft overflow-hidden">
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 flex justify-between items-end mb-4 md:mb-5.5">
                 <div>
                     <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-1.5">
                         Genuine brands only

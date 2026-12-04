@@ -282,19 +282,19 @@ export default function PesapalModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-0 sm:p-6"
+      className="k-pop-overlay fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Pesapal payment"
     >
       {/* Big enough that Pesapal's form (logos, number field, Proceed) fits
           without scrolling: full screen on phones, a tall wide panel on desktop. */}
-      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-[92vh] sm:max-h-225 sm:max-w-2xl sm:rounded-2xl">
+      <div className="k-pop-panel relative flex h-full w-full flex-col overflow-hidden bg-white sm:h-[92vh] sm:max-h-225 sm:max-w-2xl sm:rounded-2xl">
 
         {/* Header. Cancel is always available; it re-checks with Pesapal first
             so an already-approved payment is never thrown away. The window
             also closes by itself once the payment is paid or declined. */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 bg-white px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 bg-white px-4.5 py-3">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
               Order {orderRef}
@@ -308,7 +308,7 @@ export default function PesapalModal({
             onClick={() => void handleCancel()}
             disabled={cancelling}
             aria-label="Cancel payment"
-            className="flex shrink-0 items-center gap-1.5 rounded-full border border-gray-200 px-3.5 py-2 text-xs font-bold text-zinc-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-gray-200 px-3 py-2 text-xs font-bold text-zinc-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
           >
             {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
             {cancelling ? "Cancelling…" : "Cancel"}
@@ -326,7 +326,7 @@ export default function PesapalModal({
           />
 
           {!frameLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gray-50 px-8 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gray-50 px-5.5 text-center">
               <Loader2 className="h-7 w-7 animate-spin text-kafunda-green" />
               <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">
                 Loading secure payment…
@@ -335,7 +335,7 @@ export default function PesapalModal({
                 <button
                   type="button"
                   onClick={openFullPage}
-                  className="mt-3 rounded-xl bg-kafunda-green px-6 py-3.5 text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-kafunda-green-deep"
+                  className="mt-3 rounded-xl bg-kafunda-green px-4 py-3 text-sm font-black uppercase tracking-wide text-white transition-colors hover:bg-kafunda-green-deep"
                 >
                   Continue on Pesapal&apos;s secure page
                 </button>
@@ -349,7 +349,7 @@ export default function PesapalModal({
             <button
               type="button"
               onClick={openFullPage}
-              className="absolute inset-x-0 top-0 z-10 bg-amber-50/95 border-b border-amber-200 px-4 py-2 text-center text-[11px] font-bold text-amber-800 hover:bg-amber-100"
+              className="absolute inset-x-0 top-0 z-10 bg-amber-50/95 border-b border-amber-200 px-3.5 py-2 text-center text-[11px] font-bold text-amber-800 hover:bg-amber-100"
             >
               Payment page not loading? Tap here to continue on Pesapal&apos;s full page →
             </button>
@@ -358,7 +358,7 @@ export default function PesapalModal({
           {/* Verifying / timed out both cover the frame — the payment page has
               done its job by then and leaving it visible underneath confuses. */}
           {phase === "verifying" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-8 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-5.5 text-center">
               <Loader2 className="h-8 w-8 animate-spin text-kafunda-green" />
               <p className="text-sm font-black uppercase tracking-tight text-zinc-900">
                 Confirming your payment…
@@ -370,7 +370,7 @@ export default function PesapalModal({
           )}
 
           {phase === "timeout" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-8 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white px-5.5 text-center">
               <p className="text-sm font-black uppercase tracking-tight text-zinc-900">
                 Still confirming
               </p>
@@ -383,7 +383,7 @@ export default function PesapalModal({
                 href={`https://wa.me/256785498279?text=Hi! I paid for order ${orderRef} on the Kafunda website but it is still confirming. Please check for me.`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 rounded-xl bg-emerald-500 px-6 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-emerald-600"
+                className="mt-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-emerald-600"
               >
                 Confirm on WhatsApp
               </a>
@@ -405,7 +405,7 @@ export default function PesapalModal({
         {/* Footer. The escape hatch matters: if a browser (or a future Pesapal
             frame policy) refuses the embed, the customer can still pay in a tab
             — this window keeps polling and confirms either way. */}
-        <div className="flex shrink-0 flex-col items-center gap-1.5 border-t border-gray-100 bg-white px-5 py-3">
+        <div className="flex shrink-0 flex-col items-center gap-1.5 border-t border-gray-100 bg-white px-4.5 py-2.5">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
             <Lock className="h-3.5 w-3.5 text-success-green" />
             Secured by Pesapal

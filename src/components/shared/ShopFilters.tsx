@@ -24,7 +24,7 @@ const PRICE_RANGES = [
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className="border-b border-gray-100 py-4">
+    <div className="border-b border-gray-100 py-3.5">
       <button
         onClick={() => setOpen(!open)}
         className="flex items-center justify-between w-full text-left group"
@@ -46,7 +46,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="pt-3">{children}</div>
+            <div className="pt-2.5">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -112,7 +112,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
     <div className="space-y-0">
       {/* Active filter count + clear */}
       {activeCount > 0 && (
-        <div className="pb-4 border-b border-gray-100">
+        <div className="pb-3.5 border-b border-gray-100">
           <button
             onClick={clearAll}
             className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-primary-red hover:text-primary-red-hover transition-colors"
@@ -132,7 +132,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
               <li key={cat}>
                 <button
                   onClick={() => navigate({ category: cat === "All" ? null : cat })}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all ${active
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-all ${active
                       ? "bg-zinc-900 text-white"
                       : "text-zinc-600 hover:bg-gray-50 hover:text-zinc-900"
                     }`}
@@ -162,7 +162,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
                       maxPrice: active || range.max === Infinity ? null : String(range.max),
                     })
                   }
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all ${active
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold transition-all ${active
                       ? "bg-zinc-900 text-white"
                       : "text-zinc-600 hover:bg-gray-50 hover:text-zinc-900"
                     }`}
@@ -211,7 +211,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
             <button
               key={chip.key}
               onClick={chip.clear}
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide px-3 py-1.5 rounded-full transition-colors ${
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1.5 rounded-full transition-colors ${
                 chip.key === "offers"
                   ? "bg-primary-red text-white hover:opacity-90"
                   : "bg-zinc-900 text-white hover:bg-zinc-700"
@@ -233,7 +233,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
       <div className="lg:hidden mb-6">
         <button
           onClick={() => setDrawerOpen(true)}
-          className="flex items-center gap-2 border-2 border-gray-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all"
+          className="flex items-center gap-2 border-2 border-gray-200 hover:border-zinc-900 text-zinc-700 hover:text-zinc-900 px-4.5 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
@@ -250,7 +250,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
         {/* Own scroll when the category list is taller than the screen, so
             the sidebar never scrolls away with the products. */}
         <div
-          className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain pr-2 pb-6 [scrollbar-width:thin]"
+          className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain pr-2 pb-4 [scrollbar-width:thin]"
           data-lenis-prevent
         >
           <div className="flex items-center justify-between mb-4">
@@ -285,7 +285,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
               className="fixed top-0 left-0 bottom-0 z-51 w-72 bg-white overflow-y-auto lg:hidden"
             >
-              <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+              <div className="flex items-center justify-between px-4.5 py-3.5 border-b border-gray-100">
                 <h2 className="text-sm font-black uppercase tracking-widest text-zinc-900">
                   Filters
                 </h2>
@@ -296,10 +296,10 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="px-6 py-6 space-y-2">
+              <div className="px-4 py-4 space-y-2">
                 {filterContent}
               </div>
-              <div className="sticky bottom-0 px-6 py-6 bg-white border-t border-gray-100">
+              <div className="sticky bottom-0 px-4 py-4 bg-white border-t border-gray-100">
                 <button
                   onClick={() => setDrawerOpen(false)}
                   className="w-full bg-zinc-950 hover:bg-black text-white h-14 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all active:scale-95"

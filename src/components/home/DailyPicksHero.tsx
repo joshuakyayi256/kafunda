@@ -107,15 +107,15 @@ export default function DailyPicksHero({
   const waHref = `${CONTACT.whatsapp}?text=${encodeURIComponent("Hi Kafunda! I'd like to order from today's picks.")}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6 md:pt-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
       <section className="relative overflow-hidden rounded-2xl bg-kafunda-ink md:rounded-3xl">
         <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-kafunda-green/30 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 right-0 h-80 w-80 rounded-full bg-brand-gold/20 blur-3xl" />
 
-        <div className="relative grid gap-4 p-3 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,300px)_1fr] lg:items-center lg:gap-8 lg:p-8">
+        <div className="relative grid gap-4 p-2.5 sm:gap-6 sm:p-4 lg:grid-cols-[minmax(0,300px)_1fr] lg:items-center lg:gap-8 lg:p-5.5">
           <div className="px-1 pt-1 sm:p-0">
             {saleEnds && (
-              <p className="mb-2 inline-flex rounded-full bg-brand-gold/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-brand-gold ring-1 ring-brand-gold/30">
+              <p className="mb-2 inline-flex rounded-full bg-brand-gold/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-brand-gold ring-1 ring-brand-gold/30">
                 On now · {saleEnds}
               </p>
             )}
@@ -135,7 +135,7 @@ export default function DailyPicksHero({
             <div className="mt-4 hidden flex-col gap-2 lg:flex">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-xs font-black uppercase tracking-wider text-kafunda-ink transition-colors hover:bg-kafunda-bone"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-black uppercase tracking-wider text-kafunda-ink transition-colors hover:bg-kafunda-bone"
               >
                 {shopLabel} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -143,7 +143,7 @@ export default function DailyPicksHero({
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-white/20"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-white/20"
               >
                 <MessageCircle className="h-4 w-4" /> Order on WhatsApp
               </a>
@@ -158,7 +158,7 @@ export default function DailyPicksHero({
           <div className="grid grid-cols-2 gap-2 lg:hidden">
             <Link
               href="/shop"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-3 py-3 text-[11px] font-black uppercase tracking-wide text-kafunda-ink"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-2.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-kafunda-ink"
             >
               {shopLabel} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -166,7 +166,7 @@ export default function DailyPicksHero({
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-3 text-[11px] font-black uppercase tracking-wide text-white"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-2.5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white"
             >
               <MessageCircle className="h-4 w-4" /> WhatsApp
             </a>

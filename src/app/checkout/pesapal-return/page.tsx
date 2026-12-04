@@ -39,7 +39,7 @@ export default function PesapalReturnPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-6 text-center">
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 text-center">
       <Loader2 className="h-7 w-7 animate-spin text-kafunda-green" />
       <p className="text-xs font-bold uppercase tracking-widest text-zinc-400">
         Finishing up…

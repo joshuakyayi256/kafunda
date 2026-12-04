@@ -275,7 +275,7 @@ export default function LocationPicker({
   // ── Token missing / map failed → graceful note, checkout continues ─────────
   if (!TOKEN || mapFailed) {
     return (
-      <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-4 py-5 text-center">
+      <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-3.5 py-4.5 text-center">
         <MapPin className="h-5 w-5 text-zinc-300 mx-auto mb-1.5" />
         <p className="text-xs text-zinc-500 font-medium">
           Location pinning is unavailable right now. No problem — our team will
@@ -306,7 +306,7 @@ export default function LocationPicker({
           {(suggestions.length > 0 || searching) && (
             <div className="absolute z-20 left-0 right-0 top-12 bg-white border border-gray-100 rounded-xl overflow-hidden">
               {searching && (
-                <div className="px-4 py-3 text-xs text-zinc-400 flex items-center gap-2">
+                <div className="px-3.5 py-2.5 text-xs text-zinc-400 flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching…
                 </div>
               )}
@@ -315,7 +315,7 @@ export default function LocationPicker({
                   key={s.id}
                   type="button"
                   onClick={() => pickSuggestion(s)}
-                  className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 hover:bg-gray-50 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-gray-50 flex items-start gap-2.5 transition-colors"
                 >
                   <MapPin className="h-3.5 w-3.5 text-kafunda-green mt-0.5 shrink-0" />
                   <span className="line-clamp-2">{s.placeName}</span>
@@ -328,7 +328,7 @@ export default function LocationPicker({
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="h-11 px-3 sm:px-4 rounded-xl border border-kafunda-green/40 bg-kafunda-green-tint/50 hover:border-kafunda-green text-kafunda-green-deep text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors disabled:opacity-60 shrink-0"
+          className="h-11 px-2.5 sm:px-3.5 rounded-xl border border-kafunda-green/40 bg-kafunda-green-tint/50 hover:border-kafunda-green text-kafunda-green-deep text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors disabled:opacity-60 shrink-0"
         >
           {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
           <span>{locating ? "Finding…" : "Locate me"}</span>

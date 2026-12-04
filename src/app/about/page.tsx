@@ -52,7 +52,7 @@ export default function AboutPage() {
           className="object-cover opacity-30"
         />
         <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-transparent to-transparent" />
-        <div className="relative z-10 text-center px-4 max-w-3xl">
+        <div className="relative z-10 text-center px-3.5 max-w-3xl">
           <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
             Our Story
           </p>
@@ -65,7 +65,7 @@ export default function AboutPage() {
       </section>
 
       {/* Mission */}
-      <section className="py-20 md:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-14 md:py-20 max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <div>
             <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
@@ -81,14 +81,14 @@ export default function AboutPage() {
               celebrating a milestone, or winding down after a long week — premium shouldn&apos;t
               mean complicated.
             </p>
-            <p className="text-zinc-600 leading-relaxed mb-8 font-medium">
+            <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
               We stock over 500 products spanning fine wines, rare whiskies, craft gins, champagnes,
               and everything in between. Our team personally sources and curates every bottle,
               so you can order with confidence.
             </p>
             <Link
               href="/shop"
-              className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-8 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
+              className="inline-flex items-center bg-primary-red hover:bg-primary-red-hover text-white px-5.5 py-3.5 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
             >
               Browse Our Collection
               <ArrowRight className="ml-2 h-4 w-4" />
@@ -107,9 +107,9 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="py-20 bg-zinc-950">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+      <section className="py-14 bg-zinc-950">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
+          <div className="text-center mb-11">
             <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
               What We Stand For
             </p>
@@ -121,7 +121,7 @@ export default function AboutPage() {
             {values.map((v) => (
               <div
                 key={v.title}
-                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 hover:border-primary-red/50 transition-colors"
+                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 hover:border-primary-red/50 transition-colors"
               >
                 <div className="w-8 h-1 bg-primary-red rounded-full mb-4" />
                 <h3 className="text-white font-black uppercase tracking-wider text-sm mb-3">
@@ -135,7 +135,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-20 md:py-28 text-center px-4">
+      <section className="py-14 md:py-20 text-center px-3.5">
         <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
           Ready?
         </p>
@@ -145,7 +145,7 @@ export default function AboutPage() {
         </h2>
         <Link
           href="/shop"
-          className="inline-flex items-center bg-black hover:bg-zinc-800 text-white px-10 py-4 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
+          className="inline-flex items-center bg-black hover:bg-zinc-800 text-white px-7 py-3.5 text-sm font-bold tracking-widest uppercase transition-all rounded-full"
         >
           Shop Now
           <ArrowRight className="ml-2 h-4 w-4" />

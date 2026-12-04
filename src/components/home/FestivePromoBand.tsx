@@ -15,8 +15,8 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
   const thresholdK = `${promo.thresholdUgx / 1000}k`;
 
   return (
-    <section aria-labelledby="festive-band-title" className="mx-auto max-w-7xl px-3 py-4 sm:px-6 md:py-7 lg:px-8">
-      <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-amber-50 via-white to-red-50 p-5 ring-1 ring-amber-200/60 sm:p-8 md:grid-cols-[minmax(0,360px)_1fr] md:gap-10">
+    <section aria-labelledby="festive-band-title" className="mx-auto max-w-7xl px-2.5 py-3.5 sm:px-4 md:py-5 lg:px-5.5">
+      <div className="grid items-center gap-6 overflow-hidden rounded-3xl bg-linear-to-br from-amber-50 via-white to-red-50 p-4.5 ring-1 ring-amber-200/60 sm:p-5.5 md:grid-cols-[minmax(0,360px)_1fr] md:gap-10">
         <Link href="/shop" className="mx-auto block w-full max-w-xs overflow-hidden rounded-2xl md:max-w-none">
           <Image
             src={poster.src}
@@ -29,7 +29,7 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
         </Link>
 
         <div>
-          <p className="inline-flex items-center gap-1.5 rounded-full bg-kafunda-crimson px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-kafunda-crimson px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white">
             <Gift className="h-3 w-3" /> Festive Season Special
           </p>
           <h2 id="festive-band-title" className="mt-3 text-3xl font-black uppercase leading-none tracking-tight text-zinc-900 sm:text-5xl">
@@ -57,7 +57,7 @@ export default function FestivePromoBand({ promo }: { promo: GiftPromo }) {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 rounded-full bg-kafunda-green px-7 py-3.5 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-kafunda-green-deep"
+              className="inline-flex items-center gap-2 rounded-full bg-kafunda-green px-5 py-3 text-xs font-black uppercase tracking-wider text-white transition-colors hover:bg-kafunda-green-deep"
             >
               Start shopping <ArrowRight className="h-4 w-4" />
             </Link>

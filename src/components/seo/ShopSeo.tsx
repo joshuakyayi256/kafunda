@@ -63,7 +63,7 @@ export default function ShopSeo({
         dangerouslySetInnerHTML={{ __html: JSON.stringify([itemList, breadcrumbs]).replace(/</g, "\\u003c") }}
       />
       {showCopy && (
-        <section className="mt-12 border-t border-gray-100 pt-8 text-sm leading-relaxed text-zinc-600">
+        <section className="mt-8 border-t border-gray-100 pt-5.5 text-sm leading-relaxed text-zinc-600">
           <h2 className="text-base font-black tracking-tight text-zinc-900">
             {category ? `Buy ${category} online in Uganda` : "Buy drinks online in Uganda"}
           </h2>
@@ -80,7 +80,7 @@ export default function ShopSeo({
               <Link
                 key={c}
                 href={`/shop?category=${encodeURIComponent(c)}`}
-                className="rounded-full border border-gray-200 px-3 py-1 text-xs font-bold text-zinc-700 hover:border-kafunda-green hover:text-kafunda-green"
+                className="rounded-full border border-gray-200 px-2.5 py-1 text-xs font-bold text-zinc-700 hover:border-kafunda-green hover:text-kafunda-green"
               >
                 {c}
               </Link>

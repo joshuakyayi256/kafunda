@@ -56,7 +56,7 @@ export default function TermsPage() {
     <main className="bg-white min-h-screen">
       {/* Header - deep green (was solid black), with a soft gradient + accent
           wash so it feels brand-warm and premium rather than a flat block. */}
-      <section className="relative overflow-hidden bg-kafunda-green-deep py-16 md:py-24 text-center px-4">
+      <section className="relative overflow-hidden bg-kafunda-green-deep py-11 md:py-17 text-center px-3.5">
         {/* subtle depth + brand accents */}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/10 via-transparent to-black/20" />
         <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-kafunda-mustard/10 blur-3xl" />
@@ -77,7 +77,7 @@ export default function TermsPage() {
       </section>
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+      <div className="max-w-3xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-11 space-y-10">
         <p className="text-zinc-500 font-medium leading-relaxed border-l-2 border-kafunda-green pl-4">
           Please read these terms carefully before using our website or placing an order.
           By accessing kafundawines.com or placing an order, you agree to be bound by these terms.
@@ -92,7 +92,7 @@ export default function TermsPage() {
           </section>
         ))}
 
-        <div className="pt-8 border-t border-gray-100 text-sm text-zinc-500 font-medium">
+        <div className="pt-5.5 border-t border-gray-100 text-sm text-zinc-500 font-medium">
           Questions about these terms?{" "}
           <Link href="/contact" className="text-kafunda-green font-bold hover:underline">
             Contact us

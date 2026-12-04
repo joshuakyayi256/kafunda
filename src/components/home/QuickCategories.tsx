@@ -25,7 +25,7 @@ export default function QuickCategories({ festive = false }: { festive?: boolean
   const tiles = festive ? [OFFERS_TILE, ...TILES] : TILES;
 
   return (
-    <nav aria-label="Shop by category" className="mx-auto max-w-7xl px-3 pt-4 sm:px-6 md:pt-6 lg:px-8">
+    <nav aria-label="Shop by category" className="mx-auto max-w-7xl px-2.5 pt-3.5 sm:px-4 md:pt-4 lg:px-5.5">
       <ul
         className={`flex overflow-x-auto pb-1 scrollbar-hide ${
           festive ? "gap-2.5 pt-1 sm:grid sm:grid-cols-9 sm:gap-3" : "gap-2 sm:grid sm:grid-cols-8 sm:gap-3"
@@ -43,7 +43,7 @@ export default function QuickCategories({ festive = false }: { festive?: boolean
                   className="festive-tile block w-21 rounded-[22px] p-0.75 transition-transform hover:-translate-y-0.5 sm:w-auto"
                 >
                   <span
-                    className={`flex h-full flex-col items-center gap-1.5 rounded-[19px] px-2 py-3 text-center ${
+                    className={`flex h-full flex-col items-center gap-1.5 rounded-[19px] px-2 py-2.5 text-center ${
                       isOffers ? "bg-red-50" : "bg-white"
                     }`}
                   >
@@ -65,7 +65,7 @@ export default function QuickCategories({ festive = false }: { festive?: boolean
             <li key={t.label} className="shrink-0">
               <Link
                 href={t.href}
-                className="flex w-20 flex-col items-center gap-1 rounded-2xl border border-kafunda-bone-soft bg-white px-2 py-3 text-center transition-all hover:-translate-y-0.5 hover:border-kafunda-green/40 sm:w-auto"
+                className="flex w-20 flex-col items-center gap-1 rounded-2xl border border-kafunda-bone-soft bg-white px-2 py-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-kafunda-green/40 sm:w-auto"
               >
                 <span className="text-2xl leading-none" aria-hidden>{t.icon}</span>
                 <span className="text-[11px] font-black uppercase tracking-wide text-kafunda-ink">{t.label}</span>

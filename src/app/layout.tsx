@@ -181,7 +181,7 @@ export default function RootLayout({
               <CartDrawer />
               <OffersSignup />
             </SiteChrome>
-              <main className="grow pb-16 md:pb-0">
+              <main className="grow pb-11 md:pb-0">
                 {children}
               </main>
             <SiteChrome>

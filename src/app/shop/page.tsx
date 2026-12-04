@@ -131,10 +131,10 @@ export default async function ShopPage({
 
     return (
         <div className="bg-white min-h-screen">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10">
+            <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-4 lg:py-7">
 
                 {/* Page header */}
-                <div className="mb-5 lg:mb-8">
+                <div className="mb-5 lg:mb-5.5">
                     <h1 className="text-2xl md:text-4xl font-black uppercase tracking-tighter mb-1.5">
                         {pageTitle}
                     </h1>
@@ -143,7 +143,7 @@ export default async function ShopPage({
                             {totalProducts} products
                         </p>
                         {currentBrand && (
-                            <span className="text-xs font-bold text-primary-red uppercase bg-red-50 px-3 py-1 rounded-full">
+                            <span className="text-xs font-bold text-primary-red uppercase bg-red-50 px-2.5 py-1 rounded-full">
                                 Brand: {currentBrand}
                             </span>
                         )}
@@ -159,7 +159,7 @@ export default async function ShopPage({
                     On mobile, ShopFilters renders only its drawer trigger button (the aside is hidden lg:block).
                     Category pills scroll horizontally above it. */}
                 <div className="lg:hidden mb-5 space-y-3">
-                    <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 [scrollbar-width:none] [-webkit-overflow-scrolling:touch]">
+                    <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-3.5 [scrollbar-width:none] [-webkit-overflow-scrolling:touch]">
                         {dynamicCategories.map((cat) => {
                             const isActive = currentCategory.toLowerCase() === cat.toLowerCase();
                             const href = cat === "All"
@@ -169,7 +169,7 @@ export default async function ShopPage({
                                 <Link
                                     key={cat}
                                     href={href}
-                                    className={`shrink-0 px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border-2 ${
+                                    className={`shrink-0 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all border-2 ${
                                         isActive
                                             ? "bg-zinc-900 border-zinc-900 text-white"
                                             : "bg-white border-gray-100 text-gray-500 hover:border-gray-300"
@@ -197,7 +197,7 @@ export default async function ShopPage({
                     <div className="flex-1 min-w-0">
 
                         {/* Desktop category pills */}
-                        <div className="hidden lg:flex gap-2 mb-8 overflow-x-auto pb-2 [scrollbar-width:none]">
+                        <div className="hidden lg:flex gap-2 mb-5.5 overflow-x-auto pb-2 [scrollbar-width:none]">
                             {dynamicCategories.map((cat) => {
                                 const isActive = currentCategory.toLowerCase() === cat.toLowerCase();
                                 const href = cat === "All"
@@ -207,7 +207,7 @@ export default async function ShopPage({
                                     <Link
                                         key={cat}
                                         href={href}
-                                        className={`shrink-0 px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all border-2 ${
+                                        className={`shrink-0 px-4.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all border-2 ${
                                             isActive
                                                 ? "bg-zinc-900 border-zinc-900 text-white"
                                                 : "bg-transparent border-gray-100 text-gray-400 hover:border-gray-300 hover:text-zinc-700"
@@ -222,23 +222,23 @@ export default async function ShopPage({
                         {/* Product grid */}
                         {paginatedProducts.length > 0 ? (
                             <>
-                                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 mb-12">
+                                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 mb-8">
                                     {paginatedProducts.map((product: Product) => (
                                         <ProductCard key={product.id} product={product} />
                                     ))}
                                 </div>
 
                                 {totalPages > 1 && (
-                                    <div className="flex justify-center items-center gap-4 border-t border-gray-100 pt-8">
+                                    <div className="flex justify-center items-center gap-4 border-t border-gray-100 pt-5.5">
                                         {currentPage > 1 ? (
                                             <Link
                                                 href={buildPageUrl(currentPage - 1)}
-                                                className="flex items-center px-5 py-2.5 border-2 border-gray-200 rounded-full text-xs font-bold uppercase tracking-widest hover:border-zinc-900 hover:text-zinc-900 transition-colors"
+                                                className="flex items-center px-4.5 py-2 border-2 border-gray-200 rounded-full text-xs font-bold uppercase tracking-widest hover:border-zinc-900 hover:text-zinc-900 transition-colors"
                                             >
                                                 <ChevronLeft className="h-4 w-4 mr-1" /> Previous
                                             </Link>
                                         ) : (
-                                            <div className="flex items-center px-5 py-2.5 border-2 border-gray-100 text-gray-300 rounded-full text-xs font-bold uppercase tracking-widest cursor-not-allowed">
+                                            <div className="flex items-center px-4.5 py-2 border-2 border-gray-100 text-gray-300 rounded-full text-xs font-bold uppercase tracking-widest cursor-not-allowed">
                                                 <ChevronLeft className="h-4 w-4 mr-1" /> Previous
                                             </div>
                                         )}
@@ -250,12 +250,12 @@ export default async function ShopPage({
                                         {currentPage < totalPages ? (
                                             <Link
                                                 href={buildPageUrl(currentPage + 1)}
-                                                className="flex items-center px-5 py-2.5 border-2 border-gray-200 rounded-full text-xs font-bold uppercase tracking-widest hover:border-zinc-900 hover:text-zinc-900 transition-colors"
+                                                className="flex items-center px-4.5 py-2 border-2 border-gray-200 rounded-full text-xs font-bold uppercase tracking-widest hover:border-zinc-900 hover:text-zinc-900 transition-colors"
                                             >
                                                 Next <ChevronRight className="h-4 w-4 ml-1" />
                                             </Link>
                                         ) : (
-                                            <div className="flex items-center px-5 py-2.5 border-2 border-gray-100 text-gray-300 rounded-full text-xs font-bold uppercase tracking-widest cursor-not-allowed">
+                                            <div className="flex items-center px-4.5 py-2 border-2 border-gray-100 text-gray-300 rounded-full text-xs font-bold uppercase tracking-widest cursor-not-allowed">
                                                 Next <ChevronRight className="h-4 w-4 ml-1" />
                                             </div>
                                         )}
@@ -263,7 +263,7 @@ export default async function ShopPage({
                                 )}
                             </>
                         ) : (
-                            <div className="py-24 text-center bg-gray-50 rounded-2xl border border-gray-100">
+                            <div className="py-17 text-center bg-gray-50 rounded-2xl border border-gray-100">
                                 <p className="text-gray-400 font-bold uppercase tracking-widest mb-2 text-sm">
                                     No products found
                                 </p>
@@ -275,13 +275,13 @@ export default async function ShopPage({
                                         href={`${CONTACT.whatsapp}?text=${encodeURIComponent(`Hi! Do you have ${currentSearch || currentBrand || "something I'm looking for"}? I couldn't find it on the website.`)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-colors"
+                                        className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-widest transition-colors"
                                     >
                                         Ask us on WhatsApp
                                     </a>
                                     <Link
                                         href="/shop?filter=offers"
-                                        className="inline-flex items-center px-5 py-2.5 border-2 border-gray-200 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:border-zinc-900 transition-colors"
+                                        className="inline-flex items-center px-4.5 py-2 border-2 border-gray-200 rounded-xl text-[11px] font-bold uppercase tracking-widest hover:border-zinc-900 transition-colors"
                                     >
                                         See today&apos;s offers
                                     </Link>

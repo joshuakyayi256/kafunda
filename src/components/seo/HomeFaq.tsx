@@ -60,7 +60,7 @@ export default function HomeFaq() {
   };
 
   return (
-    <section aria-labelledby="home-faq-title" className="mx-auto max-w-4xl px-4 py-6 sm:px-6 md:py-9">
+    <section aria-labelledby="home-faq-title" className="mx-auto max-w-4xl px-3.5 py-4 sm:px-4 md:py-6.5">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
@@ -71,7 +71,7 @@ export default function HomeFaq() {
       </h2>
       <div className="mt-5 divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white">
         {items.map((f) => (
-          <details key={f.q} className="group px-5 py-4">
+          <details key={f.q} className="group px-4.5 py-3.5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-zinc-900">
               {f.q}
               <span aria-hidden className="text-lg leading-none text-kafunda-green transition-transform group-open:rotate-45">+</span>

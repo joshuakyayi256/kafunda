@@ -57,7 +57,7 @@ export default function CartDrawer() {
         <>
             {/* Backdrop */}
             <div
-                className={`fixed inset-0 bg-black/40 z-100 transition-opacity duration-300 ${
+                className={`fixed inset-0 bg-black/40 z-100 transition-opacity duration-200 ${
                     isCartOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
                 }`}
                 onClick={closeCart}
@@ -70,12 +70,12 @@ export default function CartDrawer() {
                 aria-modal="true"
                 aria-label="Your cart"
                 aria-hidden={!isCartOpen}
-                className={`fixed top-0 right-0 h-dvh w-[92vw] max-w-md bg-white z-110  flex flex-col transform transition-transform duration-300 ease-out ${
+                className={`fixed top-0 right-0 h-dvh w-[92vw] max-w-md bg-white z-110  flex flex-col transform transition-transform duration-200 ease-out ${
                     isCartOpen ? "translate-x-0" : "translate-x-full"
                 }`}
             >
                 {/* Header */}
-                <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-100">
+                <div className="flex items-center justify-between px-3.5 sm:px-4 py-3.5 border-b border-gray-100">
                     <h2 className="text-base font-black uppercase tracking-widest flex items-center gap-2.5">
                         <ShoppingCart className="h-5 w-5 text-kafunda-green" />
                         Your Cart
@@ -100,7 +100,7 @@ export default function CartDrawer() {
 
                 {/* Free delivery progress */}
                 {cart.length > 0 && (
-                    <div className="px-4 sm:px-6 py-3 bg-kafunda-green-tint/60 border-b border-kafunda-green/10">
+                    <div className="px-3.5 sm:px-4 py-2.5 bg-kafunda-green-tint/60 border-b border-kafunda-green/10">
                         <p className="flex items-center gap-2 text-xs font-semibold text-kafunda-green-deep">
                             <Truck className="h-4 w-4 shrink-0" />
                             {freeDelivery ? (
@@ -119,7 +119,7 @@ export default function CartDrawer() {
                 )}
 
                 {/* Items */}
-                <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4" data-lenis-prevent>
+                <div className="flex-1 overflow-y-auto overscroll-contain px-3.5 sm:px-4 py-3.5" data-lenis-prevent>
                     {cart.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-center gap-3 text-gray-400">
                             <ShoppingCart className="h-14 w-14 opacity-20" />
@@ -128,7 +128,7 @@ export default function CartDrawer() {
                             <Link
                                 href="/shop"
                                 onClick={closeCart}
-                                className="mt-3 px-6 py-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white text-xs font-bold uppercase tracking-widest rounded-full transition-colors"
+                                className="mt-3 px-4 py-2.5 bg-kafunda-green hover:bg-kafunda-green-deep text-white text-xs font-bold uppercase tracking-widest rounded-full transition-colors"
                             >
                                 Start Shopping
                             </Link>
@@ -198,7 +198,7 @@ export default function CartDrawer() {
 
                 {/* Footer */}
                 {cart.length > 0 && (
-                    <div className="border-t border-gray-100 px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white">
+                    <div className="border-t border-gray-100 px-3.5 sm:px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white">
                         <div className="flex justify-between items-baseline mb-3">
                             <span className="text-sm font-bold text-zinc-500">Subtotal</span>
                             <span className="text-xl font-black text-zinc-900">{formatUGX(subtotal)}</span>
@@ -206,14 +206,14 @@ export default function CartDrawer() {
                         <Link
                             href="/checkout"
                             onClick={closeCart}
-                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white py-4 rounded-xl text-sm font-black uppercase tracking-widest transition-colors"
+                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white py-3.5 rounded-xl text-sm font-black uppercase tracking-widest transition-colors"
                         >
                             Checkout <ArrowRight className="h-4 w-4" />
                         </Link>
                         <button
                             type="button"
                             onClick={closeCart}
-                            className="w-full mt-2 py-2.5 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors"
+                            className="w-full mt-2 py-2 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors"
                         >
                             Continue Shopping
                         </button>
