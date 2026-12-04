@@ -341,3 +341,21 @@ html {
   .k-pop-overlay,
   .k-pop-panel { animation-duration: 1ms; }
 }
+
+/* ============================================================
+   HANGING CHRISTMAS ORNAMENTS (FestiveHangers.tsx)
+   Each ornament swings from the top of its string.
+   ============================================================ */
+.festive-hanger {
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .festive-hanger {
+    animation: festive-swing 3.6s ease-in-out infinite;
+  }
+}
+@keyframes festive-swing {
+  0%, 100% { transform: translateX(-50%) rotate(6deg); }
+  50%      { transform: translateX(-50%) rotate(-6deg); }
+}

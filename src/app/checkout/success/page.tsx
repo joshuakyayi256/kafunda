@@ -192,7 +192,7 @@ export default function CheckoutSuccessPage() {
       </p>
       <p className="text-xs text-zinc-400 max-w-xs text-center">
         {attempt > 5
-          ? "Mobile money can take a moment to clear — hang tight, we're checking with Pesapal."
+          ? "Mobile money can take a moment to clear. Hang tight, we're checking with Pesapal."
           : "Please wait while we verify your transaction with Pesapal."}
       </p>
     </div>
@@ -213,7 +213,7 @@ export default function CheckoutSuccessPage() {
             {failReason || "Your payment was cancelled or could not be processed."}
           </p>
           <p className="text-zinc-400 text-sm mb-5.5">
-            Your cart has been saved — you can try again or choose a different payment method.
+            Your cart has been saved. You can try again or choose a different payment method.
           </p>
 
           <div className="space-y-3">
@@ -254,7 +254,7 @@ export default function CheckoutSuccessPage() {
             </div>
           )}
           <p className="text-zinc-500 text-sm font-medium mb-6 leading-relaxed">
-            Your payment is still being confirmed — mobile money can take a few minutes.
+            Your payment is still being confirmed. Mobile money can take a few minutes.
             If you were charged, you&apos;re all set: payment is verified automatically and
             our team will confirm everything on your call.
           </p>

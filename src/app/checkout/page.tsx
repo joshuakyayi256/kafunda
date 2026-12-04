@@ -997,7 +997,7 @@ export default function CheckoutPage() {
                 )}
 
                 {/* A failed online payment should cost us the payment, not the
-                    order — same cart, same details, settled on the doorstep. */}
+                    order, same cart, same details, settled on the doorstep. */}
                 {offerCod && !isSuccess && (
                   <div className="mx-6 mt-3 rounded-xl border-2 border-zinc-900/10 bg-zinc-50 p-3.5">
                     <p className="text-xs font-black uppercase tracking-tight text-zinc-900">
@@ -1025,7 +1025,7 @@ export default function CheckoutPage() {
                 {/* Submit */}
                 <div className="px-4 pb-4 pt-3.5">
                   {/* Not disabled for a missing pin: tapping must always DO
-                      something — handleSubmit explains what's missing. */}
+                      something, handleSubmit explains what's missing. */}
                   <button type="submit" disabled={isSubmitting || !idempotencyKey}
                     className={`w-full py-3.5 font-bold text-sm tracking-widest uppercase rounded-xl  transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
                       ${form.paymentMethod === "cod"
@@ -1076,7 +1076,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Mobile: the Pay button lives in the summary at the very bottom of
-              the page — keep a copy pinned to the screen so it's never out of
+              the page, keep a copy pinned to the screen so it's never out of
               reach. Same submit, so validation/guidance is identical. */}
           <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-3.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {serverError && (

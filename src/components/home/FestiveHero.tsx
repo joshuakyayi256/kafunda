@@ -20,6 +20,7 @@ import { Product } from "@/types";
 import type { GiftPromo } from "@/lib/campaign";
 import { CONTACT, DELIVERY } from "@/lib/constants";
 import { PickCard } from "@/components/home/DailyPicksHero";
+import FestiveHangers from "@/components/home/FestiveHangers";
 
 /** Midnight starting Christmas Day, Kampala time. */
 const CHRISTMAS = new Date("2026-12-25T00:00:00+03:00").getTime();
@@ -78,7 +79,8 @@ export default function FestiveHero({
   )}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
+    <div className="relative mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
+      <FestiveHangers />
       <section
         aria-labelledby="festive-hero-title"
         className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#b3141c] via-[#d0201f] to-[#7d0d12] md:rounded-3xl"

@@ -64,7 +64,7 @@ export const PESAPAL_SURCHARGE_RATE = 0.035;
 export const STORES = [
   {
     id: "makindye",
-    name: "Kafunda — Makindye",
+    name: "Kafunda Makindye",
     address: "27-29 Mobutu Road, Makindye, Kampala",
     phone: "0701 813618",
     lat: 0.3042019884456162,
@@ -72,7 +72,7 @@ export const STORES = [
   },
   {
     id: "mpererwe",
-    name: "Kafunda — Mpererwe",
+    name: "Kafunda Mpererwe",
     address: "Mpererwe, Kampala",
     phone: "0762 190594",
     lat: 0.29051841746378976,
@@ -80,7 +80,7 @@ export const STORES = [
   },
   {
     id: "kawempe",
-    name: "Kafunda — Kawempe",
+    name: "Kafunda Kawempe",
     address: "Kawempe, Kampala",
     phone: "0701 813618",
     lat: 0.3806998433916813,
@@ -147,7 +147,7 @@ export const DELIVERY = {
   recommendation: "99% recommendation rate",
   // Fee is auto-quoted from the customer's pinned location (see STORES /
   // DELIVERY_FEE). If no pin is given, it's confirmed by phone instead.
-  note: "Pin your location for an instant delivery fee — otherwise we confirm it by phone.",
+  note: "Pin your location for an instant delivery fee, otherwise we confirm it by phone.",
 } as const;
 
 export const CATEGORIES = [

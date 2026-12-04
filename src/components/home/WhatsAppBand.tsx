@@ -14,7 +14,7 @@ export default function WhatsAppBand({ campaign }: { campaign?: string }) {
       <div className="flex flex-col items-start gap-4 rounded-2xl bg-emerald-600 px-4.5 py-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-5.5">
         <div>
           <p className="text-lg font-black uppercase tracking-tight sm:text-2xl">Know what you want?</p>
-          <p className="text-sm text-white/85">Send us your list on WhatsApp — we confirm the price and deliver in 1–2 hours.</p>
+          <p className="text-sm text-white/85">Send us your list on WhatsApp. We confirm the price and deliver in 1–2 hours.</p>
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
           <a

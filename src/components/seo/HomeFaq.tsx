@@ -10,7 +10,7 @@ import { activeGiftPromo } from "@/lib/campaign";
 
 function faqs(): { q: string; a: string }[] {
   const gift = activeGiftPromo();
-  const stores = STORES.map((s) => s.name.replace(/^Kafunda\s*[—-]\s*/, "")).join(", ");
+  const stores = STORES.map((s) => s.name.replace(/^Kafunda\s*-?\s*/, "")).join(", ");
   const free = DELIVERY_FEE.FREE_DELIVERY_THRESHOLD_UGX.toLocaleString("en-US");
 
   return [

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
   title: "Contact Us",
   description:
-    "Get in touch with Kafunda Wines & Spirits. Reach us via WhatsApp, phone, or email — or visit us on Mpererwe, Lusanja-Kiteezi Road, Kampala.",
+    "Get in touch with Kafunda Wines & Spirits. Reach us via WhatsApp, phone, or email, or visit us on Mpererwe, Lusanja-Kiteezi Road, Kampala.",
   openGraph: {
     title: "Contact Us | Kafunda Wines & Spirits",
     description: "Reach us via WhatsApp, phone, or email.",
@@ -18,7 +18,7 @@ const contactItems = [
     icon: MessageCircle,
     label: "WhatsApp",
     value: CONTACT.phone,
-    sub: "Fastest response — usually within minutes.",
+    sub: "Fastest response, usually within minutes.",
     href: CONTACT.whatsapp,
     cta: "Chat Now",
     color: "bg-emerald-500 hover:bg-emerald-600",
@@ -109,7 +109,7 @@ export default function ContactPage() {
             <MessageCircle className="h-5 w-5 text-primary-red shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-black uppercase tracking-widest text-zinc-900 mb-1">Fastest Way</p>
-              <p className="text-sm text-zinc-500">WhatsApp us — we usually reply within minutes during business hours.</p>
+              <p className="text-sm text-zinc-500">WhatsApp us. We usually reply within minutes during business hours.</p>
             </div>
           </div>
         </div>

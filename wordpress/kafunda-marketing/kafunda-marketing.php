@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Kafunda Marketing
  * Description: Push (OneSignal) incl. automatic daily pushes + matching emails, offer emails (wp_mail), customer export and abandoned-cart recovery. Dashboard at /marketing.
- * Version: 2.9.0
+ * Version: 2.9.1
  * Author: Kafunda Wines & Spirits
  */
 if (!defined('ABSPATH')) exit;
@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) exit;
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.9.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_VERSION', '2.9.1');      // shown on the dashboard, so you can see which copy is running
 define('KAFUNDA_MKT_AUTO_VER', '2.9');        // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
@@ -819,16 +819,16 @@ function kafunda_mkt_process_reminders() {
         if ($n === 1) {
             $subject = 'You left something in your cart 🛒';
             $payload = [
-                'preheader' => 'Your drinks are still waiting — delivered in 1–2 hours.',
+                'preheader' => 'Your drinks are still waiting, delivered in 1–2 hours.',
                 'heading'   => 'Your cart is saved',
-                'body'      => "$hi\n\nYou were almost done! We've kept your cart so you can finish in one tap — we deliver across Kampala in 1–2 hours.",
+                'body'      => "$hi\n\nYou were almost done! We've kept your cart so you can finish in one tap, we deliver across Kampala in 1–2 hours.",
             ];
         } else {
             $subject = 'Still thinking it over? Your cart is waiting';
             $payload = [
                 'preheader' => 'Pay with Mobile Money or cash on delivery.',
                 'heading'   => 'Ready when you are',
-                'body'      => "$hi\n\nYour items are still in your cart. Pay with Mobile Money, card — or cash when it arrives. Questions? Message us on WhatsApp and we'll sort it out.",
+                'body'      => "$hi\n\nYour items are still in your cart. Pay with Mobile Money, card, or cash when it arrives. Questions? Message us on WhatsApp and we'll sort it out.",
             ];
         }
         $payload['items'] = json_decode($cart->items, true) ?: [];
@@ -961,14 +961,14 @@ function kafunda_mkt_tz() { return new DateTimeZone('Africa/Kampala'); }
 function kafunda_mkt_themes() {
     return [
         'wine'      => ['Wine', '🍷', '/wine|vino/i', 'Tip: a good red with luwombo or nyama choma is hard to beat.'],
-        'whisky'    => ['Whisky', '🥃', '/whisk/i', 'Tip: one big ice cube melts slower than five small ones — your whisky stays strong.'],
+        'whisky'    => ['Whisky', '🥃', '/whisk/i', 'Tip: one big ice cube melts slower than five small ones, your whisky stays strong.'],
         'beer'      => ['Beer & cider', '🍺', '/beer|lager|cider|stout/i', 'Tip: a crate in the fridge before the match is the best kind of planning.'],
-        'gin'       => ['Gin', '🍸', '/\bgins?\b/i', 'Tip: gin, tonic, lots of ice and a slice of lemon — Kampala heat sorted.'],
+        'gin'       => ['Gin', '🍸', '/\bgins?\b/i', 'Tip: gin, tonic, lots of ice and a slice of lemon, Kampala heat sorted.'],
         'champagne' => ['Bubbly', '🍾', '/champagne|sparkling|prosecco|bubbl|cava/i', 'Tip: you don\'t need an occasion. Opening the bottle IS the occasion.'],
-        'vodka'     => ['Vodka', '🧊', '/vodka/i', 'Tip: keep the bottle in the freezer — it won\'t freeze, but it will impress.'],
+        'vodka'     => ['Vodka', '🧊', '/vodka/i', 'Tip: keep the bottle in the freezer, it won\'t freeze, but it will impress.'],
         'cognac'    => ['Cognac & brandy', '🥃', '/cognac|brandy/i', 'Tip: a cognac after dinner turns a normal evening into a "remember that night".'],
         'rum'       => ['Rum', '🏝️', '/\brums?\b/i', 'Tip: rum, cola and fresh lime. Simple, and it never fails.'],
-        'tequila'   => ['Tequila', '🌵', '/tequila|mezcal/i', 'Tip: salt, lime, tequila — and someone to take the photo.'],
+        'tequila'   => ['Tequila', '🌵', '/tequila|mezcal/i', 'Tip: salt, lime, tequila, and someone to take the photo.'],
         'liqueur'   => ['Liqueurs', '🍫', '/liqueur|cream/i', 'Tip: a cream liqueur over ice is dessert you don\'t have to cook.'],
         'spirits'   => ['Spirits', '🥃', '/\bspirits?\b/i', 'Tip: keep one good bottle for visitors and one for yourself. Don\'t mix them up.'],
         'soft'      => ['Soft & energy drinks', '🥤', '/soft.?drink|energy/i', 'Tip: mixers always run out before the party does. Buy double.'],
@@ -1120,103 +1120,103 @@ function kafunda_mkt_easter($y) {
 function kafunda_mkt_specials() {
     return [
         'newyear' => ['name' => "New Year's Day", 'tone' => 'party', 'themes' => ['champagne', 'wine'], 'lines' => [
-            ['Happy New Year from Kafunda 🎆', 'Thank you for drinking with us this year. Here\'s to a better one — and yes, we\'re delivering today.'],
-            ['New year, same fast delivery 🛵', 'Friends still around? Keep the celebration going — delivered in 1–2 hours.'],
-            ['Resolution idea 💡', '"Never run out of drinks when visitors come." Easy to keep — we deliver.'],
-        ], 'email' => ['Happy New Year from all of us at Kafunda 🎆', "Thank you for every order this year — from birthday bottles to Friday night beers, we loved bringing them to you.\n\nWe're open today, so if the party isn't over yet, we've got you."]],
+            ['Happy New Year from Kafunda 🎆', 'Thank you for drinking with us this year. Here\'s to a better one, and yes, we\'re delivering today.'],
+            ['New year, same fast delivery 🛵', 'Friends still around? Keep the celebration going, delivered in 1–2 hours.'],
+            ['Resolution idea 💡', '"Never run out of drinks when visitors come." Easy to keep, we deliver.'],
+        ], 'email' => ['Happy New Year from all of us at Kafunda 🎆', "Thank you for every order this year, from birthday bottles to Friday night beers, we loved bringing them to you.\n\nWe're open today, so if the party isn't over yet, we've got you."]],
         'liberation' => ['name' => 'Liberation Day', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
-            ['Public holiday — enjoy the day off 🇺🇬', 'No office today. Relax at home, we bring the drinks in 1–2 hours.'],
+            ['Public holiday, enjoy the day off 🇺🇬', 'No office today. Relax at home, we bring the drinks in 1–2 hours.'],
             ['Holiday plans? Keep it simple 🛋️', 'Stay in, call friends over, we deliver.'],
-        ], 'email' => ['Enjoy the public holiday 🇺🇬', "No alarm, no office, no traffic — enjoy the day off.\n\nIf friends drop by, we'll make sure the drinks are cold and on time."]],
+        ], 'email' => ['Enjoy the public holiday 🇺🇬', "No alarm, no office, no traffic, enjoy the day off.\n\nIf friends drop by, we'll make sure the drinks are cold and on time."]],
         'valentine' => ['name' => "Valentine's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['wine', 'champagne', 'liqueur'],
-            'lead_line' => ["Valentine's Day is {when} ❤️", 'Flowers fade, a good bottle gets remembered. Order early — delivered in 1–2 hours.'],
-            'lead_email' => ["Valentine's is {when} — sorted yet? ❤️", "Valentine's Day is {when}. Skip the last-minute panic: a bottle of wine or bubbly says it better than a card.\n\nOrder now, choose a delivery time that suits you, pay on delivery."],
+            'lead_line' => ["Valentine's Day is {when} ❤️", 'Flowers fade, a good bottle gets remembered. Order early, delivered in 1–2 hours.'],
+            'lead_email' => ["Valentine's is {when}, sorted yet? ❤️", "Valentine's Day is {when}. Skip the last-minute panic: a bottle of wine or bubbly says it better than a card.\n\nOrder now, choose a delivery time that suits you, pay on delivery."],
             'lines' => [
                 ["Happy Valentine's Day ❤️", 'Dinner at home, candles, a good bottle. We deliver the last part in 1–2 hours.'],
                 ['Forgot it\'s Valentine\'s? 😬', 'We won\'t tell. Order now and look like you planned it all week.'],
-                ['Tonight is for two 🍷', 'Red, rosé or bubbly — delivered before dinner is ready.'],
-            ], 'email' => ["Happy Valentine's Day ❤️", "Tonight is for the people you love. Make dinner at home special with a bottle of wine or bubbly — we'll have it at your door in 1–2 hours.\n\nAnd if you forgot it was today… we won't tell anyone."]],
+                ['Tonight is for two 🍷', 'Red, rosé or bubbly, delivered before dinner is ready.'],
+            ], 'email' => ["Happy Valentine's Day ❤️", "Tonight is for the people you love. Make dinner at home special with a bottle of wine or bubbly, we'll have it at your door in 1–2 hours.\n\nAnd if you forgot it was today… we won't tell anyone."]],
         'janani' => ['name' => 'Archbishop Janani Luwum Day', 'tone' => 'holiday', 'themes' => [], 'lines' => [
             ['Enjoy the public holiday 🙏', 'A day to remember and to rest. If you\'re staying home, we deliver.'],
         ], 'email' => ['A day to remember and rest', "Today we remember Archbishop Janani Luwum. Enjoy the public holiday with family and friends.\n\nIf you're staying home, we're delivering as usual."]],
         'women' => ['name' => "International Women's Day", 'tone' => 'party', 'themes' => ['champagne', 'wine', 'liqueur'], 'lines' => [
-            ["Happy Women's Day 💐", 'To the women who run homes, offices and Kampala — raise a glass, you deserve it.'],
-            ['Celebrate her today 🥂', 'Mum, wife, sister, boss — surprise her with a bottle, delivered in 1–2 hours.'],
-        ], 'email' => ["Happy International Women's Day 💐", "To every woman who keeps Kampala running — today is yours.\n\nCelebrating someone special? Send her a bottle of wine or bubbly — we deliver in 1–2 hours."]],
+            ["Happy Women's Day 💐", 'To the women who run homes, offices and Kampala, raise a glass, you deserve it.'],
+            ['Celebrate her today 🥂', 'Mum, wife, sister, boss, surprise her with a bottle, delivered in 1–2 hours.'],
+        ], 'email' => ["Happy International Women's Day 💐", "To every woman who keeps Kampala running, today is yours.\n\nCelebrating someone special? Send her a bottle of wine or bubbly, we deliver in 1–2 hours."]],
         'goodfriday' => ['name' => 'Good Friday', 'tone' => 'quiet', 'lines' => [
             ['Blessed Easter weekend 🙏', 'Wishing you and your family a peaceful Easter from all of us at Kafunda.'],
         ]],
         'easter' => ['name' => 'Easter Sunday', 'tone' => 'party', 'themes' => ['wine', 'champagne'], 'lines' => [
             ['Happy Easter! 🐣', 'Family lunch today? A good bottle on the table makes it complete. Delivered in 1–2 hours.'],
             ['Easter lunch sorted? 🍗🍷', 'You cook, we bring the wine.'],
-        ], 'email' => ['Happy Easter from Kafunda 🐣', "Wishing you a joyful Easter with family and friends.\n\nHosting lunch? Let us bring the wine and drinks — delivered in 1–2 hours, pay on delivery."]],
+        ], 'email' => ['Happy Easter from Kafunda 🐣', "Wishing you a joyful Easter with family and friends.\n\nHosting lunch? Let us bring the wine and drinks, delivered in 1–2 hours, pay on delivery."]],
         'eastermonday' => ['name' => 'Easter Monday', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
             ['One more day off 😌', 'Easter Monday = a lazy day at home. We deliver.'],
-        ], 'email' => ['One more day off 😌', "Easter Monday — no work, no rush. Relax.\n\nIf the fridge emptied out yesterday, we can fix that in 1–2 hours."]],
+        ], 'email' => ['One more day off 😌', "Easter Monday, no work, no rush. Relax.\n\nIf the fridge emptied out yesterday, we can fix that in 1–2 hours."]],
         'labour' => ['name' => 'Labour Day', 'tone' => 'holiday', 'themes' => ['beer', 'whisky'], 'lines' => [
-            ['Happy Labour Day — you\'ve earned it 💪', 'A whole year of hard work. Today, put your feet up. We deliver.'],
-            ['Hard worker spotted 👀', 'Reward yourself tonight — delivered in 1–2 hours.'],
-        ], 'email' => ['Happy Labour Day — you\'ve earned it 💪', "All year you've worked hard. Today, rest.\n\nYour reward is one tap away — we deliver across Kampala in 1–2 hours."]],
+            ['Happy Labour Day, you\'ve earned it 💪', 'A whole year of hard work. Today, put your feet up. We deliver.'],
+            ['Hard worker spotted 👀', 'Reward yourself tonight, delivered in 1–2 hours.'],
+        ], 'email' => ['Happy Labour Day, you\'ve earned it 💪', "All year you've worked hard. Today, rest.\n\nYour reward is one tap away, we deliver across Kampala in 1–2 hours."]],
         'mothers' => ['name' => "Mother's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['wine', 'champagne', 'liqueur'],
-            'lead_line' => ["Mother's Day is {when} 💐", 'She did a lot for you. A nice bottle is the least — order early, delivered in 1–2 hours.'],
-            'lead_email' => ["Mother's Day is {when} 💐", "Mother's Day is {when}. A bottle of her favourite wine (or something sweet like a cream liqueur) says thank you better than words.\n\nOrder now — we deliver to her door or yours."],
+            'lead_line' => ["Mother's Day is {when} 💐", 'She did a lot for you. A nice bottle is the least, order early, delivered in 1–2 hours.'],
+            'lead_email' => ["Mother's Day is {when} 💐", "Mother's Day is {when}. A bottle of her favourite wine (or something sweet like a cream liqueur) says thank you better than words.\n\nOrder now, we deliver to her door or yours."],
             'lines' => [
-                ["Happy Mother's Day 💐", 'Call mum. Then send her something nice — we deliver in 1–2 hours.'],
-                ['Still need a gift for mum? 🎁', 'Wine, bubbly or a cream liqueur — at her door this afternoon.'],
-            ], 'email' => ["Happy Mother's Day 💐", "Today is for mum. If you can't be there, send a bottle — we deliver anywhere in Kampala in 1–2 hours."]],
+                ["Happy Mother's Day 💐", 'Call mum. Then send her something nice, we deliver in 1–2 hours.'],
+                ['Still need a gift for mum? 🎁', 'Wine, bubbly or a cream liqueur, at her door this afternoon.'],
+            ], 'email' => ["Happy Mother's Day 💐", "Today is for mum. If you can't be there, send a bottle, we deliver anywhere in Kampala in 1–2 hours."]],
         'whiskyday' => ['name' => 'World Whisky Day', 'tone' => 'party', 'themes' => ['whisky'], 'lines' => [
             ['It\'s World Whisky Day 🥃', 'An official excuse. Pick a bottle, we deliver in 1–2 hours.'],
-            ['Whisky Day plans? 🥃', 'Neat, on the rocks or with ginger ale — you choose, we deliver.'],
-        ], 'email' => ['Happy World Whisky Day 🥃', "Yes, it's a real day. And the best way to celebrate is with a good bottle and good company.\n\nNeat, on the rocks or in a cocktail — we deliver in 1–2 hours."]],
+            ['Whisky Day plans? 🥃', 'Neat, on the rocks or with ginger ale, you choose, we deliver.'],
+        ], 'email' => ['Happy World Whisky Day 🥃', "Yes, it's a real day. And the best way to celebrate is with a good bottle and good company.\n\nNeat, on the rocks or in a cocktail, we deliver in 1–2 hours."]],
         'martyrs' => ['name' => "Uganda Martyrs' Day", 'tone' => 'quiet', 'lines' => [
             ["Uganda Martyrs' Day 🙏", 'Wishing all pilgrims a safe journey to Namugongo and back home.'],
         ]],
         'heroes' => ['name' => 'Heroes Day', 'tone' => 'holiday', 'themes' => ['beer', 'whisky'], 'lines' => [
-            ['Happy Heroes Day 🇺🇬', 'Public holiday — enjoy it with the everyday heroes in your life. We deliver.'],
-        ], 'email' => ['Happy Heroes Day 🇺🇬', "Today we honour Uganda's heroes. Enjoy the public holiday with family and friends — the everyday heroes.\n\nWe're delivering as usual."]],
+            ['Happy Heroes Day 🇺🇬', 'Public holiday, enjoy it with the everyday heroes in your life. We deliver.'],
+        ], 'email' => ['Happy Heroes Day 🇺🇬', "Today we honour Uganda's heroes. Enjoy the public holiday with family and friends, the everyday heroes.\n\nWe're delivering as usual."]],
         'fathers' => ['name' => "Father's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['whisky', 'cognac'],
             'lead_line' => ["Father's Day is {when} 👔", 'Socks again? Get dad a bottle he\'ll actually enjoy. Order early.'],
-            'lead_email' => ["Father's Day is {when} — skip the socks 👔", "Father's Day is {when}. This year, give dad something he'll actually open: a good whisky or cognac.\n\nOrder now — delivered in 1–2 hours anywhere in Kampala."],
+            'lead_email' => ["Father's Day is {when}, skip the socks 👔", "Father's Day is {when}. This year, give dad something he'll actually open: a good whisky or cognac.\n\nOrder now, delivered in 1–2 hours anywhere in Kampala."],
             'lines' => [
                 ["Happy Father's Day 👔", 'Raise a glass to dad today. Whisky or cognac delivered in 1–2 hours.'],
                 ['Dad deserves better than a tie 🥃', 'A good bottle, delivered to his door this afternoon.'],
-            ], 'email' => ["Happy Father's Day 👔", "Today is for dad. Show him some love with a bottle he'll enjoy — we deliver across Kampala in 1–2 hours."]],
+            ], 'email' => ["Happy Father's Day 👔", "Today is for dad. Show him some love with a bottle he'll enjoy, we deliver across Kampala in 1–2 hours."]],
         'ginday' => ['name' => 'World Gin Day', 'tone' => 'party', 'themes' => ['gin'], 'lines' => [
             ['Happy World Gin Day 🍸', 'Gin, tonic, ice, lemon. We bring the first two.'],
-        ], 'email' => ['Happy World Gin Day 🍸', "Today the whole world drinks gin — join in.\n\nGrab a bottle and some tonic, we deliver in 1–2 hours."]],
+        ], 'email' => ['Happy World Gin Day 🍸', "Today the whole world drinks gin, join in.\n\nGrab a bottle and some tonic, we deliver in 1–2 hours."]],
         'beerday' => ['name' => 'International Beer Day', 'tone' => 'party', 'themes' => ['beer'], 'lines' => [
             ['It\'s International Beer Day 🍺', 'And it\'s a Friday. Coincidence? Order a crate, we deliver.'],
-        ], 'email' => ['Cheers to International Beer Day 🍺', "It's International Beer Day — and it falls on a Friday. We think that's a sign.\n\nCold beer, delivered in 1–2 hours."]],
+        ], 'email' => ['Cheers to International Beer Day 🍺', "It's International Beer Day, and it falls on a Friday. We think that's a sign.\n\nCold beer, delivered in 1–2 hours."]],
         'independence' => ['name' => 'Independence Day', 'tone' => 'party', 'lead' => 1, 'themes' => ['beer', 'whisky', 'champagne'],
             'lead_line' => ['Independence Day is {when} 🇺🇬', 'Public holiday + friends = drinks. Stock up today, beat the rush.'],
-            'lead_email' => ['Independence Day is {when} 🇺🇬', "Tomorrow Uganda celebrates — and it's a public holiday. Stock up today so you're not stuck in the queue tomorrow.\n\nDelivered in 1–2 hours, pay on delivery."],
+            'lead_email' => ['Independence Day is {when} 🇺🇬', "Tomorrow Uganda celebrates, and it's a public holiday. Stock up today so you're not stuck in the queue tomorrow.\n\nDelivered in 1–2 hours, pay on delivery."],
             'lines' => [
-                ['Happy Independence Day, Uganda! 🇺🇬', 'Celebrate the Pearl of Africa — drinks delivered in 1–2 hours.'],
-                ['For God and my country — and my friends 🇺🇬', 'Celebrating today? We deliver across Kampala.'],
+                ['Happy Independence Day, Uganda! 🇺🇬', 'Celebrate the Pearl of Africa, drinks delivered in 1–2 hours.'],
+                ['For God and my country, and my friends 🇺🇬', 'Celebrating today? We deliver across Kampala.'],
                 ['Black, yellow, red… and cold drinks 🇺🇬', 'Keep the celebration going, order now.'],
-            ], 'email' => ['Happy Independence Day, Uganda! 🇺🇬', "Happy Independence Day! Today we celebrate the Pearl of Africa.\n\nWhether it's a family lunch or a party with friends, we'll bring the drinks — delivered in 1–2 hours."]],
+            ], 'email' => ['Happy Independence Day, Uganda! 🇺🇬', "Happy Independence Day! Today we celebrate the Pearl of Africa.\n\nWhether it's a family lunch or a party with friends, we'll bring the drinks, delivered in 1–2 hours."]],
         'champagneday' => ['name' => 'Champagne Day', 'tone' => 'party', 'themes' => ['champagne'], 'lines' => [
-            ['It\'s Champagne Day 🍾', 'Pop something tonight — you don\'t need another reason.'],
+            ['It\'s Champagne Day 🍾', 'Pop something tonight, you don\'t need another reason.'],
         ], 'email' => ['Pop! It\'s Champagne Day 🍾', "Today is Champagne Day. Celebrate the small wins: it's Friday, you made it through the week.\n\nBubbly delivered in 1–2 hours."]],
         'xmaseve' => ['name' => 'Christmas Eve', 'tone' => 'party', 'themes' => ['wine', 'champagne', 'whisky'], 'lines' => [
-            ['Christmas Eve! Last chance to stock up 🎄', 'Shops are packed — we deliver in 1–2 hours. Skip the queue.'],
+            ['Christmas Eve! Last chance to stock up 🎄', 'Shops are packed, we deliver in 1–2 hours. Skip the queue.'],
             ['Visitors arriving tonight? 🎄', 'Don\'t be the house with no drinks. Order now.'],
-        ], 'email' => ['Christmas Eve — skip the queues 🎄', "The supermarkets are packed and the traffic is worse. Stay home — we'll bring everything for tomorrow in 1–2 hours.\n\nWine for lunch, bubbly for the toast, whisky for the uncles."]],
+        ], 'email' => ['Christmas Eve, skip the queues 🎄', "The supermarkets are packed and the traffic is worse. Stay home, we'll bring everything for tomorrow in 1–2 hours.\n\nWine for lunch, bubbly for the toast, whisky for the uncles."]],
         'christmas' => ['name' => 'Christmas', 'tone' => 'party', 'lead' => 3, 'themes' => ['wine', 'champagne', 'whisky'],
-            'lead_line' => ['Christmas is {when} 🎄', 'Beat the rush — order your Christmas drinks today, delivered in 1–2 hours.'],
-            'lead_email' => ['Christmas is {when} — get your drinks sorted 🎄', "Christmas is {when}. Order the drinks now and avoid the last-minute queues.\n\nWine for lunch, bubbly for the toast, whisky for the uncles — all delivered in 1–2 hours."],
+            'lead_line' => ['Christmas is {when} 🎄', 'Beat the rush, order your Christmas drinks today, delivered in 1–2 hours.'],
+            'lead_email' => ['Christmas is {when}, get your drinks sorted 🎄', "Christmas is {when}. Order the drinks now and avoid the last-minute queues.\n\nWine for lunch, bubbly for the toast, whisky for the uncles, all delivered in 1–2 hours."],
             'lines' => [
-                ['Merry Christmas from Kafunda 🎄', 'Thank you for a wonderful year. Yes — we\'re delivering today.'],
+                ['Merry Christmas from Kafunda 🎄', 'Thank you for a wonderful year. Yes, we\'re delivering today.'],
                 ['Ran out already? 🎅', 'Visitors finished the drinks? We deliver on Christmas too.'],
             ], 'email' => ['Merry Christmas from all of us at Kafunda 🎄', "Merry Christmas! Thank you for shopping with us this year.\n\nIf the visitors are many and the drinks are few, we're delivering today."]],
         'boxing' => ['name' => 'Boxing Day', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
             ['Boxing Day: still celebrating? 🎁', 'The leftovers need drinks. We deliver.'],
-        ], 'email' => ['Boxing Day — the party continues 🎁', "Christmas isn't over until the leftovers are finished.\n\nWe're delivering today, as always."]],
+        ], 'email' => ['Boxing Day, the party continues 🎁', "Christmas isn't over until the leftovers are finished.\n\nWe're delivering today, as always."]],
         'nye' => ['name' => "New Year's Eve", 'tone' => 'party', 'themes' => ['champagne', 'whisky', 'wine'], 'lines' => [
-            ['New Year\'s Eve! Got the bubbly? 🍾', 'Midnight is coming — order before the rush, delivered in 1–2 hours.'],
+            ['New Year\'s Eve! Got the bubbly? 🍾', 'Midnight is coming, order before the rush, delivered in 1–2 hours.'],
             ['Countdown checklist ✅', 'Friends ✅ Music ✅ Bubbly for midnight? We\'ve got you.'],
             ['Last orders of the year 🎆', 'Order now so the drinks arrive before the fireworks.'],
-        ], 'email' => ["New Year's Eve — bubbly for midnight? 🍾", "Tonight we say goodbye to the year. Make sure there's something to pop at midnight.\n\nOrder early — tonight is our busiest night."]],
+        ], 'email' => ["New Year's Eve, bubbly for midnight? 🍾", "Tonight we say goodbye to the year. Make sure there's something to pop at midnight.\n\nOrder early, tonight is our busiest night."]],
         'eid' => ['name' => 'Eid', 'tone' => 'quiet', 'lines' => [
             ['Eid Mubarak 🌙', 'Wishing all our Muslim customers and their families a blessed Eid.'],
         ]],
@@ -1277,11 +1277,11 @@ function kafunda_mkt_day_plan(DateTime $day) {
 
 /** Short label for the dashboard: "Product pushes…", "Valentine's Day (in 2 days)"… */
 function kafunda_mkt_plan_label($plan) {
-    if (($plan['kind'] ?? '') !== 'special') return 'Product pushes — a different bottle with every push';
+    if (($plan['kind'] ?? '') !== 'special') return 'Product pushes, a different bottle with every push';
     [$key, $lead] = $plan['special'];
     $sp = kafunda_mkt_specials()[$key];
     $label = $lead ? "Lead-up to {$sp['name']} (" . ($lead === 1 ? 'tomorrow' : "in $lead days") . ')' : $sp['name'];
-    return $label . ($sp['tone'] === 'quiet' ? ' — one greeting, no products' : (empty($sp['themes']) ? '' : ' + a fitting bottle'));
+    return $label . ($sp['tone'] === 'quiet' ? ', one greeting, no products' : (empty($sp['themes']) ? '' : ' + a fitting bottle'));
 }
 
 function kafunda_mkt_product_url($product) {
@@ -1599,7 +1599,7 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         $sp = kafunda_mkt_specials()[$key];
         if ($sp['tone'] === 'quiet') {
             // One respectful message, nothing to buy, no email.
-            if ($i > 0) return ['skip' => true, 'title' => $sp['name'] . ' — one message only'];
+            if ($i > 0) return ['skip' => true, 'title' => $sp['name'] . ', one message only'];
             [$c['title'], $c['message']] = $sp['lines'][0];
             return ['no_email' => true] + $c;
         }
@@ -1859,7 +1859,7 @@ add_action('wp_footer', function () {
     echo '<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>';
     echo "<script>window.OneSignalDeferred=window.OneSignalDeferred||[];"
         . "OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:{$app},serviceWorkerPath:'kafunda-push-sw',serviceWorkerParam:{scope:'/'},notifyButton:{enable:false},"
-        . "promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:true,delay:{pageViews:2,timeDelay:20},text:{actionMessage:\"Get today's offers and order updates from Kafunda — no spam.\",acceptButton:'Allow',cancelButton:'Not now'}}]}}});"
+        . "promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:true,delay:{pageViews:2,timeDelay:20},text:{actionMessage:\"Get today's offers and order updates from Kafunda. No spam.\",acceptButton:'Allow',cancelButton:'Not now'}}]}}});"
         . ($thanks ? "OneSignal.User.removeTags(['cart_update','cart_items']);" : '')
         . "});"
         // After add-to-cart: tag for the abandoned-cart Journey + ask for push at a high-intent moment.
@@ -2052,7 +2052,7 @@ function kafunda_mkt_export_contacts() {
 function kafunda_mkt_handle_post() {
     if (empty($_POST['kmk_action'])) return;
     if (!wp_verify_nonce($_POST['_kmk'] ?? '', 'kafunda_mkt_dash')) {
-        kafunda_mkt_flash('error', 'Your session expired — please try again.');
+        kafunda_mkt_flash('error', 'Your session expired, please try again.');
         wp_safe_redirect(kafunda_mkt_dash_url()); exit;
     }
     global $wpdb;
@@ -2114,7 +2114,7 @@ function kafunda_mkt_handle_post() {
             $to = kafunda_mkt_clean_email($p['test_email'] ?? '');
             if (!$to) kafunda_mkt_flash('error', 'Enter a valid address for the test.');
             elseif ($why = kafunda_mkt_email_problem($to)) kafunda_mkt_flash('error', "$to is skipped as a wrong address: $why.");
-            elseif (kafunda_mkt_send($to, '[TEST] ' . $subject, $payload)) kafunda_mkt_flash('ok', "Test sent to $to — check the inbox and spam folder.");
+            elseif (kafunda_mkt_send($to, '[TEST] ' . $subject, $payload)) kafunda_mkt_flash('ok', "Test sent to $to, check the inbox and spam folder.");
             else kafunda_mkt_flash('error', 'WordPress could not send the email. Check your SMTP / email plugin (WP Mail SMTP).');
         } else {
             $audience = in_array($p['audience'] ?? '', ['subscribers', 'customers', 'all'], true) ? $p['audience'] : 'all';
@@ -2160,7 +2160,7 @@ function kafunda_mkt_handle_post() {
             kafunda_mkt_flash('error', 'Turn on at least one time slot.');
         } else {
             if ($new['on']) kafunda_mkt_auto_plan(true);
-            kafunda_mkt_flash('ok', ($new['on'] ? 'Automatic pushes are on — the next ones are scheduled below, the rest follow within minutes.' : 'Automatic pushes are off. Scheduled ones were cancelled.')
+            kafunda_mkt_flash('ok', ($new['on'] ? 'Automatic pushes are on, the next ones are scheduled below, the rest follow within minutes.' : 'Automatic pushes are off. Scheduled ones were cancelled.')
                 . ($late ? ' Removed ' . implode(', ', $late) . ': pushes only go out between 08:00 and 21:30.' : ''));
         }
     }
@@ -2195,7 +2195,7 @@ function kafunda_mkt_handle_post() {
             $me = wp_get_current_user()->user_email;
             $payload = kafunda_mkt_auto_email_payload($entry, 'auto_sample');
             $mailed = $payload && $me && kafunda_mkt_send($me, '[SAMPLE] ' . ($entry['subject'] ?? $entry['title']), $payload);
-            kafunda_mkt_flash('ok', 'Sample push sent: "' . $entry['title'] . '"' . ($mailed ? " — the matching email went to $me (only you)." : ''));
+            kafunda_mkt_flash('ok', 'Sample push sent: "' . $entry['title'] . '"' . ($mailed ? ", the matching email went to $me (only you)." : ''));
         }
     }
 
@@ -2386,9 +2386,9 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
         echo '</ul></div></div>';
 
         echo '<div class="card"><h2>Get more from your ads</h2><div class="in"><ul class="list">'
-            . '<li><b>Push the offer the day an ad campaign starts</b> — people who already know you convert best. <a href="' . esc_url(kafunda_mkt_dash_url('push')) . '">Send push</a></li>'
-            . '<li><b>Email past customers</b> — a repeat sale costs a fraction of a new click. <a href="' . esc_url(kafunda_mkt_dash_url('email')) . '">Send email</a></li>'
-            . '<li><b>WhatsApp abandoned carts within the hour</b> — most just got distracted. <a href="' . esc_url(kafunda_mkt_dash_url('carts')) . '">Open carts</a></li>'
+            . '<li><b>Push the offer the day an ad campaign starts</b>, people who already know you convert best. <a href="' . esc_url(kafunda_mkt_dash_url('push')) . '">Send push</a></li>'
+            . '<li><b>Email past customers</b>, a repeat sale costs a fraction of a new click. <a href="' . esc_url(kafunda_mkt_dash_url('email')) . '">Send email</a></li>'
+            . '<li><b>WhatsApp abandoned carts within the hour</b>, most just got distracted. <a href="' . esc_url(kafunda_mkt_dash_url('carts')) . '">Open carts</a></li>'
             . '</ul></div></div></div>';
     }
 
@@ -2420,17 +2420,17 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
         }
         echo '<div style="display:flex;gap:6px;align-items:center;border:1px dashed #ddd;border-radius:10px;padding:6px 10px"><input type="checkbox" name="slot_on[99]" value="1"><input type="time" name="slot[99]" min="08:00" max="21:30" style="border:0;font:inherit"><span class="tiny">extra</span></div>';
         echo '</div><div class="row2"><label><span>Send to</span><select name="auto_audience">'
-            . '<option value="all"' . selected($auto['audience'], 'all', false) . '>Everyone — app + website</option>'
+            . '<option value="all"' . selected($auto['audience'], 'all', false) . '>Everyone, app + website</option>'
             . '<option value="app"' . selected($auto['audience'], 'app', false) . '>App only</option>'
             . '<option value="web"' . selected($auto['audience'], 'web', false) . '>Website only</option></select></label>'
             . '<label><span>Links open on</span><select name="auto_link">'
             . '<option value="shop"' . selected($auto['link'], 'shop', false) . '>shop.kafundawines.com</option>'
             . '<option value="wp"' . selected($auto['link'], 'wp', false) . '>kafundawines.com</option></select></label></div>'
             . '<label><span>Also email customers</span><select name="auto_email">'
-            . '<option value="first"' . selected($auto['email'], 'first', false) . '>Once a day — with the first push (recommended)</option>'
+            . '<option value="first"' . selected($auto['email'], 'first', false) . '>Once a day, with the first push (recommended)</option>'
             . '<option value="all"' . selected($auto['email'], 'all', false) . '>With every push</option>'
-            . '<option value="off"' . selected($auto['email'], 'off', false) . '>No emails — push only</option></select>'
-            . '<em class="hint">Goes to everyone who has ordered (' . (int) $s['aud_customers'] . ' emails, new customers added automatically) plus offer subscribers — ' . (int) $s['aud_all'] . ' people now; wrong addresses are skipped. More than one email a day gets you marked as spam quickly.</em></label>'
+            . '<option value="off"' . selected($auto['email'], 'off', false) . '>No emails, push only</option></select>'
+            . '<em class="hint">Goes to everyone who has ordered (' . (int) $s['aud_customers'] . ' emails, new customers added automatically) plus offer subscribers, ' . (int) $s['aud_all'] . ' people now; wrong addresses are skipped. More than one email a day gets you marked as spam quickly.</em></label>'
             . '<p class="tiny">Every push features a product. Ugandan holidays and special days (Valentine\'s, Independence, Christmas…) keep their greeting and add a fitting bottle. Good Friday, Martyrs\' Day and Eid get one greeting only.<br>'
             . '<b>Today:</b> ' . $e(kafunda_mkt_plan_label(kafunda_mkt_day_plan(new DateTime('now', $tz)))) . '<br>'
             . '<b>Tomorrow:</b> ' . $e(kafunda_mkt_plan_label(kafunda_mkt_day_plan((new DateTime('now', $tz))->modify('+1 day')))) . '</p>'
@@ -2457,7 +2457,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             . '<div class="chips">'
             . '<button type="button" class="chip" data-t="🍾 Weekend deals are live!" data-m="Up to 20% off selected wines &amp; spirits. Delivered in 1–2 hours across Kampala.">Weekend offer</button>'
             . '<button type="button" class="chip" data-t="🚚 Free delivery today" data-m="Free delivery on orders over UGX 200,000. Stock up for the weekend!">Free delivery</button>'
-            . '<button type="button" class="chip" data-t="✨ Just landed at Kafunda" data-m="New bottles on the shelf — be the first to try them.">New arrival</button>'
+            . '<button type="button" class="chip" data-t="✨ Just landed at Kafunda" data-m="New bottles on the shelf, be the first to try them.">New arrival</button>'
             . '</div>'
             . '<form method="post" onsubmit="return confirm(\'Send this push to your subscribers?\')">' . $nonce . '<input type="hidden" name="kmk_action" value="send_push">'
             . '<label><span>Title</span><input type="text" name="title" id="ptitle" maxlength="65" required placeholder="🍷 20% off all red wines today"></label>'
@@ -2513,7 +2513,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             . '<div class="row2"><label><span>Button text</span><input type="text" name="cta_text" value="' . $dv('cta_text', 'Shop the offer') . '"></label>'
             . '<label><span>Button link</span><input type="url" name="cta_url" value="' . $dv('cta_url', home_url('/shop/')) . '"></label></div>'
             . '<label><span>Send to</span><select name="audience" id="eaud">'
-            . '<option value="all" data-n="' . $s['aud_all'] . '"' . selected($aud, 'all', false) . '>Everyone — subscribers + past customers (' . $s['aud_all'] . ')</option>'
+            . '<option value="all" data-n="' . $s['aud_all'] . '"' . selected($aud, 'all', false) . '>Everyone, subscribers + past customers (' . $s['aud_all'] . ')</option>'
             . '<option value="subscribers" data-n="' . $s['aud_subscribers'] . '"' . selected($aud, 'subscribers', false) . '>Offer subscribers only (' . $s['aud_subscribers'] . ')</option>'
             . '<option value="customers" data-n="' . $s['aud_customers'] . '"' . selected($aud, 'customers', false) . '>Past customers only (' . $s['aud_customers'] . ')</option>'
             . '</select><em class="hint">Unsubscribed and wrong addresses are skipped automatically.</em></label>'
@@ -2524,12 +2524,12 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
 
         $export = add_query_arg(['export' => 'contacts', '_kmk' => wp_create_nonce('kafunda_mkt_export')], kafunda_mkt_dash_url('email'));
         echo '<div><div class="card" style="margin-bottom:16px"><h2>Customers from all orders</h2><div class="in">'
-            . '<p class="muted" style="margin-top:0">Every customer in your WooCommerce orders — website, shop and app, old and new. <b>' . (int) $s['aud_customers'] . '</b> have an email and get offer emails automatically (new customers are added the moment they order). Many only gave a phone number — the export includes them too, for WhatsApp broadcasts.</p>'
+            . '<p class="muted" style="margin-top:0">Every customer in your WooCommerce orders, website, shop and app, old and new. <b>' . (int) $s['aud_customers'] . '</b> have an email and get offer emails automatically (new customers are added the moment they order). Many only gave a phone number, the export includes them too, for WhatsApp broadcasts.</p>'
             . '<a class="btn btn-o" style="width:100%" href="' . esc_url($export) . '">Download customer list (CSV)</a>'
             . '<p class="tiny" style="margin-bottom:0">Name, email, phone, paid orders, total spent, last order, email status. Opens in Excel or Google Sheets.</p></div></div>';
 
         $bad = kafunda_mkt_bad_emails();
-        echo '<div class="card" style="margin-bottom:16px"><h2>Wrong emails — skipped (' . count($s['skipped']) . ')</h2><div class="in">'
+        echo '<div class="card" style="margin-bottom:16px"><h2>Wrong emails, skipped (' . count($s['skipped']) . ')</h2><div class="in">'
             . '<p class="muted" style="margin-top:0">Never emailed: typos (gmial.com, gmail.con…), fake or placeholder addresses, domains that don\'t exist, and addresses the mail server refused.</p>';
         if ($s['skipped']) {
             echo '<ul class="list" style="max-height:260px;overflow:auto">';
@@ -2574,7 +2574,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
     /* ---------------- Carts ---------------- */
     if ($tab === 'carts') {
         echo '<div class="card"><h2>Abandoned checkouts (' . count($carts) . ')</h2><div class="in">'
-            . '<p class="muted">People who typed their phone or email at checkout but didn\'t order. Those with an email get automatic reminders after 1 hour and 24 hours. Message the rest on WhatsApp — the link puts their cart back in one tap.</p>';
+            . '<p class="muted">People who typed their phone or email at checkout but didn\'t order. Those with an email get automatic reminders after 1 hour and 24 hours. Message the rest on WhatsApp, the link puts their cart back in one tap.</p>';
         if (!$carts) echo '<p class="muted" style="text-align:center;padding:30px 0">No abandoned carts right now. 🎉</p>';
         echo '<ul class="list">';
         foreach ($carts as $c) {
@@ -2586,7 +2586,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             $msg = "Hi $first, this is Kafunda Wines & Spirits 🍷. You left $short in your cart. Can we help you finish your order? We deliver in 1–2 hours. Tap here to complete it: $link";
             echo '<li class="cart"><div style="min-width:0;flex:1"><b>' . $e($c->name ?: 'No name') . '</b> <b style="color:var(--g)">' . $e(kafunda_mkt_ugx($c->subtotal)) . '</b>'
                 . '<div class="muted">' . $e($names) . '</div>'
-                . '<div class="tiny">' . $e($ago($c->updated_at)) . ($c->phone ? ' · 0' . $e($c->phone) : '') . ($c->email ? ' · ' . $e($c->email) . ' · ' . (int) $c->reminders . '/2 reminder emails' : ' · no email — WhatsApp only') . ' · ' . ($c->source === 'shop' ? 'shop.kafundawines.com' : 'kafundawines.com') . '</div></div>'
+                . '<div class="tiny">' . $e($ago($c->updated_at)) . ($c->phone ? ' · 0' . $e($c->phone) : '') . ($c->email ? ' · ' . $e($c->email) . ' · ' . (int) $c->reminders . '/2 reminder emails' : ' · no email, WhatsApp only') . ' · ' . ($c->source === 'shop' ? 'shop.kafundawines.com' : 'kafundawines.com') . '</div></div>'
                 . '<div style="display:flex;gap:6px;align-items:center">'
                 . ($c->phone ? '<a class="btn btn-w" target="_blank" rel="noopener" href="' . esc_url('https://wa.me/256' . $c->phone . '?text=' . rawurlencode($msg)) . '">WhatsApp</a><a class="btn btn-o" href="tel:+256' . $a($c->phone) . '">Call</a>' : '')
                 . '<form method="post">' . $nonce . '<input type="hidden" name="kmk_action" value="dismiss_cart"><input type="hidden" name="id" value="' . (int) $c->id . '"><button class="btn btn-x" title="Dismiss">✕</button></form>'
@@ -2617,7 +2617,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
         echo '<div class="card"><h2>Test email delivery</h2><div class="in"><form method="post">' . $nonce . '<input type="hidden" name="kmk_action" value="test_settings">'
             . '<label><span>Send a test to</span><input type="email" name="test_to" value="' . $a(wp_get_current_user()->user_email) . '"></label>'
             . '<button class="btn btn-o" style="width:100%">Send test email</button></form>'
-            . '<p class="muted" style="margin-top:14px">If the test doesn\'t arrive, install <b>WP Mail SMTP</b> and connect it to your email provider — WordPress\' built-in mail often lands in spam.</p>'
+            . '<p class="muted" style="margin-top:14px">If the test doesn\'t arrive, install <b>WP Mail SMTP</b> and connect it to your email provider, WordPress\' built-in mail often lands in spam.</p>'
             . '<p class="muted">If you also use another abandoned-cart plugin (e.g. "Cart reminders"), turn one of them off so customers don\'t get two reminders.</p>'
             . '</div></div></div>';
     }

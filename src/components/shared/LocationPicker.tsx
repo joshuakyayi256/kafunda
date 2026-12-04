@@ -228,11 +228,11 @@ export default function LocationPicker({
   function useMyLocation() {
     setGeoError("");
     if (typeof window !== "undefined" && !window.isSecureContext) {
-      setGeoError("Location only works on the secure (https) site — search or tap the map instead.");
+      setGeoError("Location only works on the secure (https) site. Search or tap the map instead.");
       return;
     }
     if (!navigator.geolocation) {
-      setGeoError("Location is not available in this browser — search or tap the map instead.");
+      setGeoError("Location is not available in this browser. Search or tap the map instead.");
       return;
     }
     setLocating(true);
@@ -242,7 +242,7 @@ export default function LocationPicker({
       const { latitude: lat, longitude: lng } = pos.coords;
       // Rough Uganda bounding box — a VPN or desktop IP location can land abroad.
       if (lat < -1.6 || lat > 4.3 || lng < 29.5 || lng > 35.1) {
-        setGeoError("Your location looks outside Uganda — please search your area or tap the map.");
+        setGeoError("Your location looks outside Uganda. Please search your area or tap the map.");
         return;
       }
       placePin(lng, lat);
@@ -252,7 +252,7 @@ export default function LocationPicker({
       setLocating(false);
       setGeoError(
         err.code === err.PERMISSION_DENIED
-          ? "Location is blocked. Allow location for this site in your browser settings — or just search your area / tap the map."
+          ? "Location is blocked. Allow location for this site in your browser settings, or just search your area / tap the map."
           : "We couldn't get a fix on your location. Please search your area or tap the map."
       );
     };
@@ -278,7 +278,7 @@ export default function LocationPicker({
       <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-3.5 py-4.5 text-center">
         <MapPin className="h-5 w-5 text-zinc-300 mx-auto mb-1.5" />
         <p className="text-xs text-zinc-500 font-medium">
-          Location pinning is unavailable right now. No problem — our team will
+          Location pinning is unavailable right now. No problem. Our team will
           confirm your delivery fee by phone after you order.
         </p>
         {!TOKEN && (
@@ -339,7 +339,7 @@ export default function LocationPicker({
       <div
         ref={containerRef}
         className="h-60 w-full rounded-xl overflow-hidden border border-gray-200"
-        aria-label="Delivery location map — drag the pin to your exact spot"
+        aria-label="Delivery location map, drag the pin to your exact spot"
       />
 
       {/* Current pin label / errors */}
@@ -353,7 +353,7 @@ export default function LocationPicker({
         <p role="alert" className="text-xs text-red-600 font-semibold">{geoError}</p>
       )}
       <p className="text-[10px] text-zinc-400">
-        Drag the green pin (or tap the map) to your exact gate — the closer the
+        Drag the green pin (or tap the map) to your exact gate. The closer the
         pin, the more accurate your delivery fee.
       </p>
     </div>

@@ -198,7 +198,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
   return (
     <>
       {/* ── ACTIVE FILTER CHIPS (visible on ALL breakpoints) ──
-          Makes it obvious which filters are narrowing results — e.g. when
+          Makes it obvious which filters are narrowing results, e.g. when
           "Under 50,000" is picked while still inside a category, the shopper
           sees [Beers ✕] [UGX 0–50,000 ✕] and can drop either in one tap.
           This fixes the "under 50k only showed beers" confusion. */}

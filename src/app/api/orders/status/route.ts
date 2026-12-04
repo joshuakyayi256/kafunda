@@ -82,7 +82,7 @@ function friendlyReason(description: unknown): string {
   const d = String(description ?? "").trim();
   const l = d.toLowerCase();
   if (/insufficient|not enough|low balance|balance/.test(l)) {
-    return "Insufficient funds — your account doesn't have enough money for this payment.";
+    return "Insufficient funds. Your account doesn't have enough money for this payment.";
   }
   if (/cancel|declined by (the )?user|rejected by (the )?user|user rejected/.test(l)) {
     return "The payment was cancelled on your phone.";

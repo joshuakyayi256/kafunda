@@ -157,7 +157,7 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
         <p className="text-sm font-semibold">Payment was not completed</p>
         <p className="text-sm">
           The payment for {merchantRef ? <strong>{merchantRef}</strong> : "your order"} did
-          not go through. You have not been charged for a completed order — please
+          not go through. You have not been charged for a completed order, please
           try again, or contact us on WhatsApp and quote the order number.
         </p>
       </div>
@@ -171,8 +171,8 @@ export default function PaymentConfirmer({ onConfirmed }: PaymentConfirmerProps)
       <p className="text-sm">
         Your payment {merchantRef && <>for <strong>{merchantRef}</strong></>} is taking a
         little longer than usual. If you completed the mobile money PIN prompt, your
-        order will be confirmed automatically and the receipt emailed to you shortly —
-        no need to pay again. If you cancelled, you can simply place the order afresh.
+        order will be confirmed automatically and the receipt emailed to you shortly.
+        No need to pay again. If you cancelled, you can simply place the order afresh.
       </p>
     </div>
   );

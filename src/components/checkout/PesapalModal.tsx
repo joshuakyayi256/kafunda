@@ -34,7 +34,7 @@ const MAX_POLLS_PAYING = 240;
 /** ~90s of verification after the customer returns from the payment page. */
 const MAX_POLLS_VERIFYING = 36;
 
-const RETRY_HINT = "Your cart is saved — try again, or pay cash on delivery.";
+const RETRY_HINT = "Your cart is saved. Try again, or pay cash on delivery.";
 
 interface StatusResponse {
   status?: string;
@@ -377,7 +377,7 @@ export default function PesapalModal({
               <p className="text-xs leading-relaxed text-zinc-400">
                 Your payment for <span className="font-bold text-zinc-600">{orderRef}</span> is
                 taking longer than usual. If you completed the prompt, it will be confirmed
-                automatically and our team will call you — no need to pay again.
+                automatically and our team will call you. No need to pay again.
               </p>
               <a
                 href={`https://wa.me/256785498279?text=Hi! I paid for order ${orderRef} on the Kafunda website but it is still confirming. Please check for me.`}
@@ -391,7 +391,7 @@ export default function PesapalModal({
                 type="button"
                 onClick={() =>
                   settleFailed(
-                    `Payment for ${orderRef} is still being confirmed. If you completed the prompt, do NOT pay again — our team will confirm it on your call.`
+                    `Payment for ${orderRef} is still being confirmed. If you completed the prompt, do NOT pay again. Our team will confirm it on your call.`
                   )
                 }
                 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:text-zinc-700"
@@ -404,7 +404,7 @@ export default function PesapalModal({
 
         {/* Footer. The escape hatch matters: if a browser (or a future Pesapal
             frame policy) refuses the embed, the customer can still pay in a tab
-            — this window keeps polling and confirms either way. */}
+           and this window keeps polling and confirms either way. */}
         <div className="flex shrink-0 flex-col items-center gap-1.5 border-t border-gray-100 bg-white px-4.5 py-2.5">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
             <Lock className="h-3.5 w-3.5 text-success-green" />
@@ -414,7 +414,7 @@ export default function PesapalModal({
           {phase === "paying" && (
             <>
               <p className="text-center text-[10px] font-semibold leading-relaxed text-zinc-400">
-                Approve the prompt on your phone — this window closes on its own when it&apos;s done.
+                Approve the prompt on your phone. This window closes on its own when it&apos;s done.
               </p>
               <button
                 type="button"

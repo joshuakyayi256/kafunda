@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/delivery" },
   title: "Delivery Policy",
   description:
-    "Kafunda Wines & Spirits delivery information — areas covered, fees, timing, and our returns policy.",
+    "Kafunda Wines & Spirits delivery information, areas covered, fees, timing, and our returns policy.",
   openGraph: {
     title: "Delivery Policy | Kafunda Wines & Spirits",
     description: "Delivery areas, fees, timing, and returns information.",
@@ -26,7 +26,7 @@ const faqs = [
   },
   {
     q: "How long does delivery take?",
-    a: "1–2 hours within Kampala from the time of confirmed payment. During peak hours or bad traffic, it may extend slightly — our team will keep you posted.",
+    a: "1–2 hours within Kampala from the time of confirmed payment. During peak hours or bad traffic, it may extend slightly. Our team will keep you posted.",
   },
   {
     q: "Do you deliver at night?",
@@ -99,7 +99,7 @@ export default function DeliveryPage() {
           <h2 className="text-2xl font-black uppercase tracking-tighter mb-6">Covered Areas</h2>
           <p className="text-zinc-500 text-sm mb-6 font-medium">
             We currently deliver to the following areas in Kampala. Don&apos;t see yours?{" "}
-            <Link href="/contact" className="text-primary-red font-bold hover:underline">Contact us</Link> — we&apos;ll do our best.
+            <Link href="/contact" className="text-primary-red font-bold hover:underline">Contact us</Link>. We&apos;ll do our best.
           </p>
           <div className="flex flex-wrap gap-2">
             {deliveryAreas.map((area) => (
@@ -122,7 +122,7 @@ export default function DeliveryPage() {
               <p className="text-zinc-500 text-sm font-medium leading-relaxed">
                 We accept returns within <strong className="text-zinc-900">24 hours</strong> of delivery if the seal is unbroken
                 and the product is in its original condition. Damaged or incorrect items are replaced
-                immediately — just send us a photo on WhatsApp. Once a bottle has been opened, we cannot
+                immediately. Just send us a photo on WhatsApp. Once a bottle has been opened, we cannot
                 accept a return.
               </p>
             </div>

@@ -29,7 +29,7 @@ export function decodeEntities(input: string | null | undefined): string {
     .replace(/&#8220;/g, "“")
     .replace(/&#8221;/g, "”")
     .replace(/&#8211;/g, "–")
-    .replace(/&#8212;/g, "—")
+    .replace(/\s*(&#8212;|—)\s*/g, " - ") // no em dashes on the site
     // Numeric entities — catch-all
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));

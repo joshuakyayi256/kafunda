@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "About Us",
   description:
-    "Learn about Kafunda Wines & Spirits — Uganda's premier destination for curated wines, whiskies, and spirits delivered across Kampala.",
+    "Learn about Kafunda Wines & Spirits, Uganda's premier destination for curated wines, whiskies, and spirits delivered across Kampala.",
   openGraph: {
     title: "About Us | Kafunda Wines & Spirits",
     description:
@@ -29,7 +29,7 @@ const values = [
   {
     title: "Fair Pricing",
     body:
-      "No hidden fees. What you see is what you pay — including free delivery on orders over UGX 200,000.",
+      "No hidden fees. What you see is what you pay, including free delivery on orders over UGX 200,000.",
   },
   {
     title: "Responsible Service",
@@ -78,7 +78,7 @@ export default function AboutPage() {
             <p className="text-zinc-600 leading-relaxed mb-4 font-medium">
               Kafunda Wines & Spirits was built on a simple belief: that access to great drinks
               shouldn&apos;t require a trip across town. Whether you&apos;re hosting a dinner party,
-              celebrating a milestone, or winding down after a long week — premium shouldn&apos;t
+              celebrating a milestone, or winding down after a long week, premium shouldn&apos;t
               mean complicated.
             </p>
             <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
