@@ -126,18 +126,13 @@ body.kafunda-textured-site {
   background-image: url('/kafunda-texture.svg');
   background-repeat: repeat;
   background-size: 160px 160px;
-  background-attachment: fixed;
+  /* No `background-attachment: fixed`: it made the browser repaint the
+     whole screen on every scroll frame, so scrolling stuttered / felt
+     stuck. The pattern simply scrolls with the page now. */
 }
 
 .bg-kafunda-show-through {
   background-color: transparent;
-}
-
-/* Mobile: fixed attachment can stutter; fall back to scroll. */
-@media (max-width: 768px) {
-  body.kafunda-textured-site {
-    background-attachment: scroll;
-  }
 }
 
 /* High-contrast users get a clean bone background. */
@@ -273,22 +268,44 @@ html {
    haven't asked for reduced motion.
    ============================================================ */
 .festive-snow {
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px),
-    radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
-  background-size: 90px 90px, 140px 140px;
-  background-position: 0 0, 45px 70px;
+  overflow: hidden;
+}
+/* Each dot layer is its own pseudo-element and drifts with a transform
+   (GPU-composited). Animating background-position instead repainted the
+   hero every frame, which made scrolling past it janky. */
+.festive-snow::before,
+.festive-snow::after {
+  content: "";
+  position: absolute;
+  inset: -140px 0 0 0;
+  pointer-events: none;
+}
+.festive-snow::before {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px);
+  background-size: 90px 90px;
+}
+.festive-snow::after {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
+  background-size: 140px 140px;
+  background-position: 45px 70px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .festive-snow {
-    animation: festive-snow-fall 18s linear infinite;
+  .festive-snow::before {
+    animation: festive-snow-fall-a 18s linear infinite;
+  }
+  .festive-snow::after {
+    animation: festive-snow-fall-b 18s linear infinite;
   }
 }
 
-@keyframes festive-snow-fall {
-  from { background-position: 0 0, 45px 70px; }
-  to   { background-position: 0 90px, 45px 210px; }
+@keyframes festive-snow-fall-a {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, 90px, 0); }
+}
+@keyframes festive-snow-fall-b {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, 140px, 0); }
 }
 
 /* ============================================================
