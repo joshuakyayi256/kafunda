@@ -34,10 +34,15 @@ interface Suggestion {
 
 export default function LocationPicker({
   onChange,
+  initial,
 }: {
   /** Fires whenever the pin settles somewhere new. */
   onChange: (loc: PickedLocation, label: string) => void;
+  /** Start on this spot (a returning customer's last delivery pin). The parent
+   *  already knows it, so onChange does not fire for it. */
+  initial?: (PickedLocation & { label?: string }) | null;
 }) {
+  const initialRef = useRef(initial);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapboxMap | null>(null);
   const markerRef = useRef<Marker | null>(null);
@@ -48,7 +53,7 @@ export default function LocationPicker({
   const commitSeqRef = useRef(0);
 
   const [mapFailed, setMapFailed] = useState(false);
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(initial?.label ?? "");
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [searching, setSearching] = useState(false);
@@ -111,18 +116,20 @@ export default function LocationPicker({
         if (cancelled || !containerRef.current) return;
         mapboxgl.accessToken = TOKEN;
 
+        const start = initialRef.current;
+        const startAt: [number, number] = start ? [start.lng, start.lat] : KAMPALA;
         const map = new mapboxgl.Map({
           container: containerRef.current,
           style: "mapbox://styles/mapbox/streets-v12",
-          center: KAMPALA,
-          zoom: 11,
+          center: startAt,
+          zoom: start ? 16 : 11,
           attributionControl: false,
         });
         map.addControl(new mapboxgl.AttributionControl({ compact: true }));
         map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
 
         const marker = new mapboxgl.Marker({ draggable: true, color: "#1b7a43" })
-          .setLngLat(KAMPALA)
+          .setLngLat(startAt)
           .addTo(map);
 
         marker.on("dragend", () => {

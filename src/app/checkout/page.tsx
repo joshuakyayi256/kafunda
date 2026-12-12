@@ -103,6 +103,37 @@ interface FormErrors {
   address?: string;
 }
 
+/**
+ * Details from the last order on this device, so a returning customer finds
+ * everything filled in (pin and delivery fee included) and only taps Pay.
+ * Saved only after an order goes through; "Not you?" wipes it.
+ */
+const SAVED_DETAILS_KEY = "kafunda_checkout_details";
+
+interface SavedDetails {
+  form: Omit<FormData, "notes"> & { notes?: string };
+  pin: PickedLocation | null;
+  pinLabel: string;
+}
+
+function readSavedDetails(): SavedDetails | null {
+  try {
+    const raw = window.localStorage.getItem(SAVED_DETAILS_KEY);
+    const d = raw ? (JSON.parse(raw) as SavedDetails) : null;
+    return d?.form?.phone ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedDetails(d: SavedDetails) {
+  try {
+    window.localStorage.setItem(SAVED_DETAILS_KEY, JSON.stringify(d));
+  } catch {
+    // storage full / private mode: they just type it again next time
+  }
+}
+
 /** Field order on the page — the first invalid one gets focus. */
 const FIELD_ORDER: (keyof FormErrors)[] = ["fullName", "phone", "email", "address"];
 
@@ -230,12 +261,29 @@ export default function CheckoutPage() {
   const [quoteState, setQuoteState] = useState<QuoteState>("idle");
   const [codFeeAtOrder, setCodFeeAtOrder] = useState(0);
 
+  // Returning customer: details from their last order, filled in on arrival.
+  const [savedPin, setSavedPin] = useState<(PickedLocation & { label?: string }) | null>(null);
+  const [returning, setReturning] = useState(false);
+  const [pickerKey, setPickerKey] = useState(0); // remounts the map on "Not you?"
+
   const [idempotencyKey, setIdempotencyKey] = useState<string>("");
 
   useEffect(() => {
     setIsMounted(true);
     setIdempotencyKey(newIdempotencyKey());
     setResumable(readPendingPayment());
+
+    const saved = readSavedDetails();
+    if (saved) {
+      setForm((p) => ({ ...p, ...saved.form, notes: saved.form.notes ?? "" }));
+      if (saved.form.notes) setShowNotes(true);
+      if (saved.pin) {
+        setPin(saved.pin); // starts the delivery quote straight away
+        setPinLabel(saved.pinLabel);
+        setSavedPin({ ...saved.pin, label: saved.pinLabel });
+      }
+      setReturning(true);
+    }
 
     // Back button from Pesapal can restore this page from the browser cache
     // with the button still "Opening…" — reset it and offer to resume.
@@ -321,6 +369,7 @@ export default function CheckoutPage() {
 
   /** Everything that should happen once an order is real (COD placed or paid). */
   function recordSale(orderRef: string, value: number, wcOrderId?: number | string) {
+    writeSavedDetails({ form, pin, pinLabel });
     // Captured before the cart is cleared — the success screen needs it.
     setGiftWon(qualifiesForGift(subtotal));
     setConversionUserData(form.email, form.phone);
@@ -387,6 +436,21 @@ export default function CheckoutPage() {
       return false;
     }
     return true;
+  };
+
+  /** "Not you?": forget the saved details on this device and start blank. */
+  const forgetDetails = () => {
+    try { window.localStorage.removeItem(SAVED_DETAILS_KEY); } catch { /* ignore */ }
+    setForm({ fullName: "", phone: "", email: "", address: "", notes: "", paymentMethod: "pesapal" });
+    setPin(null);
+    setPinLabel("");
+    setQuote(null);
+    setQuoteState("idle");
+    setSavedPin(null);
+    setShowNotes(false);
+    setErrors({});
+    setReturning(false);
+    setPickerKey((k) => k + 1);
   };
 
   /** Pin missing / unpriced: bring the map into view instead of the page top. */
@@ -517,6 +581,7 @@ export default function CheckoutPage() {
 
     // No tracking id = nothing to verify the pop-up against → full page.
     if (!data.order_tracking_id) {
+      writeSavedDetails({ form, pin, pinLabel }); // this page won't see the payment finish
       window.location.assign(data.redirect_url);
       await new Promise(() => {}); // keep the spinner until the page leaves
       return;
@@ -664,8 +729,12 @@ export default function CheckoutPage() {
               <ChevronRight className="h-3.5 w-3.5 text-gray-300" />
               <span className="text-xs font-black uppercase tracking-widest text-zinc-900">Checkout</span>
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">Almost there!</h1>
-            <p className="text-sm font-medium text-zinc-500">3 quick steps, about a minute.</p>
+            <h1 className="text-2xl font-black tracking-tight text-zinc-900 sm:text-3xl">
+              {returning && form.fullName ? `Welcome back, ${splitName(form.fullName).firstName}!` : "Almost there!"}
+            </h1>
+            <p className="text-sm font-medium text-zinc-500">
+              {returning ? "Your details from last time are filled in. Check them and tap Pay." : "3 quick steps, about a minute."}
+            </p>
           </div>
           {/* Reassurance, right where doubt starts */}
           <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-bold text-zinc-600">
@@ -769,6 +838,20 @@ export default function CheckoutPage() {
             {/* ── Left: Form sections ── */}
             <div className="lg:col-span-7 space-y-5">
 
+              {/* Returning customer: everything below is already filled in. */}
+              {returning && (
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-kafunda-green/25 bg-kafunda-green-tint/60 px-3.5 py-3">
+                  <p className="flex items-center gap-2 text-xs font-semibold text-kafunda-green-deep">
+                    <CheckCircle className="h-4 w-4 shrink-0" />
+                    Saved details filled in{pin ? ", delivery spot included" : ""}.
+                  </p>
+                  <button type="button" onClick={forgetDetails}
+                    className="shrink-0 text-[11px] font-bold text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline">
+                    Not you?
+                  </button>
+                </div>
+              )}
+
               {/* Section 1: Contact */}
               <SectionCard number={1} title="Contact Information" icon={User}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -794,7 +877,7 @@ export default function CheckoutPage() {
                     <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500 mb-2">
                       Where should we deliver? <span className="text-red-600">*</span> <span className="text-gray-400 font-normal normal-case tracking-normal text-[10px]">(tap Locate me and we fill in the rest)</span>
                     </label>
-                    <LocationPicker onChange={handlePinChange} />
+                    <LocationPicker key={pickerKey} onChange={handlePinChange} initial={savedPin} />
 
                     {/* Quote status */}
                     {quoteState === "loading" && (

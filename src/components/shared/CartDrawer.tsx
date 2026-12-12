@@ -14,11 +14,11 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, Truck } from "lucide-react";
+import { X, Plus, Minus, Trash2, ShoppingCart, ArrowRight, Truck, MessageCircle } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useScrollLock } from "@/lib/useScrollLock";
 import { formatUGX, productPath } from "@/lib/utils";
-import { DELIVERY_FEE, qualifiesForFreeDelivery } from "@/lib/constants";
+import { CONTACT, DELIVERY_FEE, qualifiesForFreeDelivery } from "@/lib/constants";
 import GiftProgress from "@/components/shared/GiftProgress";
 
 export default function CartDrawer() {
@@ -52,6 +52,13 @@ export default function CartDrawer() {
     const freeDelivery = qualifiesForFreeDelivery(subtotal);
     const remaining = Math.max(0, threshold - subtotal);
     const progress = Math.min(100, Math.round((subtotal / threshold) * 100));
+
+    // Some customers would rather just text the order: the whole cart, ready to send.
+    const whatsappOrder = `${CONTACT.whatsapp}?text=${encodeURIComponent(
+        "Hi Kafunda, I'd like to order:\n" +
+        cart.map((i) => `• ${i.quantity} × ${i.name} (${formatUGX(i.price_ugx * i.quantity)})`).join("\n") +
+        `\n\nSubtotal: ${formatUGX(subtotal)}\nPlease deliver to: `
+    )}`;
 
     return (
         <>
@@ -210,6 +217,14 @@ export default function CartDrawer() {
                         >
                             Checkout <ArrowRight className="h-4 w-4" />
                         </Link>
+                        <a
+                            href={whatsappOrder}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full mt-2 flex items-center justify-center gap-2 border border-emerald-500 text-emerald-700 hover:bg-emerald-50 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors"
+                        >
+                            <MessageCircle className="h-4 w-4" /> Order on WhatsApp instead
+                        </a>
                         <button
                             type="button"
                             onClick={closeCart}

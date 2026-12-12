@@ -2,10 +2,10 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* ── Lighter type (Dec 2026): every font-black / font-bold in the site
-        renders one step lighter. Inter + Manrope are variable fonts, so
+        renders one step lighter. Inter is a variable font, so
         in-between weights render exactly. ─────────────────────────────── */
   --font-weight-black: 750;
   --font-weight-extrabold: 700;

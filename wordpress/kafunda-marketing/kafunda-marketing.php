@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Kafunda Marketing
  * Description: Push (OneSignal) incl. automatic daily pushes + matching emails, offer emails (wp_mail), customer export and abandoned-cart recovery. Dashboard at /marketing.
- * Version: 2.9.1
+ * Version: 2.9.2
  * Author: Kafunda Wines & Spirits
  */
 if (!defined('ABSPATH')) exit;
@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) exit;
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.9.1');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_VERSION', '2.9.2');      // shown on the dashboard, so you can see which copy is running
 define('KAFUNDA_MKT_AUTO_VER', '2.9');        // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
@@ -364,8 +364,8 @@ function kafunda_mkt_render_email($p, $email) {
             . '</td></tr></table>';
     }
 
-    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-        . '<body style="margin:0;padding:0;background:#faf7f0;font-family:Arial,Helvetica,sans-serif">'
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet"></head>'
+        . '<body style="margin:0;padding:0;background:#faf7f0;font-family:Inter,Arial,Helvetica,sans-serif">'
         . '<span style="display:none;max-height:0;overflow:hidden;opacity:0">' . $e($p['preheader'] ?? '') . '</span>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f0;padding:24px 12px"><tr><td align="center">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden">'
@@ -1889,7 +1889,7 @@ add_action('init', function () {
     nocache_headers();
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title>'
-        . '<div style="font-family:Arial,sans-serif;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">'
+        . '<div style="font-family:Inter,Arial,sans-serif;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">'
         . ($ok
             ? '<h1 style="font-size:22px">You\'re unsubscribed</h1><p style="color:#555">' . esc_html($email) . ' won\'t get offer or reminder emails from Kafunda any more.</p>'
             : '<h1 style="font-size:22px">Link not valid</h1><p style="color:#555">This unsubscribe link is broken. Reply to any email and we\'ll remove you.</p>')
@@ -2313,10 +2313,10 @@ function kafunda_mkt_render_dashboard() {
     };
 
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kafunda Marketing</title>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kafunda Marketing</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">';
     echo '<style>
 :root{--g:#228f22;--gd:#1c7a1c;--gt:#eaf6ea;--ink:#141414;--mut:#71717a;--line:#ececec;--bg:#f6f6f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 h1{font-size:20px;margin:0;text-transform:uppercase;letter-spacing:-.01em;font-weight:900}

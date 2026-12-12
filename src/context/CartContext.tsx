@@ -7,7 +7,7 @@ import { maybePromptPush, syncCartTags, trackAddToCart } from "@/lib/track";
 
 interface CartContextType {
     cart: CartItem[];
-    addToCart: (product: Product, quantity?: number) => void;
+    addToCart: (product: Product, quantity?: number, opts?: { openDrawer?: boolean }) => void;
     removeFromCart: (productId: string) => void;
     updateQuantity: (productId: string, quantity: number) => void;
     clearCart: () => void;
@@ -61,7 +61,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const openCart = () => setIsCartOpen(true);
     const closeCart = () => setIsCartOpen(false);
 
-    const addToCart = (product: Product, quantity: number = 1) => {
+    const addToCart = (product: Product, quantity: number = 1, opts?: { openDrawer?: boolean }) => {
         setCart((prevCart) => {
             const existingItem = prevCart.find((item) => item.id === product.id);
             if (existingItem) {
@@ -76,7 +76,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Sept 2026: open the cart drawer on every add — the customer sees what's
         // in the cart and a one-tap Checkout button (client request: fewer
         // steps to buy). The drawer itself is the confirmation, so no toast.
-        openCart();
+        // "Buy now" skips it and goes straight to checkout.
+        if (opts?.openDrawer !== false) openCart();
     };
 
     const removeFromCart = (productId: string) => {

@@ -4,7 +4,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, ChevronLeft, Minus, Plus, ShoppingBag, ChevronDown, ChevronUp, Truck, Smartphone, BadgeCheck, MessageCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronRight, ChevronLeft, Minus, Plus, ShoppingBag, ChevronDown, ChevronUp, Truck, Smartphone, BadgeCheck, MessageCircle, Zap } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
 import { CONTACT, FREE_DELIVERY } from "@/lib/constants";
@@ -31,7 +32,13 @@ interface ProductDetailsProps {
 
 export default function ProductDetailsClient({ product, relatedProducts }: ProductDetailsProps) {
     const { addToCart } = useCart();
+    const router = useRouter();
     const [quantity, setQuantity] = useState(1);
+    /** One tap to checkout: add the item and skip the cart drawer. */
+    const buyNow = () => {
+        addToCart(product, quantity, { openDrawer: false });
+        router.push("/checkout");
+    };
     const [activeImage, setActiveImage] = useState(product.image_url);
     const [openAccordion, setOpenAccordion] = useState<string | null>("description");
     const addToCartBtnRef = useRef<HTMLButtonElement>(null);
@@ -172,6 +179,18 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             <span>Add to Cart</span>
                         </button>
                     </div>
+
+                    {/* Straight to checkout: for people who already know what they want. */}
+                    {product.in_stock && (
+                        <button
+                            type="button"
+                            onClick={buyNow}
+                            className="w-full mb-5 flex items-center justify-center gap-2 rounded-md border-2 border-zinc-900 bg-zinc-900 hover:bg-black text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-colors"
+                        >
+                            <Zap className="h-5 w-5" />
+                            <span>Buy now · {formatUGX(product.price_ugx * quantity)}</span>
+                        </button>
+                    )}
 
                     {/* Reassurance right at the decision point: the questions
                         people have before they tap Add to Cart. */}
