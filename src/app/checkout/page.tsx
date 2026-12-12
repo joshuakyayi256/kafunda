@@ -6,10 +6,11 @@ import Link from "next/link";
 import {
   ArrowLeft, CheckCircle, Loader2, ShieldCheck, Truck,
   MessageCircle, CreditCard, Package,
-  MapPin, User, ChevronRight, ChevronDown, Gift, Clock, Lock,
+  MapPin, User, ChevronRight, ChevronDown, Gift, Clock, Lock, Minus, Plus, Trash2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
+import type { CartItem } from "@/types";
 import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE } from "@/lib/constants";
 import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
 import GiftProgress from "@/components/shared/GiftProgress";
@@ -207,6 +208,47 @@ function InputField({
   );
 }
 
+/** One line of the order summary: photo, full name, price, − / + and remove. */
+function SummaryItem({ item, onQuantity, onRemove }: {
+  item: CartItem;
+  onQuantity: (q: number) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="flex gap-3.5">
+      <div className="relative w-16 h-16 rounded-xl bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
+        <Image src={item.image_url} alt={item.name} fill sizes="64px" className="object-contain p-1.5" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-sm font-bold text-zinc-900 leading-snug line-clamp-2">{item.name}</p>
+          <p className="text-sm font-black text-zinc-900 shrink-0">{formatUGX(item.price_ugx * item.quantity)}</p>
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <div className="flex items-center rounded-full border border-gray-200 bg-white">
+            <button type="button" onClick={() => onQuantity(item.quantity - 1)}
+              aria-label={`One less ${item.name}`}
+              className="w-8 h-8 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="min-w-6 text-center text-sm font-bold text-zinc-900">{item.quantity}</span>
+            <button type="button" onClick={() => onQuantity(item.quantity + 1)}
+              aria-label={`One more ${item.name}`}
+              className="w-8 h-8 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <button type="button" onClick={onRemove}
+            aria-label={`Remove ${item.name}`}
+            className="inline-flex items-center gap-1 px-1.5 py-1 text-xs font-semibold text-zinc-400 hover:text-red-600 transition-colors">
+            <Trash2 className="h-4 w-4" /> Remove
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SectionCard({ number, title, icon: Icon, children }: {
   number: number; title: string; icon: React.ElementType; children: React.ReactNode;
 }) {
@@ -233,7 +275,7 @@ function newIdempotencyKey(): string {
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export default function CheckoutPage() {
-  const { cart, subtotal, itemsCount, clearCart } = useCart();
+  const { cart, subtotal, itemsCount, clearCart, updateQuantity, removeFromCart } = useCart();
   const [isMounted, setIsMounted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pesapal, setPesapal] = useState<PesapalSession | null>(null); // on-page payment modal
@@ -767,21 +809,12 @@ export default function CheckoutPage() {
             <span className="text-base font-black text-kafunda-green">{formatUGX(payableTotal)}</span>
           </button>
           {summaryOpen && (
-            <div id="mobile-order-summary" className="space-y-3 border-t border-gray-100 px-3.5 py-2.5">
+            <div id="mobile-order-summary" className="space-y-4 border-t border-gray-100 px-3.5 py-3.5">
               {cart.map((item) => (
-                <div key={item.id} className="flex items-center gap-3">
-                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
-                    <Image src={item.image_url} alt={item.name} fill sizes="44px" className="object-contain p-1" />
-                  </div>
-                  <p className="min-w-0 flex-1 text-xs font-bold text-zinc-900 line-clamp-1">
-                    {item.quantity} × {item.name}
-                  </p>
-                  <p className="shrink-0 text-xs font-black text-zinc-900">{formatUGX(item.price_ugx * item.quantity)}</p>
-                </div>
+                <SummaryItem key={item.id} item={item}
+                  onQuantity={(q) => updateQuantity(item.id, q)}
+                  onRemove={() => removeFromCart(item.id)} />
               ))}
-              <Link href="/cart" className="inline-block text-[11px] font-bold text-kafunda-green hover:underline">
-                Edit cart
-              </Link>
             </div>
           )}
           {giftPromo && (
@@ -836,7 +869,7 @@ export default function CheckoutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
 
             {/* ── Left: Form sections ── */}
-            <div className="lg:col-span-7 space-y-5">
+            <div className="lg:col-span-6 space-y-5">
 
               {/* Returning customer: everything below is already filled in. */}
               {returning && (
@@ -985,40 +1018,32 @@ export default function CheckoutPage() {
             </div>
 
             {/* ── Right: Order Summary ── */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-6">
               <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden sticky top-32">
 
                 {/* Header */}
-                <div className="px-4 py-3.5 border-b border-gray-100 bg-gray-50/50">
-                  <h2 className="text-sm font-black uppercase tracking-widest text-zinc-800">Order Summary</h2>
+                <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-baseline justify-between gap-3">
+                  <h2 className="text-base font-black uppercase tracking-widest text-zinc-800">Order Summary</h2>
+                  <span className="text-xs font-semibold text-zinc-500">{itemsCount} item{itemsCount === 1 ? "" : "s"}</span>
                 </div>
 
-                {/* Items */}
-                <div className="px-4 py-3.5 max-h-60 overflow-y-auto space-y-3 border-b border-gray-100">
+                {/* Items: tall enough for ~5 lines; the Pay button stays on screen. */}
+                <div className="px-5 py-4 max-h-[min(30rem,50vh)] overflow-y-auto overscroll-contain space-y-4 border-b border-gray-100" data-lenis-prevent>
                   {cart.map((item) => (
-                    <div key={item.id} className="flex items-center gap-3">
-                      <div className="relative w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0">
-                        <Image src={item.image_url} alt={item.name} fill sizes="48px" className="object-contain p-1" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-zinc-900 line-clamp-1">{item.name}</p>
-                        <p className="text-[10px] text-zinc-400 mt-0.5">Qty: {item.quantity}</p>
-                      </div>
-                      <p className="text-xs font-black text-zinc-900 shrink-0">
-                        {formatUGX(item.price_ugx * item.quantity)}
-                      </p>
-                    </div>
+                    <SummaryItem key={item.id} item={item}
+                      onQuantity={(q) => updateQuantity(item.id, q)}
+                      onRemove={() => removeFromCart(item.id)} />
                   ))}
                   {giftUnlocked && giftPromo && (
-                    <div className="flex items-center gap-3">
-                      <div className="flex w-12 h-12 shrink-0 items-center justify-center rounded-lg bg-red-50 border border-kafunda-crimson/15">
+                    <div className="flex items-center gap-3.5">
+                      <div className="flex w-16 h-16 shrink-0 items-center justify-center rounded-xl bg-red-50 border border-kafunda-crimson/15">
                         <Gift className="h-5 w-5 text-kafunda-crimson" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-zinc-900 line-clamp-1">{giftPromo.giftName}</p>
-                        <p className="text-[10px] text-kafunda-crimson font-semibold mt-0.5">Festive gift</p>
+                        <p className="text-sm font-bold text-zinc-900 line-clamp-1">{giftPromo.giftName}</p>
+                        <p className="text-xs text-kafunda-crimson font-semibold mt-0.5">Festive gift</p>
                       </div>
-                      <p className="text-xs font-black text-kafunda-crimson shrink-0 uppercase">Free</p>
+                      <p className="text-sm font-black text-kafunda-crimson shrink-0 uppercase">Free</p>
                     </div>
                   )}
                 </div>
