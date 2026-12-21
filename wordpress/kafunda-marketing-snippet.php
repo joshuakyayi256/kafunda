@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.11.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.12.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,8 +23,8 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.11.0');      // shown on the dashboard, so you can see which copy is running
-define('KAFUNDA_MKT_AUTO_VER', '2.11');       // change when push wording changes: queued pushes are rebuilt
+define('KAFUNDA_MKT_VERSION', '2.12.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.12');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -1107,6 +1107,8 @@ function kafunda_mkt_easter($y) {
  * tone: party (promote it), holiday (relaxed day off), quiet (religious/memorial: one respectful
  * greeting, no products, no email). lead: days before it we already start talking about it.
  * {when} in lead lines becomes "tomorrow" / "in 2 days" / "in 3 days".
+ * Every selling day needs 4 'lines' and 4 'lead_lines' per lead day (one per default push), in the
+ * order of the day, so no title repeats. Dates move: don't name a weekday unless the day is fixed to it.
  */
 function kafunda_mkt_specials() {
     return [
@@ -1117,78 +1119,144 @@ function kafunda_mkt_specials() {
             ["The gym opens tomorrow 😄", "Today is still a holiday. Enjoy it properly, we'll bring the drinks."],
         ], 'email' => ['Happy New Year from all of us at Kafunda 🎆', "Thank you for every order this year, from birthday bottles to Friday night beers, we loved bringing them to you.\n\nWe're open today, so if the party isn't over yet, we've got you."]],
         'liberation' => ['name' => 'Liberation Day', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
-            ['Public holiday, enjoy the day off 🇺🇬', 'No office today. Relax at home, we bring the drinks in 1–2 hours.'],
-            ['Holiday plans? Keep it simple 🛋️', 'Stay in, call friends over, we deliver.'],
+            ["Happy Liberation Day 🇺🇬", "The alarm clock has the day off too. Relax at home, we deliver in 1–2 hours."],
+            ["Holiday plans? Keep them simple 🛋️", "Sofa, friends, something cold. We handle the third one."],
+            ["Today's meeting has been moved", "To your veranda. Friends are invited, we'll bring the drinks."],
+            ["A public holiday deserves a proper finish", "The evening is still yours. We're still delivering."],
         ], 'email' => ['Enjoy the public holiday 🇺🇬', "No alarm, no office, no traffic, enjoy the day off.\n\nIf friends drop by, we'll make sure the drinks are cold and on time."]],
         'valentine' => ['name' => "Valentine's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['wine', 'champagne', 'liqueur'],
-            'lead_line' => ["Valentine's Day is {when} ❤️", 'Flowers fade, a good bottle gets remembered. Order early, delivered in 1–2 hours.'],
+            'lead_lines' => [
+                ["Valentine's Day is {when} ❤️", "Flowers fade, a good bottle gets remembered. Order early, relax later."],
+                ["A friendly reminder, from a friend", "Valentine's Day is {when}. You didn't hear it from us."],
+                ["\"We're not doing gifts this year\"", "A famous trap. Valentine's Day is {when}, be prepared."],
+                ["Cupid uses arrows. We use riders 🛵", "Better aim, too. Valentine's is {when}, get the bottle in early."],
+                ["{when_cap} is Valentine's. Breathe ❤️", "There's still time to look very organised. We deliver in 1–2 hours."],
+                ["Your dining table is free {when}", "Quiet corner, great company. Valentine's dinner at home, we'll bring the wine."],
+                ["Chocolate has a plus one 🍫", "A good bottle. Valentine's is {when}, invite them both."],
+                ["Tonight's homework: tomorrow's surprise", "Order now, hide it well, act normal. We deliver in 1–2 hours."],
+            ],
             'lead_email' => ["Valentine's is {when}, sorted yet? ❤️", "Valentine's Day is {when}. Skip the last-minute panic: a bottle of wine or bubbly says it better than a card.\n\nOrder now, choose a delivery time that suits you, pay on delivery."],
             'lines' => [
-                ["Happy Valentine's Day ❤️", 'Dinner at home, candles, a good bottle. We deliver the last part in 1–2 hours.'],
-                ['Forgot it\'s Valentine\'s? 😬', 'We won\'t tell. Order now and look like you planned it all week.'],
-                ['Tonight is for two 🍷', 'Red, rosé or bubbly, delivered before dinner is ready.'],
+                ["Happy Valentine's Day ❤️", "Dinner at home, candles, a good bottle. We deliver the last part in 1–2 hours."],
+                ["Forgot it's Valentine's? 😬", "We won't tell. Order now and look like you planned it all week."],
+                ["The best table for two is yours 🍷", "No reservation, no dress code, no waiter hovering. We deliver."],
+                ["Roses are red, our riders are fast", "Delivered in 1–2 hours. The poetry is up to you."],
             ], 'email' => ["Happy Valentine's Day ❤️", "Tonight is for the people you love. Make dinner at home special with a bottle of wine or bubbly, we'll have it at your door in 1–2 hours.\n\nAnd if you forgot it was today… we won't tell anyone."]],
         'janani' => ['name' => 'Archbishop Janani Luwum Day', 'tone' => 'holiday', 'themes' => [], 'lines' => [
-            ['Enjoy the public holiday 🙏', 'A day to remember and to rest. If you\'re staying home, we deliver.'],
+            ["Archbishop Janani Luwum Day 🙏", "Today we remember a man of courage. Wishing you a restful public holiday."],
+            ["A quiet day, well deserved", "Family, a good meal, no rush. If you need anything for the table, we're open."],
+            ["Visitors coming by today?", "You look after the guests, we'll look after the delivery. 1–2 hours."],
+            ["Hope the day has been restful", "Tomorrow can wait a little. We're delivering this evening as usual."],
         ], 'email' => ['A day to remember and rest', "Today we remember Archbishop Janani Luwum. Enjoy the public holiday with family and friends.\n\nIf you're staying home, we're delivering as usual."]],
         'women' => ['name' => "International Women's Day", 'tone' => 'party', 'themes' => ['champagne', 'wine', 'liqueur'], 'lines' => [
-            ["Happy Women's Day 💐", 'To the women who run homes, offices and Kampala, raise a glass, you deserve it.'],
-            ['Celebrate her today 🥂', 'Mum, wife, sister, boss, surprise her with a bottle, delivered in 1–2 hours.'],
+            ["Happy Women's Day 💐", "To the women who run homes, offices and Kampala: today the toast is to you."],
+            ["Celebrate her today 🥂", "Mum, wife, sister, boss. Surprise her with a bottle, delivered in 1–2 hours."],
+            ["She remembers every birthday", "Today, remember her. We deliver, you sign the card."],
+            ["Ladies, the evening is yours ✨", "Feet up, glasses out. Someone else can do the dishes."],
         ], 'email' => ["Happy International Women's Day 💐", "To every woman who keeps Kampala running, today is yours.\n\nCelebrating someone special? Send her a bottle of wine or bubbly, we deliver in 1–2 hours."]],
         'goodfriday' => ['name' => 'Good Friday', 'tone' => 'quiet', 'lines' => [
             ['Blessed Easter weekend 🙏', 'Wishing you and your family a peaceful Easter from all of us at Kafunda.'],
         ]],
         'easter' => ['name' => 'Easter Sunday', 'tone' => 'party', 'themes' => ['wine', 'champagne'], 'lines' => [
-            ['Happy Easter! 🐣', 'Family lunch today? A good bottle on the table makes it complete. Delivered in 1–2 hours.'],
-            ['Easter lunch sorted? 🍗🍷', 'You cook, we bring the wine.'],
+            ["Happy Easter! 🐣", "Wishing you a joyful day with the people you love. We're delivering, too."],
+            ["Easter lunch sorted? 🍗🍷", "You cook, we bring the wine. That's a fair deal."],
+            ["The eggs are hidden. The wine shouldn't be", "Put a good bottle on the table. Delivered in 1–2 hours."],
+            ["Lunch has quietly become supper", "The best family days do that. We can refresh the table."],
         ], 'email' => ['Happy Easter from Kafunda 🐣', "Wishing you a joyful Easter with family and friends.\n\nHosting lunch? Let us bring the wine and drinks, delivered in 1–2 hours, pay on delivery."]],
         'eastermonday' => ['name' => 'Easter Monday', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
-            ['One more day off 😌', 'Easter Monday = a lazy day at home. We deliver.'],
+            ["One more day off 😌", "Easter Monday: the long weekend's encore. Enjoy it slowly, we deliver."],
+            ["Easter leftovers taste better today", "They also like good company. We'll bring it in 1–2 hours."],
+            ["Did the fridge survive the weekend?", "If the visitors won, we can restock it in 1–2 hours."],
+            ["The long weekend's closing ceremony", "Sofa seats still available. We'll deliver the refreshments."],
         ], 'email' => ['One more day off 😌', "Easter Monday, no work, no rush. Relax.\n\nIf the fridge emptied out yesterday, we can fix that in 1–2 hours."]],
         'labour' => ['name' => 'Labour Day', 'tone' => 'holiday', 'themes' => ['beer', 'whisky'], 'lines' => [
-            ['Happy Labour Day, you\'ve earned it 💪', 'A whole year of hard work. Today, put your feet up. We deliver.'],
-            ['Hard worker spotted 👀', 'Reward yourself tonight, delivered in 1–2 hours.'],
+            ["Happy Labour Day, you've earned it 💪", "The only job today is choosing a comfortable chair. We deliver."],
+            ["Hard worker spotted 👀", "Please put the laptop down slowly. We'll bring something nice."],
+            ["Today, the riders do the work 🛵", "You supervise from the sofa. Delivered in 1–2 hours."],
+            ["Performance review: outstanding", "Reward yourself this evening. Management, which is you, approves."],
         ], 'email' => ['Happy Labour Day, you\'ve earned it 💪', "All year you've worked hard. Today, rest.\n\nYour reward is one tap away, we deliver across Kampala in 1–2 hours."]],
         'mothers' => ['name' => "Mother's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['wine', 'champagne', 'liqueur'],
-            'lead_line' => ["Mother's Day is {when} 💐", 'She did a lot for you. A nice bottle is the least, order early, delivered in 1–2 hours.'],
+            'lead_lines' => [
+                ["Mother's Day is {when} 💐", "She did a lot for you. A nice bottle is a good start."],
+                ["Have your siblings bought a gift yet?", "Mother's Day is {when}. This is your chance to be the favourite."],
+                ["Mum has kept every receipt", "Emotionally speaking. Mother's Day is {when}, send something lovely."],
+                ["Gift idea: something she won't re-gift 🎁", "Mother's Day is {when}. Wine, bubbly or a cream liqueur, delivered."],
+                ["{when_cap} is Mother's Day 💐", "Order today and wake up as the organised child."],
+                ["A card is nice. A card and a bottle…", "Now that's a Mother's Day. It's {when}, we deliver."],
+                ["She'll ask if you've eaten", "You can ask what she's drinking. Mother's Day is {when}."],
+                ["Last call for favourite child 🏆", "Mother's Day is {when}. Order tonight, take the title."],
+            ],
             'lead_email' => ["Mother's Day is {when} 💐", "Mother's Day is {when}. A bottle of her favourite wine (or something sweet like a cream liqueur) says thank you better than words.\n\nOrder now, we deliver to her door or yours."],
             'lines' => [
-                ["Happy Mother's Day 💐", 'Call mum. Then send her something nice, we deliver in 1–2 hours.'],
-                ['Still need a gift for mum? 🎁', 'Wine, bubbly or a cream liqueur, at her door this afternoon.'],
+                ["Happy Mother's Day 💐", "Call mum first. Then send her something nice, delivered in 1–2 hours."],
+                ["Still need a gift for mum? 🎁", "Wine, bubbly or a cream liqueur, delivered to her door today."],
+                ["She said \"don't buy me anything\"", "We both know what that means. Delivered in 1–2 hours."],
+                ["Mum always knew you'd remember", "Even this late in the day. We're still delivering."],
             ], 'email' => ["Happy Mother's Day 💐", "Today is for mum. If you can't be there, send a bottle, we deliver anywhere in Kampala in 1–2 hours."]],
         'whiskyday' => ['name' => 'World Whisky Day', 'tone' => 'party', 'themes' => ['whisky'], 'lines' => [
-            ['It\'s World Whisky Day 🥃', 'An official excuse. Pick a bottle, we deliver in 1–2 hours.'],
-            ['Whisky Day plans? 🥃', 'Neat, on the rocks or with ginger ale, you choose, we deliver.'],
+            ["It's World Whisky Day 🥃", "A whole day for one drink. We think it's the right choice, too."],
+            ["Neat, on ice or with ginger ale?", "There's no wrong answer today. We deliver in 1–2 hours."],
+            ["Today, everyone is a whisky expert", "Say \"smoky\" and look into the distance. We'll bring the glass's better half."],
+            ["Whisky Day saves the best for evening", "Good company, slow sips, no hurry. We deliver in 1–2 hours."],
         ], 'email' => ['Happy World Whisky Day 🥃', "Yes, it's a real day. And the best way to celebrate is with a good bottle and good company.\n\nNeat, on the rocks or in a cocktail, we deliver in 1–2 hours."]],
         'martyrs' => ['name' => "Uganda Martyrs' Day", 'tone' => 'quiet', 'lines' => [
             ["Uganda Martyrs' Day 🙏", 'Wishing all pilgrims a safe journey to Namugongo and back home.'],
         ]],
         'heroes' => ['name' => 'Heroes Day', 'tone' => 'holiday', 'themes' => ['beer', 'whisky'], 'lines' => [
-            ['Happy Heroes Day 🇺🇬', 'Public holiday, enjoy it with the everyday heroes in your life. We deliver.'],
+            ["Happy Heroes Day 🇺🇬", "Today we honour Uganda's heroes. Enjoy the holiday with yours."],
+            ["Not all heroes wear capes", "Some host lunch for twelve people. We'll help with the drinks."],
+            ["Every hero needs a day off", "Today is officially yours. Stay in, we deliver in 1–2 hours."],
+            ["Raise a glass to your own hero", "A parent, a teacher, a friend. We'll bring something to toast with."],
         ], 'email' => ['Happy Heroes Day 🇺🇬', "Today we honour Uganda's heroes. Enjoy the public holiday with family and friends, the everyday heroes.\n\nWe're delivering as usual."]],
         'fathers' => ['name' => "Father's Day", 'tone' => 'party', 'lead' => 2, 'themes' => ['whisky', 'cognac'],
-            'lead_line' => ["Father's Day is {when} 👔", 'Socks again? Get dad a bottle he\'ll actually enjoy. Order early.'],
+            'lead_lines' => [
+                ["Father's Day is {when} 👔", "Socks again? Get dad something he'll actually open."],
+                ["Dad says he doesn't need anything", "He's being polite. Father's Day is {when}."],
+                ["The man taught you to ride a bicycle", "Father's Day is {when}. A good whisky seems fair."],
+                ["Gift idea: no batteries, no manual 🎁", "Dad won't read it anyway. Father's Day is {when}."],
+                ["{when_cap} is Father's Day 🥃", "Order today and skip the last-minute tie."],
+                ["Dad's favourite chair is ready", "It only needs a good glass beside it. Father's Day is {when}."],
+                ["He still checks if you locked the gate", "Say thank you properly. Father's Day is {when}, we deliver."],
+                ["Quick, before you buy socks", "Father's Day is {when}. Whisky or cognac, delivered in 1–2 hours."],
+            ],
             'lead_email' => ["Father's Day is {when}, skip the socks 👔", "Father's Day is {when}. This year, give dad something he'll actually open: a good whisky or cognac.\n\nOrder now, delivered in 1–2 hours anywhere in Kampala."],
             'lines' => [
-                ["Happy Father's Day 👔", 'Raise a glass to dad today. Whisky or cognac delivered in 1–2 hours.'],
-                ['Dad deserves better than a tie 🥃', 'A good bottle, delivered to his door this afternoon.'],
+                ["Happy Father's Day 👔", "Raise a glass to dad today. Whisky or cognac, delivered in 1–2 hours."],
+                ["Dad deserves better than a tie 🥃", "He has six. Send a good bottle to his door instead."],
+                ["He'll say \"you shouldn't have\"", "Then he'll show it to all his friends. Delivered in 1–2 hours."],
+                ["Tonight, laugh at dad's jokes", "All of them. A good bottle helps the evening along."],
             ], 'email' => ["Happy Father's Day 👔", "Today is for dad. Show him some love with a bottle he'll enjoy, we deliver across Kampala in 1–2 hours."]],
         'ginday' => ['name' => 'World Gin Day', 'tone' => 'party', 'themes' => ['gin'], 'lines' => [
-            ['Happy World Gin Day 🍸', 'Gin, tonic, ice, lemon. We bring the first two.'],
+            ["Happy World Gin Day 🍸", "Gin, ice, tonic, lemon. It's practically a public holiday."],
+            ["Lemon or cucumber? Discuss 🍋", "Gin Day welcomes both sides of the debate. We deliver in 1–2 hours."],
+            ["Your glass has a garnish-shaped gap", "Gin first, then the fancy part. We'll bring the gin."],
+            ["Gin o'clock, and it's Gin Day", "The timing will not be this good again until next year. We deliver."],
         ], 'email' => ['Happy World Gin Day 🍸', "Today the whole world drinks gin, join in.\n\nGrab a bottle and some tonic, we deliver in 1–2 hours."]],
         'beerday' => ['name' => 'International Beer Day', 'tone' => 'party', 'themes' => ['beer'], 'lines' => [
-            ['It\'s International Beer Day 🍺', 'And it\'s a Friday. Coincidence? Order a crate, we deliver.'],
+            ["It's International Beer Day 🍺", "And it's a Friday. The calendar has outdone itself."],
+            ["Make some room in the fridge", "Move the vegetables gently. Beer Day needs that shelf."],
+            ["Beer Day agenda: one item 🍻", "Friends, after work, something cold. Motion carried."],
+            ["Friday and Beer Day, same evening", "We don't make the rules. We just deliver, in 1–2 hours."],
         ], 'email' => ['Cheers to International Beer Day 🍺', "It's International Beer Day, and it falls on a Friday. We think that's a sign.\n\nCold beer, delivered in 1–2 hours."]],
         'independence' => ['name' => 'Independence Day', 'tone' => 'party', 'lead' => 1, 'themes' => ['beer', 'whisky', 'champagne'],
-            'lead_line' => ['Independence Day is {when} 🇺🇬', 'Public holiday + friends = drinks. Stock up today, beat the rush.'],
+            'lead_lines' => [
+                ["Independence Day is {when} 🇺🇬", "Public holiday, friends, music. Stock up today, beat the rush."],
+                ["Your friends have chosen a venue", "It's your house. Independence Day is {when}, be ready."],
+                ["Give the drinks a head start 🧊", "They need time to chill before {when}. Order now."],
+                ["Flag ✅ Music ✅ Drinks?", "Independence Day is {when}. Finish the list tonight, we deliver."],
+            ],
             'lead_email' => ['Independence Day is {when} 🇺🇬', "Tomorrow Uganda celebrates, and it's a public holiday. Stock up today so you're not stuck in the queue tomorrow.\n\nDelivered in 1–2 hours, pay on delivery."],
             'lines' => [
-                ['Happy Independence Day, Uganda! 🇺🇬', 'Celebrate the Pearl of Africa, drinks delivered in 1–2 hours.'],
-                ['For God and my country, and my friends 🇺🇬', 'Celebrating today? We deliver across Kampala.'],
-                ['Black, yellow, red… and cold drinks 🇺🇬', 'Keep the celebration going, order now.'],
+                ["Happy Independence Day, Uganda! 🇺🇬", "Celebrate the Pearl of Africa, drinks delivered in 1–2 hours."],
+                ["For God and my country 🇺🇬", "And for friends who arrive before the food is ready. We deliver."],
+                ["Black, yellow, red… and well chilled 🇺🇬", "Keep the celebration going, we'll come to you."],
+                ["The Pearl of Africa shines at night ✨", "So does a good party. We're still delivering."],
             ], 'email' => ['Happy Independence Day, Uganda! 🇺🇬', "Happy Independence Day! Today we celebrate the Pearl of Africa.\n\nWhether it's a family lunch or a party with friends, we'll bring the drinks, delivered in 1–2 hours."]],
         'champagneday' => ['name' => 'Champagne Day', 'tone' => 'party', 'themes' => ['champagne'], 'lines' => [
-            ['It\'s Champagne Day 🍾', 'Pop something tonight, you don\'t need another reason.'],
+            ["It's Champagne Day 🍾", "You don't need a reason. The calendar has provided one."],
+            ["Small win this week? It counts 🥂", "Champagne Day accepts all achievements. Delivered in 1–2 hours."],
+            ["Put the good glasses on standby", "Yes, the ones you're saving for a special day. This is it."],
+            ["Friday, but make it sparkle ✨", "Champagne Day only comes once a year. We deliver in 1–2 hours."],
         ], 'email' => ['Pop! It\'s Champagne Day 🍾', "Today is Champagne Day. Celebrate the small wins: it's Friday, you made it through the week.\n\nBubbly delivered in 1–2 hours."]],
         'xmaseve' => ['name' => 'Christmas Eve', 'tone' => 'party', 'themes' => ['wine', 'champagne', 'whisky'], 'lines' => [
             ["It's Christmas Eve. Breathe 🎄", "You handle the food, we'll handle the drinks. Delivered in 1–2 hours."],
@@ -1197,7 +1265,6 @@ function kafunda_mkt_specials() {
             ["Tomorrow's guests are already hungry 🎁", "And thirsty. Finish the Christmas list tonight, we deliver."],
         ], 'email' => ['Christmas Eve, skip the queues 🎄', "The supermarkets are packed and the traffic is worse. Stay home, we'll bring everything for tomorrow in 1–2 hours.\n\nWine for lunch, bubbly for the toast, whisky for the uncles."]],
         'christmas' => ['name' => 'Christmas', 'tone' => 'party', 'lead' => 3, 'themes' => ['wine', 'champagne', 'whisky'],
-            'lead_line' => ['Christmas is {when} 🎄', 'Beat the rush, order your Christmas drinks today, delivered in 1–2 hours.'],
             // One per push, in order: 4 for the first lead-up day, 4 for the next.
             'lead_lines' => [
                 ["Christmas is {when}. Stay calm 🎄", "The goat has a plan. Do your drinks? Order today, beat the rush."],
@@ -1746,7 +1813,7 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         $line = $sp['lines'][$i % count($sp['lines'])];
         if ($lead) {
             // Several lead-up lines: the next four each day, so no two pushes say the same thing.
-            $ll = $sp['lead_lines'] ?? [$sp['lead_line']];
+            $ll = $sp['lead_lines'];
             $line = $ll[(($sp['lead'] - $lead) * 4 + $i) % count($ll)];
         }
         $mail = $lead ? $sp['lead_email'] : $sp['email'];
