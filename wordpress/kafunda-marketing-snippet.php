@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.9.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.10.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,8 +23,8 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.9.1');      // shown on the dashboard, so you can see which copy is running
-define('KAFUNDA_MKT_AUTO_VER', '2.9');        // change when push wording changes: queued pushes are rebuilt
+define('KAFUNDA_MKT_VERSION', '2.10.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.10');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -355,8 +355,8 @@ function kafunda_mkt_render_email($p, $email) {
             . '</td></tr></table>';
     }
 
-    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
-        . '<body style="margin:0;padding:0;background:#faf7f0;font-family:Arial,Helvetica,sans-serif">'
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet"></head>'
+        . '<body style="margin:0;padding:0;background:#faf7f0;font-family:Inter,Arial,Helvetica,sans-serif">'
         . '<span style="display:none;max-height:0;overflow:hidden;opacity:0">' . $e($p['preheader'] ?? '') . '</span>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf7f0;padding:24px 12px"><tr><td align="center">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden">'
@@ -1111,9 +1111,10 @@ function kafunda_mkt_easter($y) {
 function kafunda_mkt_specials() {
     return [
         'newyear' => ['name' => "New Year's Day", 'tone' => 'party', 'themes' => ['champagne', 'wine'], 'lines' => [
-            ['Happy New Year from Kafunda 🎆', 'Thank you for drinking with us this year. Here\'s to a better one, and yes, we\'re delivering today.'],
-            ['New year, same fast delivery 🛵', 'Friends still around? Keep the celebration going, delivered in 1–2 hours.'],
-            ['Resolution idea 💡', '"Never run out of drinks when visitors come." Easy to keep, we deliver.'],
+            ["Happy New Year from Kafunda 🎆", "Thank you for a wonderful year. Day one of the new one, and we're already delivering."],
+            ["New year, new you. Same address? 🛵", "Good, we know the way. Delivered in 1–2 hours."],
+            ["Resolution no. 1: be a better host", "Easiest one you'll keep all year. We deliver, you take the credit."],
+            ["The gym opens tomorrow 😄", "Today is still a holiday. Enjoy it properly, we'll bring the drinks."],
         ], 'email' => ['Happy New Year from all of us at Kafunda 🎆', "Thank you for every order this year, from birthday bottles to Friday night beers, we loved bringing them to you.\n\nWe're open today, so if the party isn't over yet, we've got you."]],
         'liberation' => ['name' => 'Liberation Day', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
             ['Public holiday, enjoy the day off 🇺🇬', 'No office today. Relax at home, we bring the drinks in 1–2 hours.'],
@@ -1190,23 +1191,42 @@ function kafunda_mkt_specials() {
             ['It\'s Champagne Day 🍾', 'Pop something tonight, you don\'t need another reason.'],
         ], 'email' => ['Pop! It\'s Champagne Day 🍾', "Today is Champagne Day. Celebrate the small wins: it's Friday, you made it through the week.\n\nBubbly delivered in 1–2 hours."]],
         'xmaseve' => ['name' => 'Christmas Eve', 'tone' => 'party', 'themes' => ['wine', 'champagne', 'whisky'], 'lines' => [
-            ['Christmas Eve! Last chance to stock up 🎄', 'Shops are packed, we deliver in 1–2 hours. Skip the queue.'],
-            ['Visitors arriving tonight? 🎄', 'Don\'t be the house with no drinks. Order now.'],
+            ["It's Christmas Eve. Breathe 🎄", "You handle the food, we'll handle the drinks. Delivered in 1–2 hours."],
+            ["Santa does chimneys. We do gates 🎅", "And we take Mobile Money. Order now for tomorrow's table."],
+            ["The supermarket queue has its own queue", "Skip both. Order from the sofa, delivered in 1–2 hours."],
+            ["Tomorrow's guests are already hungry 🎁", "And thirsty. Finish the Christmas list tonight, we deliver."],
         ], 'email' => ['Christmas Eve, skip the queues 🎄', "The supermarkets are packed and the traffic is worse. Stay home, we'll bring everything for tomorrow in 1–2 hours.\n\nWine for lunch, bubbly for the toast, whisky for the uncles."]],
         'christmas' => ['name' => 'Christmas', 'tone' => 'party', 'lead' => 3, 'themes' => ['wine', 'champagne', 'whisky'],
             'lead_line' => ['Christmas is {when} 🎄', 'Beat the rush, order your Christmas drinks today, delivered in 1–2 hours.'],
+            // One per push, in order: 4 for the first lead-up day, 4 for the next.
+            'lead_lines' => [
+                ["Christmas is {when}. Stay calm 🎄", "The goat has a plan. Do your drinks? Order today, beat the rush."],
+                ["Your in-laws have confirmed 😅", "Christmas is {when}. Put something impressive on the table."],
+                ["Santa checked his list twice", "Check yours once: food, music, drinks? We can tick off the last one."],
+                ["\"I'll buy it on the 24th\"", "Famous last words. Christmas is {when}, order tonight and relax."],
+                ["{when_cap}, everyone is at your place 🎅", "Christmas guests never come alone. Stock up today, we deliver."],
+                ["Gift idea: no wrapping skills needed 🎁", "A good bottle already looks like a present. Christmas is {when}."],
+                ["Kampala traffic is in the festive spirit", "It isn't moving either. Stay put, we'll bring Christmas to you."],
+                ["Christmas is {when}. Is the fridge ready?", "Give the drinks time to chill. Order now, delivered in 1–2 hours."],
+            ],
             'lead_email' => ['Christmas is {when}, get your drinks sorted 🎄', "Christmas is {when}. Order the drinks now and avoid the last-minute queues.\n\nWine for lunch, bubbly for the toast, whisky for the uncles, all delivered in 1–2 hours."],
             'lines' => [
-                ['Merry Christmas from Kafunda 🎄', 'Thank you for a wonderful year. Yes, we\'re delivering today.'],
-                ['Ran out already? 🎅', 'Visitors finished the drinks? We deliver on Christmas too.'],
+                ["Merry Christmas from Kafunda 🎄", "Thank you for a wonderful year. Yes, we're delivering today."],
+                ["Lunch is served. Glasses are empty? 🍽️", "We can fix one of those. Delivered in 1–2 hours."],
+                ["Extra guests just walked in 🎅", "It's Christmas, it happens. Smile, wave, and order more."],
+                ["The uncles have started telling stories", "This may take a while. Keep the table stocked, we deliver tonight."],
             ], 'email' => ['Merry Christmas from all of us at Kafunda 🎄', "Merry Christmas! Thank you for shopping with us this year.\n\nIf the visitors are many and the drinks are few, we're delivering today."]],
         'boxing' => ['name' => 'Boxing Day', 'tone' => 'holiday', 'themes' => ['beer', 'wine'], 'lines' => [
-            ['Boxing Day: still celebrating? 🎁', 'The leftovers need drinks. We deliver.'],
+            ["Boxing Day: round two 🎁", "The leftovers are ready. Give them good company, we deliver."],
+            ["The visitors said \"just one night\" 😄", "That was the 24th. Restock today, delivered in 1–2 hours."],
+            ["Nobody is cooking today", "Fair enough. Leftovers, sofa, a good drink. We'll bring the last one."],
+            ["Christmas finished the drinks?", "New Year is next in line. Restock now, stay ahead."],
         ], 'email' => ['Boxing Day, the party continues 🎁', "Christmas isn't over until the leftovers are finished.\n\nWe're delivering today, as always."]],
         'nye' => ['name' => "New Year's Eve", 'tone' => 'party', 'themes' => ['champagne', 'whisky', 'wine'], 'lines' => [
-            ['New Year\'s Eve! Got the bubbly? 🍾', 'Midnight is coming, order before the rush, delivered in 1–2 hours.'],
-            ['Countdown checklist ✅', 'Friends ✅ Music ✅ Bubbly for midnight? We\'ve got you.'],
-            ['Last orders of the year 🎆', 'Order now so the drinks arrive before the fireworks.'],
+            ["New Year's Eve: got the bubbly? 🍾", "Midnight is never late. Order early so the drinks aren't either."],
+            ["10, 9, 8… wait, where are the drinks?", "Avoid that moment. Order now, delivered in 1–2 hours."],
+            ["Countdown checklist ✅", "Friends ✅ Music ✅ Something to pop at midnight? We've got you."],
+            ["Last order of the year? Make it count 🎆", "Stay where the party is, we'll come to you."],
         ], 'email' => ["New Year's Eve, bubbly for midnight? 🍾", "Tonight we say goodbye to the year. Make sure there's something to pop at midnight.\n\nOrder early, tonight is our busiest night."]],
         'eid' => ['name' => 'Eid', 'tone' => 'quiet', 'lines' => [
             ['Eid Mubarak 🌙', 'Wishing all our Muslim customers and their families a blessed Eid.'],
@@ -1296,8 +1316,8 @@ function kafunda_mkt_utm($url, $medium, $campaign) {
 
 /**
  * Everything the automatic pushes can say: [title, message].
- * Rules for adding lines: sound like a person texting a friend, not a shop. Keep the title
- * short. Never invent a discount, stock level or deadline, and never joke about driving,
+ * Rules for adding lines: sound like a person texting a friend, not a shop. Festive lines are
+ * a little more polished: witty, no slang. Keep the title short. Never invent a discount, stock level or deadline, and never joke about driving,
  * drinking at work or drinking to cope. Morning lines are about planning for tonight.
  * Time lines also go on soft drinks, so don't say "bottle" or "drink up" in them.
  * {short} tidy product name, {name} full name, {price}, {was} old price, {deal} sale name.
@@ -1418,6 +1438,72 @@ function kafunda_mkt_copy() {
             ["Christmas came early 🎄", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
             ["A gift for you, from us 🎁", "Order UGX {min}+ and a {gift} rides along. {short}, {price}."],
         ],
+        // ---- festive season (kafunda_mkt_season): these come before the everyday lines.
+        // They go on every shelf at any hour, soft drinks and party cups included.
+        'christmas' => [
+            ["Dear Santa, never mind 🎅", "Kafunda delivers. {short}, {price}, in 1–2 hours."],
+            ["Your Christmas table called 🎄", "It's asking for {short}. {price}, and we'll bring it."],
+            ["The visitors are packing their bags", "For your house. Get ready: {short}, {price}."],
+            ["On the first day of Christmas 🎶", "My true love ordered {short}. {price}. Smart true love."],
+            ["Be the relative everyone hugs first", "Arrive with {short}. {price}, delivered before you leave."],
+            ["Christmas budget meeting 📋", "Item one: {short}, {price}. All in favour? Approved."],
+            ["The decorations are up. What's missing?", "{short}, {price}. The tree agrees."],
+            ["Secret Santa, solved 🤫", "{short}, {price}. We won't tell them it took two taps."],
+            ["Naughty or nice? We deliver to both", "{short}, {price}, in 1–2 hours."],
+            ["Heading to the village for Christmas?", "Don't arrive empty-handed. {short}, {price}, sorted before you travel."],
+        ],
+        // 26 to 31 December
+        'countdown' => [
+            ["This year has a few days left 🎆", "Finish it properly. {short}, {price}."],
+            ["Year-end report: you did well 📈", "Bonus approved: {short}, {price}."],
+            ["What day is it? Nobody knows 😄", "It's that week. {short}, {price}, whatever day this is."],
+            ["Your New Year plan needs a plan", "Start with {short}, {price}. The rest will follow."],
+            ["New Year guests don't RSVP", "They just arrive. Be ready with {short}, {price}."],
+            ["Christmas emptied the shelf?", "New Year is coming to inspect it. {short}, {price}."],
+            ["Resolutions start in January", "It's still December. {short}, {price}."],
+            ["Close the year on a high note 🎶", "{short}, {price}, delivered in 1–2 hours."],
+        ],
+        // 1 to 5 January
+        'newyear' => [
+            ["New year, first good decision ✨", "{short}, {price}. You're off to a strong start."],
+            ["Our resolution: deliver smiles", "Yours can be simpler. {short}, {price}."],
+            ["The year is new. So is this idea 💡", "{short}, {price}, and an evening with your favourite people."],
+            ["Still saying \"Happy New Year\"?", "Same here. Say it with {short}, {price}."],
+            ["January is long. Start it well", "{short}, {price}. Small treat, good mood."],
+            ["Holiday mode: not fully off yet 😌", "We understand. {short}, {price}, in 1–2 hours."],
+            ["Your calendar is empty. Fill one evening", "{short}, {price}, a few friends. Done."],
+            ["Last year's plans, this year's action", "Invite them over. {short}, {price}."],
+            ["Resolution check: still going strong? 💪", "Wonderful. Reward progress with {short}, {price}."],
+            ["The decorations can stay one more week", "So can the good mood. {short}, {price}."],
+            ["New calendar, same good taste", "{short}, {price}, delivered in 1–2 hours."],
+            ["First get-together of the year?", "Set the standard early. {short}, {price}."],
+            ["Your fridge would like a fresh start", "{short}, {price}. New year, new shelf."],
+            ["This could be your year of hosting 🏆", "Practice starts with {short}, {price}."],
+        ],
+        // The free gift, once Christmas has passed ('gift' talks about Christmas).
+        'gift_countdown' => [
+            ["Start the new year with a new mug ☕", "Free {gift} on orders of UGX {min}+. Begin with {short}, {price}."],
+            ["One more present under the tree 🎁", "Free {gift} on orders of UGX {min}+. Add {short}, {price}."],
+            ["Party now, coffee later ☕", "Order UGX {min}+ and get a free {gift}. {short}, {price}."],
+            ["Your January mornings will thank you", "Free {gift} on orders of UGX {min}+. {short}, {price}."],
+            ["Free mug before the year ends 🎆", "Order UGX {min}+ and the {gift} is yours. {short}, {price}."],
+            ["We're giving away mugs. Politely 😄", "Free {gift} on orders of UGX {min}+. Try {short}, {price}."],
+            ["New Year shopping comes with a gift", "Reach UGX {min} and get a free {gift}. {short}, {price}."],
+            ["Santa left some mugs behind 🎅", "Free {gift} on orders of UGX {min}+. {short}, {price}."],
+        ],
+        // Real price cuts in season
+        'sale_christmas' => [
+            ["Santa saw this price and smiled 🎅", "{short} was {was}, now {price}. {deal}."],
+            ["A present for your wallet 🎁", "{short}: {price} instead of {was}. {deal}."],
+            ["Unwrap this price 🎄", "{short}, {was} down to {price}. {deal}."],
+            ["Good news travels by sleigh 🛷", "{short} dropped from {was} to {price}. {deal}."],
+        ],
+        'sale_newyear' => [
+            ["New Year, smaller price ✨", "{short} was {was}, now {price}."],
+            ["This price made a resolution", "To go down. {short}: {was}, now {price}."],
+            ["Your wallet says Happy New Year 🎆", "{short}, {price} instead of {was}."],
+            ["Price going down, party going up", "{short} dropped from {was} to {price}."],
+        ],
         // ---- real price cuts only: the one place the sale's name appears
         'sale' => [
             ["{deal} did something nice {emoji}", "{short} was {was}, now {price}. We checked twice."],
@@ -1509,6 +1595,14 @@ function kafunda_mkt_copy() {
     ];
 }
 
+/** The festive stretch a date falls in: 'christmas' | 'countdown' | 'newyear' | ''. Repeats every year. */
+function kafunda_mkt_season(DateTime $at) {
+    $md = $at->format('m-d');
+    if ($md >= '12-01' && $md <= '12-25') return 'christmas';
+    if ($md >= '12-26') return 'countdown';
+    return $md <= '01-05' ? 'newyear' : '';
+}
+
 /** Which day lines fit this moment, best first (empty most of the time). */
 function kafunda_mkt_day_keys(DateTime $at) {
     $h = (int) $at->format('G');
@@ -1535,11 +1629,12 @@ function kafunda_mkt_time_key(DateTime $at) {
 function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = false) {
     $copy = kafunda_mkt_copy();
     $shelf = $copy['themes'][$theme] ?? [];
+    $season = kafunda_mkt_season($at);
     if ($on_sale) {
         // A real price cut is the strongest line; the gift still rides along as a tag.
-        $groups = [$copy['sale']];
+        $groups = $season ? [$copy[$season === 'christmas' ? 'sale_christmas' : 'sale_newyear']] : [$copy['sale']];
     } elseif ($gift_first) {
-        $groups = [$copy['gift']];
+        $groups = [$copy[$season === 'countdown' ? 'gift_countdown' : 'gift']];
     } elseif ($theme === 'party' || $theme === 'bundle') {
         // Not a plain drink, so the general lines don't fit: these use their own at any hour.
         $groups = [$shelf];
@@ -1548,6 +1643,8 @@ function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = fal
         $time = $copy[kafunda_mkt_time_key($at)];
         $groups[] = (int) $at->format('G') >= 12 ? array_merge($time, $shelf) : $time;
     }
+    // Festive lines first; the everyday ones step in once those have all been used lately.
+    if ($season && !$on_sale && !$gift_first) array_unshift($groups, $copy[$season]);
     $used = get_option('kafunda_mkt_auto_lines', []);
     $used = is_array($used) ? $used : [];
     $pick = null;
@@ -1555,7 +1652,13 @@ function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = fal
         $fresh = array_values(array_filter($lines, function ($l) use ($used) { return !in_array($l[0], $used, true); }));
         if ($fresh) { $pick = $fresh[array_rand($fresh)]; break; }
     }
-    if (!$pick) { $last = end($groups); $pick = $last[array_rand($last)]; }
+    if (!$pick) {
+        // All used lately: take the one that has rested longest, so a title never repeats back to back.
+        $last = end($groups);
+        $rank = array_flip($used);
+        usort($last, function ($a, $b) use ($rank) { return ($rank[$a[0]] ?? -1) <=> ($rank[$b[0]] ?? -1); });
+        $pick = $last[0];
+    }
     $used[] = $pick[0];
     update_option('kafunda_mkt_auto_lines', array_slice($used, -24), false);
     return $pick;
@@ -1637,9 +1740,14 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
     if ($sp) {
         // Holidays keep their greeting as the title; the message sells the product when there is one.
         $when = ['', 'tomorrow', 'in 2 days', 'in 3 days'][$lead];
-        $line = $lead ? $sp['lead_line'] : $sp['lines'][$i % count($sp['lines'])];
+        $line = $sp['lines'][$i % count($sp['lines'])];
+        if ($lead) {
+            // Several lead-up lines: the next four each day, so no two pushes say the same thing.
+            $ll = $sp['lead_lines'] ?? [$sp['lead_line']];
+            $line = $ll[(($sp['lead'] - $lead) * 4 + $i) % count($ll)];
+        }
         $mail = $lead ? $sp['lead_email'] : $sp['email'];
-        $c['title'] = str_replace('{when}', $when, $line[0]);
+        $c['title'] = strtr($line[0], ['{when}' => $when, '{when_cap}' => ucfirst($when)]);
         $c['message'] = str_replace('{when}', $when, $line[1]) . ($p ? ' ' . strtr('Try {short}, {price}.', $map) : '');
         $c['subject'] = $c['heading'] = str_replace('{when}', $when, $mail[0]);
         $c['body'] = str_replace('{when}', $when, $mail[1]) . "\n\n"
@@ -1880,7 +1988,7 @@ add_action('init', function () {
     nocache_headers();
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title>'
-        . '<div style="font-family:Arial,sans-serif;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">'
+        . '<div style="font-family:Inter,Arial,sans-serif;max-width:420px;margin:80px auto;padding:0 16px;text-align:center">'
         . ($ok
             ? '<h1 style="font-size:22px">You\'re unsubscribed</h1><p style="color:#555">' . esc_html($email) . ' won\'t get offer or reminder emails from Kafunda any more.</p>'
             : '<h1 style="font-size:22px">Link not valid</h1><p style="color:#555">This unsubscribe link is broken. Reply to any email and we\'ll remove you.</p>')
@@ -2304,10 +2412,10 @@ function kafunda_mkt_render_dashboard() {
     };
 
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kafunda Marketing</title>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Kafunda Marketing</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">';
     echo '<style>
 :root{--g:#228f22;--gd:#1c7a1c;--gt:#eaf6ea;--ink:#141414;--mut:#71717a;--line:#ececec;--bg:#f6f6f4}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 h1{font-size:20px;margin:0;text-transform:uppercase;letter-spacing:-.01em;font-weight:900}
@@ -2399,7 +2507,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
         sort($rows);
 
         echo '<div class="card" style="margin-bottom:16px"><h2>Automatic daily pushes ' . ($auto['on'] ? '<span style="color:var(--g)">● ON</span>' : '<span style="color:#a1a1aa">● OFF</span>') . '</h2><div class="in">'
-            . '<p class="muted" style="margin-top:0">Each time below, a push goes out on its own with a product from anywhere in the shop, its photo, real price and a link to buy. The wording is picked by the time and day (mornings, lunch, Friday evening, month end…), and the same line won\'t come back within about a week. The sale\'s name (Black November, Christmas Sale) only shows on products with a real price cut. Pushes only go out between 08:00 and 21:30; any other time is removed when you save.</p>'
+            . '<p class="muted" style="margin-top:0">Each time below, a push goes out on its own with a product from anywhere in the shop, its photo, real price and a link to buy. The wording is picked by the time and day (mornings, lunch, Friday evening, month end…), with Christmas and New Year lines from 1 December to 5 January, and the same line won\'t come back within about a week. The sale\'s name (Black November, Christmas Sale) only shows on products with a real price cut. Pushes only go out between 08:00 and 21:30; any other time is removed when you save.</p>'
             . '<form method="post">' . $nonce . '<input type="hidden" name="kmk_action" value="save_auto">'
             . '<div class="check"><input type="checkbox" id="aon" name="auto_on" value="1" ' . ($auto['on'] ? 'checked' : '') . '><label for="aon" style="margin:0"><b>Send automatic pushes every day</b> (Kampala time)</label></div>'
             . '<div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px">';
