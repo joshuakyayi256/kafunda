@@ -2,13 +2,13 @@
 /**
  * Plugin Name: Kafunda Marketing
  * Description: Push (OneSignal) incl. automatic daily pushes + matching emails, offer emails (wp_mail), customer export and abandoned-cart recovery. Dashboard at /marketing.
- * Version: 2.10.0
+ * Version: 2.11.0
  * Author: Kafunda Wines & Spirits
  */
 if (!defined('ABSPATH')) exit;
 
 /**
- * KAFUNDA MARKETING v2.10.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.11.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -32,8 +32,8 @@ if (!defined('ABSPATH')) exit;
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.10.0');      // shown on the dashboard, so you can see which copy is running
-define('KAFUNDA_MKT_AUTO_VER', '2.10');       // change when push wording changes: queued pushes are rebuilt
+define('KAFUNDA_MKT_VERSION', '2.11.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.11');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -1325,8 +1325,8 @@ function kafunda_mkt_utm($url, $medium, $campaign) {
 
 /**
  * Everything the automatic pushes can say: [title, message].
- * Rules for adding lines: sound like a person texting a friend, not a shop. Festive lines are
- * a little more polished: witty, no slang. Keep the title short. Never invent a discount, stock level or deadline, and never joke about driving,
+ * Rules for adding lines: witty and polished, like a good host with a sense of humour. No slang.
+ * Keep the title short. Never invent a discount, stock level or deadline, and never joke about driving,
  * drinking at work or drinking to cope. Morning lines are about planning for tonight.
  * Time lines also go on soft drinks, so don't say "bottle" or "drink up" in them.
  * {short} tidy product name, {name} full name, {price}, {was} old price, {deal} sale name.
@@ -1335,103 +1335,103 @@ function kafunda_mkt_copy() {
     return [
         // ---- by time of day
         'morning' => [
-            ["Evening you just called", "Asked if tonight is sorted. {short}, {price}. Don't leave them hanging."],
-            ["Too early for this? Maybe", "Not too early to plan though. {short} is {price}, tonight will thank you."],
-            ["Before the day gets busy", "Two taps now, zero stress later. {short}, {price}."],
-            ["Small morning reminder", "Visitors never warn you. {short}, {price}, sorted before they knock."],
-            ["Coffee first. Then this ☕", "{short} for {price}. Order today, thank yourself tonight."],
-            ["Plans for tonight? 👀", "Even if it's just you and the sofa, {short} at {price} makes it a plan."],
-            ["You're up early, so here's a reward", "Early people deserve nice things. {short}, {price}."],
-            ["Kampala traffic is already bad", "Your evening doesn't have to be. {short}, {price}."],
-            ["Quick one before work", "What's tonight looking like? {short} for {price} could help."],
-            ["Good morning, future host 👋", "Tonight's visitors don't know it yet, but you'll be ready. {short}, {price}."],
-            ["Breakfast: done. Tonight: pending", "Fix that in two taps. {short}, {price}."],
-            ["Your to-do list is long", "Let us take one thing off it. {short}, {price}, sorted before evening."],
-            ["Plot twist for your evening 🎬", "It already has {short} in it. {price}, ordered from bed."],
-            ["Skip the errand later", "We bring {short} to your door. {price}. You keep your evening."],
+            ["Good morning from your future evening", "It has one request: {short}, {price}."],
+            ["Today's agenda, item one", "Work can be item two. {short}, {price}, sorted for tonight."],
+            ["The early bird gets the good shelf 🐦", "{short}, {price}. Order now, enjoy it later."],
+            ["Coffee now, plans for later ☕", "{short}, {price}. One tap and tonight is organised."],
+            ["A small favour for tonight's you", "Order {short} now, {price}. You'll be very grateful to yourself."],
+            ["Your most productive minute today", "{short}, {price}. Ordered before the first meeting."],
+            ["Good hosts plan early", "Great hosts let us deliver. {short}, {price}."],
+            ["Breakfast is handled. Dinner has questions", "{short} is a very good answer. {price}."],
+            ["Forecast for tonight: excellent 🌤️", "Strong chance of {short}. {price}."],
+            ["One thing off your list ✅", "{short}, {price}. We'll do the carrying."],
+            ["Surprise guests never send a memo", "Be ready anyway. {short}, {price}."],
+            ["Morning traffic? We'll take the next trip", "{short}, {price}, straight to your door."],
+            ["Start the day with a good decision", "{short}, {price}. The rest of the day can catch up."],
+            ["We checked your evening. It has space", "{short}, {price}, fits perfectly."],
         ],
         'lunch' => [
-            ["Lunch sorted. What about tonight?", "One thing at a time. {short}, {price}, two taps."],
-            ["Eating at your desk again?", "Give yourself something to look forward to. {short}, {price}."],
-            ["Bored in this meeting?", "We won't tell. {short} for {price}, and nobody has to know."],
-            ["Nobody's looking. Tap this", "It's only {short} for {price}, but your evening will feel it."],
-            ["Half the day gone 🙌", "The other half just needs something to look forward to. {short}, {price}."],
-            ["Rolex for lunch?", "Good choice. Now give tonight the same energy. {short}, {price}."],
-            ["While you chew", "{short} for {price}. We do the moving, you do the eating."],
-            ["Your lunch break needs a win", "Here's an easy one. {short}, {price}."],
-            ["Quick question, ssebo/nnyabo", "Is tonight sorted? {short}, {price}. Just asking."],
-            ["Rice and beans again?", "At least make tonight interesting. {short}, {price}."],
-            ["The office is planning the weekend", "Be the one with an actual plan. {short}, {price}."],
-            ["You have 5 minutes of lunch left", "You need 4 seconds for this. {short}, {price}."],
-            ["We can't fix lunch 🍲", "But tonight? Covered. {short}, {price}."],
+            ["Lunch is temporary. Dinner is a project", "Start with {short}, {price}. We'll deliver it."],
+            ["Half the day done. Well managed 👏", "The evening can be just as organised: {short}, {price}."],
+            ["A quick break from your inbox", "No reply needed. Just {short}, {price}."],
+            ["While lunch is warming up", "You have time for one good idea: {short}, {price}."],
+            ["This notification is meeting-free", "Only {short}, {price}, and a better evening."],
+            ["Dessert menu for tonight's plans 🍽️", "Chef recommends {short}. {price}."],
+            ["Minutes of today's lunch", "Resolved: {short} for tonight, {price}. Meeting closed."],
+            ["Your evening sent a calendar invite 📅", "Subject: {short}, {price}. Accept?"],
+            ["The fastest item on your to-do list", "{short}, {price}. Done before the tea gets cold."],
+            ["Someone has to plan tonight", "You have excellent taste, so we chose you. {short}, {price}."],
+            ["Midday market report 📈", "{short} is trading at {price}. Our analysts recommend a closer look."],
+            ["We can't help with lunch", "Tonight, however, is our department. {short}, {price}."],
+            ["A balanced day needs a good evening", "{short}, {price}. We'll balance it for you."],
         ],
         'afternoon' => [
-            ["Is it 5 o'clock yet?", "Not yet. But {short} at {price} makes the wait easier."],
-            ["You'll be stuck in traffic anyway", "Let {short} get home before you. {price}."],
-            ["That afternoon feeling 😴", "Brain off, eyes on the clock. {short}, {price}, tap and it's coming."],
-            ["Still at work? Same", "Your evening can start now though. {short} for {price}."],
-            ["Order now, thank us at 7", "{short}, {price}. In 1–2 hours, so the timing is perfect."],
-            ["Don't stop at the shop tonight", "Queue, parking, stress. Or {short} for {price}, straight to your door."],
-            ["Your evening called", "It's free and it wants {short}. {price}. We can arrange that."],
-            ["Quick one before you leave", "{short}, {price}. It'll be there before the jam clears."],
-            ["The jam is building up 🚗", "Sit in it knowing {short} is heading to your house. {price}."],
-            ["4pm. The day is almost forgiven", "{short}, {price}. Tonight handles the rest."],
-            ["Someone at home will ask \"what's for tonight?\"", "Have the answer ready. {short}, {price}."],
-            ["Don't do the 7pm panic", "Two taps now, calm later. {short}, {price}."],
+            ["The home stretch 🏁", "Finish the day strong. {short}, {price}, on its way home for you."],
+            ["Your evening is almost ready", "It's only waiting for {short}. {price}."],
+            ["Traffic update: let us handle it 🚦", "{short}, {price}, delivered in 1–2 hours."],
+            ["\"What's the plan for tonight?\"", "Now you have an answer. {short}, {price}."],
+            ["Order now, look organised later", "{short}, {price}. Your secret is safe with us."],
+            ["The clock is slow this afternoon", "Our riders aren't. {short}, {price}, in 1–2 hours."],
+            ["Skip one stop on the way home", "{short}, {price}. We'll meet you at the door."],
+            ["A polite reminder from your evening", "It would like {short}. {price}, please and thank you."],
+            ["Parking, queues, more parking", "Or {short} at your door. {price}. Your choice."],
+            ["Perfect timing is our speciality ⏱️", "Order {short} now, {price}, and it arrives in 1–2 hours."],
+            ["The afternoon needs a happy ending", "We suggest {short}. {price}."],
+            ["Almost evening. Act natural 😄", "{short}, {price}. Nobody needs to know how easy it was."],
         ],
         'evening' => [
-            ["You made it. Day over", "Shoes off, phone on, {short} on the way. {price}."],
-            ["We can't cook, but", "We can bring {short}. {price}, in 1–2 hours."],
-            ["The sofa is ready. Are you?", "{short}, {price}. You don't even have to stand up."],
-            ["Cancel the plans", "Stay in. {short}, {price}. We'll do the driving tonight."],
-            ["Nobody wants to go out again", "Fair. {short} for {price}, at your door in 1–2 hours."],
-            ["Visitors just called?", "Don't panic. {short}, {price}, there in 1–2 hours."],
-            ["You've been good today", "Even if you haven't, we won't check. {short}, {price}."],
-            ["Tonight needs a little something", "You know it, we know it. {short}, {price}."],
-            ["Banange, what a day", "You've earned this one. {short}, {price}, in 1–2 hours."],
-            ["Still up for it?", "Say the word. {short}, {price}, we're on the way."],
-            ["Umeme went off? 🕯️", "Candles, stories and {short}. {price}, and we still deliver."],
-            ["The group chat is planning something 👀", "Show up with {short}. {price}, in 1–2 hours."],
-            ["The movie is ready. Popcorn is ready.", "Only {short} is missing. {price}."],
-            ["Your fridge has been too quiet", "Give it something to talk about. {short}, {price}."],
-            ["Be tonight's favourite host 🏆", "They'll remember who brought {short}. {price}."],
+            ["Your day has officially closed", "Tonight's opening act: {short}, {price}."],
+            ["Tonight's dress code: comfortable", "{short}, {price}. We'll come to you."],
+            ["We don't do dinner. We do the rest 🍽️", "{short}, {price}, in 1–2 hours."],
+            ["The sofa has reserved your seat", "Table service by Kafunda. {short}, {price}."],
+            ["Guests at the gate? Stay elegant", "{short}, {price}, delivered in 1–2 hours."],
+            ["Good evening. You have excellent timing", "{short}, {price}, and our riders are ready."],
+            ["Movie night has one empty role 🎬", "{short} would be perfect for it. {price}."],
+            ["Today's achievement: today", "Well done. {short}, {price}."],
+            ["Your living room, now a lounge", "Just add {short}. {price}. No cover charge."],
+            ["Tonight's special 🍴", "{short}, {price}, served wherever you are sitting."],
+            ["Quiet night in? A fine choice", "{short} pairs well with it. {price}."],
+            ["The group chat finally agreed", "Quick, before they change their minds. {short}, {price}."],
+            ["The best table in town is yours", "You already own it. {short}, {price}, delivered."],
+            ["Good stories need good company", "{short}, {price}. You bring the stories."],
+            ["We deliver. You take the compliments 🏆", "{short}, {price}, in 1–2 hours."],
         ],
         // ---- by day: used first when they fit
         'friday' => [
-            ["It's Friday. You know what to do", "{short}, {price}. Your weekend starts when we knock."],
-            ["Weekend loading… 🎉", "{short}, {price}. Order before the whole of Kampala does."],
-            ["Your boss can't reach you now", "OK they can. Ignore them and get {short}, {price}."],
-            ["Friday plan: do nothing, properly", "We can help. {short} for {price}."],
-            ["TGIF is not just a saying", "It's a lifestyle. {short}, {price}, in 1–2 hours."],
-            ["Friday called. It said bring something", "{short}, {price}. Don't argue with Friday."],
-            ["Weekend mode loading… 98%", "The last 2% is {short}. {price}."],
+            ["Friday has been approved ✅", "Attachment: {short}, {price}."],
+            ["Out of office: loading 🎉", "{short}, {price}. The weekend starts when we knock."],
+            ["The week is now closed for comments", "{short}, {price}, in 1–2 hours."],
+            ["Friday's only agenda item", "{short}, {price}. All in favour?"],
+            ["Your weekend called ahead", "It booked {short}. {price}. Shall we confirm?"],
+            ["Congratulations on completing the week 🏅", "Your award: {short}, {price}. We deliver the trophy."],
+            ["Friday evening, properly dressed", "{short}, {price}. The outfit is optional, slippers are fine."],
         ],
         'saturday' => [
-            ["Saturday doesn't need a reason", "But {short} at {price} is a good one anyway."],
-            ["Who's coming over?", "Whoever it is, they'll ask what you have. {short}, {price}."],
-            ["The grill, the people, the music", "One thing missing. {short}, {price}."],
-            ["Saturday plans?", "The good ones include {short}. {price}, in 1–2 hours."],
-            ["Kwanjula this weekend? 💍", "Don't arrive empty-handed. {short}, {price}."],
-            ["The match is on later ⚽", "Kick-off is better with {short}. {price}."],
+            ["Saturday's schedule: flexible", "One fixed appointment: {short}, {price}."],
+            ["Hosting tonight? Look effortless", "{short}, {price}. We do the effort."],
+            ["The grill is ready. The guests are early", "Only {short} is missing. {price}."],
+            ["Never arrive empty-handed", "{short}, {price}. You'll be invited again."],
+            ["Match day needs a strong bench ⚽", "Sign {short} today. Transfer fee: {price}."],
+            ["Saturday called. It's in a good mood", "Keep it that way: {short}, {price}."],
         ],
         'sunday' => [
-            ["Sunday lunch is not complete", "You know it. {short}, {price}, on the table in 1–2 hours."],
-            ["Slow Sunday mode: on", "Stay exactly where you are. {short}, {price}, we'll come to you."],
-            ["No alarm today 😌", "A day like this deserves {short}. {price}."],
-            ["Family coming over?", "Be the favourite one. {short}, {price}."],
-            ["Sunday plans: absolutely nothing", "Perfect. {short}, {price}, we'll come to you."],
+            ["Sunday lunch deserves a guest star ⭐", "Introducing {short}, {price}, in 1–2 hours."],
+            ["Today's plan: no plan", "Beautiful. {short}, {price}, we'll come to you."],
+            ["Family lunch, five-star edition", "{short}, {price}. Compliments go to the host."],
+            ["Slow Sunday, quick delivery", "{short}, {price}, in 1–2 hours."],
+            ["The good glasses deserve a day out", "Sunday is perfect. {short}, {price}."],
         ],
         'monday' => [
-            ["Monday, we're sorry", "We can't cancel it. We can make tonight better. {short}, {price}."],
-            ["You survived the weekend", "Now survive Monday. {short} is waiting at {price}."],
-            ["It's only Monday 😩", "Give yourself something to look forward to. {short}, {price}."],
+            ["Monday, but well organised", "Tonight is already sorted: {short}, {price}."],
+            ["A Monday with good news 📰", "{short}, {price}. Something nice for this evening."],
+            ["New week, excellent start", "{short}, {price}. We'll bring the evening to you."],
         ],
         'payday' => [
-            ["Salary has landed? 👀", "Before the relatives find out: {short}, {price}."],
-            ["End of month energy", "You worked for this. {short}, {price}."],
-            ["Mobile Money feeling heavy?", "We can help with that. {short}, {price}."],
-            ["Salary came, salary saw…", "Before it conquers you, get {short}. {price}."],
-            ["Treat yourself, you earned it 💸", "{short}, {price}. Future you says thank you."],
+            ["Payday etiquette 💼", "Bills first. Then {short}, {price}."],
+            ["Month-end report: approved ✅", "You worked for it. {short}, {price}."],
+            ["Your budget has a line for joy", "We found it. {short}, {price}."],
+            ["A small bonus, from you to you 🎁", "{short}, {price}. HR has no objections."],
+            ["The month is closing on a good note", "{short}, {price}, delivered in 1–2 hours."],
         ],
         // ---- festive gift (kafunda_mkt_gift): every other push leads with it while it runs.
         // {gift} gift name, {min} threshold like "50k". Only promise what checkout really gives.
@@ -1515,90 +1515,90 @@ function kafunda_mkt_copy() {
         ],
         // ---- real price cuts only: the one place the sale's name appears
         'sale' => [
-            ["{deal} did something nice {emoji}", "{short} was {was}, now {price}. We checked twice."],
-            ["{deal}: your wallet can relax", "{short} dropped from {was} to {price}."],
-            ["Was {was}. Now {price}", "{short}. {deal} is not joking."],
-            ["We cut the price on this one {emoji}", "{short}, {price} instead of {was}. Thank {deal}."],
-            ["Your favourite person just got cheaper", "OK, it's {short}. {was} down to {price}. {deal}."],
-            ["Don't tell the others", "{short} is {price} now, it was {was}. {deal}."],
+            ["Good news from the price department {emoji}", "{short} was {was}, now {price}. {deal}."],
+            ["{deal}: we did the maths for you", "{short}, from {was} to {price}."],
+            ["Was {was}. Now {price}", "{short}. {deal}. The old price sends its regards."],
+            ["This price has been on a diet {emoji}", "{short}, {was} down to {price}. {deal}."],
+            ["Same quality, better manners", "{short} now asks for {price} instead of {was}. {deal}."],
+            ["Your wallet asked us to share this", "{short} is {price}, it was {was}. {deal}."],
         ],
         // ---- by shelf: mixed in from midday, when a drink joke isn't out of place
         'themes' => [
             'wine' => [
-                ["Wine o'clock is a real time", "We checked. {short}, {price}."],
-                ["Dinner called, it wants wine", "{short}, {price}, before the food gets cold."],
-                ["Luwombo without wine? Bold", "{short}, {price}. Just saying."],
-                ["Red or white? Yes 🍷", "Start with {short}, {price}."],
-                ["Pairs well with matooke and gossip", "{short}, {price}. We don't judge the gossip."],
+                ["Dinner has requested a wine 🍷", "{short}, {price}. Dinner has good taste."],
+                ["You don't need to swirl it", "But you may. {short}, {price}."],
+                ["Notes of sunshine and good decisions", "{short}, {price}, in 1–2 hours."],
+                ["Luwombo has found its match", "{short}, {price}. A very happy couple."],
+                ["Wine expert in three easy steps", "Order {short}, {price}. Pour. Nod slowly."],
             ],
             'whisky' => [
-                ["The ice is ready. Where's the whisky?", "{short}, {price}, in 1–2 hours."],
-                ["Your glass looks lonely 🥃", "{short} for {price} will keep it company."],
-                ["Every family has that uncle", "The one who knows whisky. Be him tonight. {short}, {price}."],
-                ["Neat, rocks or with a story?", "{short} works for all three. {price}."],
+                ["Aged for years, delivered in hours 🥃", "{short}, {price}. We're the impatient part."],
+                ["The ice has been waiting patiently", "Introduce it to {short}. {price}."],
+                ["Every family has a whisky expert", "Tonight, it could be you. {short}, {price}."],
+                ["Neat, on ice, or with a good story", "{short} suits all three. {price}."],
             ],
             'beer' => [
-                ["Is your fridge OK?", "It told us it feels empty. {short}, {price}."],
-                ["Match or no match", "Cold beer is always the right idea. {short}, {price}."],
-                ["Nobody ever said too much fridge space", "Fill it up. {short}, {price}."],
-                ["Cold one? Cold one 🍺", "{short}, {price}, straight to your fridge."],
+                ["Your fridge has a vacancy 🍺", "{short} is a strong candidate. {price}."],
+                ["Cold, crisp and on the way", "{short}, {price}, in 1–2 hours."],
+                ["Every good match has a good host ⚽", "{short}, {price}. Seats are first come, first served."],
+                ["A meeting worth attending", "{short}, a few friends, {price}. No slides."],
             ],
             'gin' => [
-                ["Gin, tonic, lemon. Easy 🍋", "We bring the hard part. {short}, {price}."],
-                ["Kampala heat is not joking", "Lots of ice and {short}. {price}."],
-                ["G&T o'clock 🍋", "{short}, {price}. The vibes come free."],
+                ["Gin, tonic, lemon: a perfect team 🍋", "We'll send the captain. {short}, {price}."],
+                ["Kampala is warm. Gin is the reply 🍸", "{short}, {price}. Ice is highly recommended."],
+                ["A garden party, garden optional", "{short}, {price}, in 1–2 hours."],
             ],
             'champagne' => [
-                ["Pop something today 🍾", "No reason needed. Surviving this week counts. {short}, {price}."],
-                ["Celebrate something small", "Like it being today. {short}, {price}."],
-                ["Pop, fizz, cheers 🥂", "Any day can be a celebration. {short}, {price}."],
+                ["Something to celebrate? We'll wait 🍾", "Found it? Good. {short}, {price}."],
+                ["For big news and small victories", "{short}, {price}. Both count."],
+                ["The sound of good news 🥂", "It starts with a pop. {short}, {price}."],
             ],
             'vodka' => [
-                ["Clear some freezer space", "Vodka goes in, nothing freezes, everyone's impressed. {short}, {price}."],
-                ["Keep it simple tonight", "{short}, ice, done. {price}."],
-                ["The friend who goes with everything", "That's vodka. {short}, {price}."],
+                ["Your freezer has been promoted 🧊", "New role: looking after {short}. {price}."],
+                ["Gets along with everyone", "{short}, {price}. The perfect guest."],
+                ["Simple, clear, well chilled", "{short}, {price}. No further explanation needed."],
             ],
             'cognac' => [
-                ["Feeling fancy tonight?", "Go on then. {short}, {price}."],
-                ["After dinner, you need this", "A normal evening becomes a story. {short}, {price}."],
-                ["Sip slow, talk long", "Big conversations deserve {short}. {price}."],
+                ["After dinner, the second act", "Starring {short}. {price}."],
+                ["For conversations worth having slowly", "{short}, {price}. No rush at all."],
+                ["Distinguished. And so is the cognac", "{short}, {price}, in 1–2 hours."],
             ],
             'rum' => [
-                ["Rum, cola, lime. Done", "Three things, and we bring the best one. {short}, {price}."],
-                ["Beach vibes, no beach", "{short}, {price}. Kampala will do."],
+                ["Island holiday, no boarding pass 🏝️", "{short}, {price}, delivered to your gate."],
+                ["Rum, cola, lime: a classic trio", "We'll bring the lead singer. {short}, {price}."],
             ],
             'tequila' => [
-                ["Someone said tequila", "Now it's your problem. {short}, {price}."],
-                ["Salt. Lime. Group photo 📸", "{short}, {price}. We can't help with the photo."],
+                ["Salt, lime and good judgement 🌵", "You bring the last one. {short}, {price}."],
+                ["Every gathering has a turning point", "This one is called {short}. {price}."],
             ],
             'liqueur' => [
-                ["Dessert, but in a glass", "No baking needed. {short}, {price}."],
-                ["Something sweet for later?", "Over ice, it's unfair. {short}, {price}."],
+                ["Dessert, without the baking 🍫", "{short}, {price}. Serve over ice, accept praise."],
+                ["A sweet ending, delivered", "{short}, {price}, in 1–2 hours."],
             ],
             'spirits' => [
-                ["A little something for later", "Nothing fancy, just right. {short}, {price}."],
-                ["Keep one in the house", "Visitors always come. {short}, {price}."],
+                ["The cabinet has room for one more", "{short}, {price}. It will fit right in."],
+                ["Good spirits, in every sense", "{short}, {price}, in 1–2 hours."],
             ],
             'soft' => [
-                ["Not drinking tonight?", "Respect. We deliver these too. {short}, {price}."],
-                ["Mixers run out first", "Every time. {short}, {price}."],
-                ["The kids will ask", "Better be ready. {short}, {price}."],
-                ["The kids' table needs love too", "{short}, {price}. Everyone gets a glass."],
+                ["For the designated driver, our hero 🦸", "{short}, {price}. Drinks for everyone."],
+                ["Mixers always leave the party first", "Invite extra. {short}, {price}."],
+                ["Refreshment, right on schedule 🥤", "{short}, {price}, in 1–2 hours."],
+                ["Not drinking tonight? Excellent choice", "We have you covered too. {short}, {price}."],
             ],
             'cocktail' => [
-                ["Home bartender, this is your moment", "{short}, {price}. Your friends will talk."],
-                ["Same drink, new tricks", "{short} changes everything. {price}."],
+                ["Your home bar has been upgraded 🍹", "{short}, {price}. The tiny umbrella is optional."],
+                ["Bartender skills, minus the training", "Start with {short}. {price}."],
             ],
             'bundle' => [
-                ["More in one go 🎁", "{name}. All of it, {price}."],
-                ["Need a gift? Done", "{name}, {price}. It comes ready."],
+                ["Better together 🎁", "{name}. All of it, {price}."],
+                ["Gift shopping, finished early", "{name}, {price}. You can relax now."],
             ],
             // This shelf is cups, napkins, gift bags, openers and chocolate: keep lines true for all of them.
             'party' => [
-                ["Small thing, big difference", "{short}, {price}. Add it before you forget again."],
-                ["Everyone forgets this one", "Then the party starts. {short}, {price}."],
-                ["The little things matter", "Visitors notice. {short}, {price}."],
-                ["Hosting soon?", "Future you says add {short}. {price}."],
+                ["Details make the host 🎈", "{short}, {price}. Your guests will notice."],
+                ["The item everyone remembers too late", "Not you, not today. {short}, {price}."],
+                ["Small item, important job", "{short}, {price}. Every party needs a professional."],
+                ["Hosting soon? Consider this a nudge", "{short}, {price}, in 1–2 hours."],
             ],
         ],
     ];
@@ -1681,7 +1681,10 @@ function kafunda_mkt_short_name($name) {
     $name = trim(preg_replace('/\s+/', ' ', $name));
     if (preg_match('/\+|\bpack\b|\bcrate\b|\bcase\b|\bpieces?\b|pcs\b|\bx\s*\d/i', $name)) return $name;
     $short = preg_replace('/\s*[-–]\s*\d+(\.\d+)?\s*(ml|cl|l|ltr|litres?)\s*$/iu', '', $name);
-    return mb_strlen($short) > 34 ? rtrim(mb_substr($short, 0, 32)) . '…' : $short;
+    if (mb_strlen($short) <= 34) return $short;
+    // Cut at a whole word: "Glenfiddich Special Reserve…", not "…Reserve 12 Y…".
+    $cut = preg_replace('/\s+\S*$/u', '', mb_substr($short, 0, 33));
+    return preg_replace('/(\s+\d+|[\s,&–-]+)$/u', '', $cut) . '…'; // no stray number or dash at the end
 }
 
 /**
@@ -1767,6 +1770,7 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
     if ($gift && empty($led_by_gift) && ($c['message'] ?? '') !== '') {
         $c['message'] = rtrim($c['message']) . ' ' . kafunda_mkt_gift_tag($gift);
     }
+    $c['message'] = str_replace('….', '…', $c['message']); // shortened name at the end of a sentence
     $c['title'] = mb_substr($c['title'], 0, 65);
     $c['message'] = mb_substr($c['message'], 0, 240);
     return $c;
