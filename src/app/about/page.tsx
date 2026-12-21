@@ -48,7 +48,7 @@ export default function AboutPage() {
           alt="Wine cellar"
           fill
           sizes="100vw"
-          priority
+          preload
           className="object-cover opacity-30"
         />
         <div className="absolute inset-0 bg-linear-to-t from-zinc-950 via-transparent to-transparent" />

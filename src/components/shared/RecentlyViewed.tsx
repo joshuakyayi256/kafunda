@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Clock, X, ArrowRight } from "lucide-react";
-import { formatUGX } from "@/lib/utils";
+import { formatUGX, productPath } from "@/lib/utils";
 import type { Product } from "@/types";
 
 const KEY = "kafunda_recently_viewed";
@@ -81,7 +81,7 @@ export default function RecentlyViewed() {
                 <X className="h-3 w-3 text-zinc-500" />
               </button>
 
-              <Link href={`/shop?search=${encodeURIComponent(product.name)}`} className="block">
+              <Link href={productPath(product)} className="block">
                 <div className="relative aspect-square rounded-2xl bg-gray-50 border border-gray-100 overflow-hidden mb-3 group-hover:border-primary-red/30 transition-colors">
                   <Image
                     src={product.image_url}

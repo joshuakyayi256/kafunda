@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { SlidersHorizontal, X, ChevronDown, ChevronUp, Check } from "lucide-react";
+import { categoryLabel } from "@/lib/shop-seo";
 
 interface Props {
   categories: string[];
@@ -89,7 +90,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
   // Visible, removable chips for whatever is currently narrowing results.
   const activeChips: { key: string; label: string; clear: () => void }[] = [];
   if (currentCategory !== "All") {
-    activeChips.push({ key: "cat", label: currentCategory, clear: () => navigate({ category: null }) });
+    activeChips.push({ key: "cat", label: categoryLabel(currentCategory), clear: () => navigate({ category: null }) });
   }
   if (currentMinPrice !== null) {
     const min = Number(currentMinPrice);
@@ -137,7 +138,7 @@ export default function ShopFilters({ categories, currentCategory, currentFilter
                       : "text-zinc-600 hover:bg-gray-50 hover:text-zinc-900"
                     }`}
                 >
-                  <span>{cat}</span>
+                  <span>{categoryLabel(cat)}</span>
                   {active && <Check className="h-3.5 w-3.5" />}
                 </button>
               </li>

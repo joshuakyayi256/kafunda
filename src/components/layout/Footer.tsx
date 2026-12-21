@@ -22,7 +22,7 @@ import { CONTACT, SOCIAL, SITE, APP_LINKS } from "@/lib/constants";
 const SHOP_LINKS = [
   { label: "Beers & Ciders", href: "/shop?category=Beers" },
   { label: "Wines", href: "/shop?category=Wines" },
-  { label: "Whiskys", href: "/shop?category=Whiskys" },
+  { label: "Whisky", href: "/shop?category=Whiskys" },
   { label: "Gins & Vodkas", href: "/shop?category=Gins" },
   { label: "Today's Offers", href: "/shop?filter=offers" },
 ];

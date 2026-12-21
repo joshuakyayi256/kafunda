@@ -10,7 +10,7 @@ export interface Product {
     in_stock: boolean;
     is_sale: boolean;
     description: string;
-    abv: string;
+    /** Bottle size read from the name; empty when the name doesn't say. */
     volume: string;
     is_today_offer?: boolean;
     // New fields for high-conversion UI
@@ -21,4 +21,6 @@ export interface Product {
 
 export interface CartItem extends Product {
     quantity: number;
+    /** Sold out or delisted since it was added (set when prices are refreshed). */
+    unavailable?: boolean;
 }

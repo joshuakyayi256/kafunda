@@ -1,3 +1,4 @@
+import { isOverlayOpen } from "@/lib/useScrollLock";
 /**
  * Browser-side marketing signals, in one place:
  *  - Google Ads / GA4 events (add_to_cart, begin_checkout, purchase) so ad
@@ -247,14 +248,21 @@ export function maybePromptPush(delayMs = 3500, force = false) {
   const KEY = "kafunda:push-prompted-v2";
   const last = Number(store(KEY) ?? 0);
   if (!force && Date.now() - last < 3 * 24 * 60 * 60 * 1000) return;
-  setTimeout(() => {
+  // Not while they're paying or have the cart open: wait for a free moment.
+  let waits = 0;
+  const ask = () => {
+    if (!force && (isOverlayOpen() || window.location.pathname.startsWith("/checkout"))) {
+      if (waits++ < 40) setTimeout(ask, 3_000);
+      return;
+    }
     onesignal(async (os) => {
       if (os.User.PushSubscription.optedIn) return;
       await os.Slidedown.promptPush(force ? { force: true } : undefined);
       // Only counts once the prompt really appeared (promptPush throws if OneSignal can't run here).
       store(KEY, String(Date.now()));
     });
-  }, delayMs);
+  };
+  setTimeout(ask, delayMs);
 }
 
 // ── Abandoned-cart token ─────────────────────────────────────────────────────

@@ -11,14 +11,14 @@ import { Product } from "@/types";
 import type { Metadata } from "next";
 import { smartSearch } from "@/lib/search-intent";
 import { matchesBrand } from "@/lib/brands";
-import { CONTACT } from "@/lib/constants";
+import { CONTACT, SITE } from "@/lib/constants";
+import { categoryLabel, pageNumber, SHOP_PAGE_SIZE, shopView } from "@/lib/shop-seo";
 import ShopSeo from "@/components/seo/ShopSeo";
 
 /**
- * Category pages are real landing pages ("buy whisky online uganda"), so each
- * gets its own title and a self-canonical. Search, price, brand and page-2+
- * variants are near-duplicates: noindex them (links still followed) and point
- * the canonical at the clean category/shop URL.
+ * Category and brand pages are real landing pages ("whisky prices in uganda"),
+ * so each gets its own title and a self-canonical, page 2+ included. Search,
+ * price and offer variants are noindex. The rules live in lib/shop-seo.ts.
  */
 export async function generateMetadata({
     searchParams,
@@ -26,24 +26,41 @@ export async function generateMetadata({
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }): Promise<Metadata> {
     const params = await searchParams;
-    const category = typeof params.category === "string" && params.category !== "All" ? params.category : null;
-    const isVariant = ["search", "brand", "filter", "minPrice", "maxPrice"].some((k) => params[k] !== undefined)
-        || (typeof params.page === "string" && params.page !== "1");
+    const [categories, products] = await Promise.all([
+        getCategories(),
+        // The page makes the same (cached) call. null = store unreachable.
+        getAllProducts().catch(() => null),
+    ]);
+    const view = shopView(params, categories.map((c) => c.name));
+    const { canonical, page } = view;
 
-    const canonical = category ? `/shop?category=${encodeURIComponent(category)}` : "/shop";
-    const title = category
-        ? `Buy ${category} Online in Uganda | Prices & Delivery in Kampala`
+    // An empty brand page, or a page past the end, has nothing to rank.
+    const count = !products ? null : products.filter((p) =>
+        (!view.category || p.category.toLowerCase().includes(view.category.toLowerCase()))
+        && (!view.brand || matchesBrand(p, view.brand))).length;
+    const hasProducts = count === null || count > (page - 1) * SHOP_PAGE_SIZE;
+
+    const label = view.category ? categoryLabel(view.category) : view.brand;
+    const base = label
+        ? `${label} Prices in Uganda | Delivery in Kampala`
         : "Shop Wines, Spirits & Beer Online in Uganda";
-    const description = category
-        ? `Shop ${category.toLowerCase()} at the best prices in Uganda. Order online from Kafunda Wines & Spirits for 1–2 hour delivery across Kampala. Pay by Mobile Money, card or cash on delivery.`
+    const title = page > 1 ? `${base} | Page ${page}` : base;
+    const description = label
+        ? `See ${label} prices in Uganda shillings and order online from Kafunda Wines & Spirits. Delivery across Kampala in 1–2 hours. Pay by Mobile Money, card or cash on delivery.`
         : "Browse 500+ wines, whiskies, gins, tequilas, beers and spirits at Kafunda. 1–2 hour delivery across Kampala. Pay by Mobile Money, card or cash on delivery.";
 
     return {
         title,
         description,
         alternates: { canonical },
-        robots: isVariant ? { index: false, follow: true } : undefined,
-        openGraph: { title: `${title} | Kafunda Wines & Spirits`, description, url: canonical },
+        robots: view.indexable && hasProducts ? undefined : { index: false, follow: true },
+        openGraph: {
+            type: "website",
+            title: `${title} | Kafunda Wines & Spirits`,
+            description,
+            url: canonical,
+            images: [{ url: "/kafunda-logo-full.png", alt: SITE.name }],
+        },
     };
 }
 
@@ -54,15 +71,13 @@ export default async function ShopPage({
 }) {
     const params = await searchParams;
 
-    const currentCategory = typeof params.category === "string" ? params.category : "All";
-    const currentBrand    = typeof params.brand    === "string" ? params.brand    : null;
     const currentFilter   = typeof params.filter   === "string" ? params.filter   : null;
     const currentSearch   = typeof params.search   === "string" ? params.search   : null;
     const currentMinPrice = typeof params.minPrice === "string" ? Number(params.minPrice) : null;
     const currentMaxPrice = typeof params.maxPrice === "string" ? Number(params.maxPrice) : null;
-    const currentPage     = typeof params.page     === "string" ? parseInt(params.page) : 1;
+    const currentPage     = pageNumber(params.page);
 
-    const ITEMS_PER_PAGE = 24;
+    const ITEMS_PER_PAGE = SHOP_PAGE_SIZE;
 
     // getAllProducts() THROWS when Woo is unreachable — catch it so the shop
     // renders empty instead of a 500 error page.
@@ -75,6 +90,10 @@ export default async function ShopPage({
     ]);
     const safeProducts   = allProducts  || [];
     const safeCategories = wpCategories || [];
+
+    const view            = shopView(params, safeCategories.map((c) => c.name));
+    const currentCategory = view.category ?? "All";
+    const currentBrand    = view.brand;
 
     const dynamicCategories = ["All", ...safeCategories.map((c) => c.name)];
 
@@ -114,12 +133,12 @@ export default async function ShopPage({
     const pageTitle = currentSearch
         ? `Results for "${currentSearch}"`
         : currentBrand
-        ? currentBrand
+        ? `${currentBrand} prices in Uganda`
         : currentFilter === "offers"
         ? "Special Offers"
         : currentCategory !== "All"
-        ? currentCategory
-        : "Our Collection";
+        ? `${categoryLabel(currentCategory)} prices in Uganda`
+        : "Wines, spirits & beer";
 
     const sharedFiltersProps = {
         categories: dynamicCategories,
@@ -164,7 +183,7 @@ export default async function ShopPage({
                             const isActive = currentCategory.toLowerCase() === cat.toLowerCase();
                             const href = cat === "All"
                                 ? `/shop${currentFilter === "offers" ? "?filter=offers" : ""}`
-                                : `/shop?category=${cat}${currentFilter === "offers" ? "&filter=offers" : ""}`;
+                                : `/shop?category=${encodeURIComponent(cat)}${currentFilter === "offers" ? "&filter=offers" : ""}`;
                             return (
                                 <Link
                                     key={cat}
@@ -175,7 +194,7 @@ export default async function ShopPage({
                                             : "bg-white border-gray-100 text-gray-500 hover:border-gray-300"
                                     }`}
                                 >
-                                    {cat}
+                                    {cat === "All" ? cat : categoryLabel(cat)}
                                 </Link>
                             );
                         })}
@@ -202,7 +221,7 @@ export default async function ShopPage({
                                 const isActive = currentCategory.toLowerCase() === cat.toLowerCase();
                                 const href = cat === "All"
                                     ? `/shop${currentFilter === "offers" ? "?filter=offers" : ""}`
-                                    : `/shop?category=${cat}${currentFilter === "offers" ? "&filter=offers" : ""}`;
+                                    : `/shop?category=${encodeURIComponent(cat)}${currentFilter === "offers" ? "&filter=offers" : ""}`;
                                 return (
                                     <Link
                                         key={cat}
@@ -213,7 +232,7 @@ export default async function ShopPage({
                                                 : "bg-transparent border-gray-100 text-gray-400 hover:border-gray-300 hover:text-zinc-700"
                                         }`}
                                     >
-                                        {cat}
+                                        {cat === "All" ? cat : categoryLabel(cat)}
                                     </Link>
                                 );
                             })}
@@ -223,8 +242,8 @@ export default async function ShopPage({
                         {paginatedProducts.length > 0 ? (
                             <>
                                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 mb-8">
-                                    {paginatedProducts.map((product: Product) => (
-                                        <ProductCard key={product.id} product={product} />
+                                    {paginatedProducts.map((product: Product, i) => (
+                                        <ProductCard key={product.id} product={product} eager={i < 4} />
                                     ))}
                                 </div>
 
@@ -298,10 +317,13 @@ export default async function ShopPage({
                 </div>
 
                 <ShopSeo
-                    category={currentCategory !== "All" ? currentCategory : null}
+                    category={view.category}
+                    brand={view.brand}
+                    path={view.canonical}
                     products={paginatedProducts}
-                    showCopy={!currentSearch && !currentBrand && !currentFilter
-                        && currentMinPrice === null && currentMaxPrice === null && currentPage === 1}
+                    allProducts={filteredProducts}
+                    firstPosition={(currentPage - 1) * ITEMS_PER_PAGE + 1}
+                    showCopy={view.indexable && currentPage === 1}
                 />
             </div>
         </div>

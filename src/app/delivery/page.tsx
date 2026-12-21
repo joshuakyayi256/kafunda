@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DELIVERY_FEE, SITE } from "@/lib/constants";
 import { Truck, Clock, MapPin, ArrowRight, ShieldCheck, RotateCcw } from "lucide-react";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/delivery" },
-  title: "Delivery Policy",
+  title: "Alcohol Delivery in Kampala: Fees, Areas & Times",
   description:
-    "Kafunda Wines & Spirits delivery information, areas covered, fees, timing, and our returns policy.",
+    "Alcohol delivery in Kampala in 1–2 hours: areas covered, delivery fees, payment and our returns policy.",
   openGraph: {
-    title: "Delivery Policy | Kafunda Wines & Spirits",
+    images: [{ url: "/kafunda-logo-full.png", alt: SITE.name }],
+    title: "Alcohol Delivery in Kampala | Kafunda Wines & Spirits",
     description: "Delivery areas, fees, timing, and returns information.",
   },
 };
+
+// Same numbers checkout charges (lib/constants), so this page can't drift.
+const MIN_FEE = `UGX ${DELIVERY_FEE.MIN_UGX.toLocaleString("en-US")}`;
+const FREE_OVER = `UGX ${DELIVERY_FEE.FREE_DELIVERY_THRESHOLD_UGX.toLocaleString("en-US")}`;
 
 const deliveryAreas = [
   "Kololo", "Nakasero", "Bukoto", "Ntinda", "Muyenga",
@@ -22,7 +28,7 @@ const deliveryAreas = [
 const faqs = [
   {
     q: "What is the delivery fee?",
-    a: "Delivery is UGX 5,000 flat across all covered areas. Orders above UGX 200,000 qualify for free delivery.",
+    a: `The fee depends on the driving distance from our nearest store, starting from ${MIN_FEE}. Pin your location at checkout to see it before you order. Orders of ${FREE_OVER} or more are delivered free.`,
   },
   {
     q: "How long does delivery take?",
@@ -50,9 +56,9 @@ export default function DeliveryPage() {
         <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-4">
           Delivery
         </p>
-        <h1 className="text-5xl md:text-7xl font-black text-white uppercase tracking-tighter leading-[0.9]">
-          Fast. Reliable.<br />
-          <span className="text-primary-red">On time.</span>
+        <h1 className="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter leading-[0.95]">
+          Alcohol delivery{" "}<br />
+          <span className="text-primary-red">in Kampala</span>
         </h1>
       </section>
 
@@ -62,7 +68,7 @@ export default function DeliveryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
             { icon: Clock, title: "1–2 Hour Delivery", body: "From order confirmation to your door." },
-            { icon: Truck, title: "UGX 5,000 Fee", body: "Free on orders over UGX 200,000." },
+            { icon: Truck, title: `From ${MIN_FEE}`, body: `Based on distance. Free on orders of ${FREE_OVER} or more.` },
             { icon: MapPin, title: "Kampala-Wide", body: "All major areas in and around Kampala." },
           ].map((item) => (
             <div key={item.title} className="bg-zinc-50 border border-gray-100 rounded-2xl p-4">

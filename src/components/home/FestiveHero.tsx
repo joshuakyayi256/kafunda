@@ -98,18 +98,16 @@ export default function FestiveHero({
                 <Gift className="h-3 w-3" /> Festive season{saleEnds ? ` · ${saleEnds}` : ""}
               </p>
 
-              <h1
-                id="festive-hero-title"
-                className="text-[28px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl"
-              >
+              <p className="text-[28px] font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-6xl">
                 Spend more.
                 <span className="block text-amber-300">Get more!</span>
-              </h1>
+              </p>
 
-              <p className="mt-2 max-w-md text-xs font-medium leading-relaxed text-white/85 sm:text-sm">
+              {/* The heading says what we sell; the slogan above doesn't. */}
+              <h1 id="festive-hero-title" className="mt-2 max-w-md text-xs font-medium leading-relaxed text-white/85 sm:text-sm">
                 Christmas wines, whisky &amp; bubbly delivered across Kampala in{" "}
                 {DELIVERY.estimatedTime.replace("-", "–")}. Pay on delivery.
-              </p>
+              </h1>
 
               {/* The offer */}
               <div className="mt-3 inline-flex items-center gap-3 rounded-2xl bg-white px-2.5 py-2 sm:mt-4 sm:px-3.5 sm:py-2.5">
@@ -163,7 +161,7 @@ export default function FestiveHero({
                 alt={poster.alt}
                 width={poster.width}
                 height={poster.height}
-                priority
+                preload
                 sizes="(max-width: 640px) 112px, (max-width: 1024px) 224px, 256px"
                 className="h-auto w-full"
               />

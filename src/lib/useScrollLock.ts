@@ -44,6 +44,11 @@ function unlock() {
   }
 }
 
+/** True while any overlay (cart, search, quick view, payment, age gate) is open. */
+export function isOverlayOpen(): boolean {
+  return lockCount > 0;
+}
+
 /** Lock page scrolling while `active` is true. */
 export function useScrollLock(active: boolean) {
   useEffect(() => {

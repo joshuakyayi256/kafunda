@@ -119,15 +119,15 @@ export default function DailyPicksHero({
                 On now · {saleEnds}
               </p>
             )}
-            <h1 className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-white sm:text-5xl">
+            <p className="text-4xl font-black uppercase leading-[0.95] tracking-tighter text-white sm:text-5xl">
               {first}{" "}
               <span className="bg-linear-to-r from-brand-gold to-kafunda-mustard bg-clip-text text-transparent lg:block">
                 {rest.join(" ")}
               </span>
-            </h1>
-            <p className="mt-2 text-sm font-medium text-white/75">
-              Today&apos;s picks, delivered in {DELIVERY.estimatedTime.replace("-", "–")}. Pay on delivery.
             </p>
+            <h1 className="mt-2 text-sm font-medium text-white/75">
+              Wine, whisky &amp; beer delivered across Kampala in {DELIVERY.estimatedTime.replace("-", "–")}. Pay on delivery.
+            </h1>
             <div className="mt-3">
               <NewPicksCountdown />
             </div>

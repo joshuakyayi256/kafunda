@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { X, ShoppingBag, Star, ArrowRight } from "lucide-react";
+import { X, ShoppingBag, ArrowRight } from "lucide-react";
 import { Product } from "@/types";
 import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
@@ -93,16 +93,6 @@ export default function QuickViewModal({ product, onClose }: Props) {
                   {product.name}
                 </h2>
 
-                {/* Rating */}
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="flex items-center gap-0.5">
-                    {[1,2,3,4,5].map((s) => (
-                      <Star key={s} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-bold text-zinc-400">4.9 (48 reviews)</span>
-                </div>
-
                 {/* Price */}
                 <div className="flex items-baseline gap-3 mb-4">
                   <span className="text-2xl font-black text-zinc-900">
@@ -125,9 +115,11 @@ export default function QuickViewModal({ product, onClose }: Props) {
                 </div>
 
                 {/* Description */}
-                <p className="text-sm text-zinc-500 font-medium leading-relaxed mb-6 line-clamp-3">
-                  {product.description}
-                </p>
+                {!/^no description/i.test(product.description) && (
+                  <p className="text-sm text-zinc-500 font-medium leading-relaxed mb-6 line-clamp-3">
+                    {product.description}
+                  </p>
+                )}
 
                 {/* Actions */}
                 <div className="flex flex-col gap-3 mt-auto">

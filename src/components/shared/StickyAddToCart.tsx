@@ -3,7 +3,7 @@
 import { useEffect, useState, RefObject } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, Zap } from "lucide-react";
 import { Product } from "@/types";
 import { formatUGX } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
@@ -13,9 +13,11 @@ interface Props {
   quantity: number;
   /** ref to the main "Add to Cart" button — when it goes off-screen, we appear */
   triggerRef: RefObject<HTMLButtonElement | null>;
+  /** Straight to checkout. On phones the main button starts below the fold. */
+  onBuyNow: () => void;
 }
 
-export default function StickyAddToCart({ product, quantity, triggerRef }: Props) {
+export default function StickyAddToCart({ product, quantity, triggerRef, onBuyNow }: Props) {
   const { addToCart } = useCart();
   const [visible, setVisible] = useState(false);
 
@@ -38,7 +40,7 @@ export default function StickyAddToCart({ product, quantity, triggerRef }: Props
           transition={{ type: "spring", stiffness: 400, damping: 35 }}
           className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100"
         >
-          <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-2.5 flex items-center gap-4">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-2.5 flex items-center gap-2 sm:gap-4">
             {/* Thumbnail */}
             <div className="relative w-12 h-12 rounded-lg bg-gray-50 border border-gray-100 overflow-hidden shrink-0 hidden sm:block">
               <Image
@@ -59,10 +61,18 @@ export default function StickyAddToCart({ product, quantity, triggerRef }: Props
             {/* CTA */}
             <button
               onClick={() => addToCart(product, quantity)}
-              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-colors shrink-0"
+              aria-label={`Add ${product.name} to cart`}
+              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-3.5 min-h-11 rounded-xl font-bold text-xs uppercase tracking-wide transition-colors shrink-0"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>Add to Cart</span>
+              <span>Add<span className="hidden sm:inline"> to Cart</span></span>
+            </button>
+            <button
+              onClick={onBuyNow}
+              className="flex items-center gap-1.5 bg-zinc-900 hover:bg-black text-white px-3.5 min-h-11 rounded-xl font-bold text-xs uppercase tracking-wide transition-colors shrink-0"
+            >
+              <Zap className="h-4 w-4" />
+              <span>Buy now</span>
             </button>
           </div>
         </motion.div>

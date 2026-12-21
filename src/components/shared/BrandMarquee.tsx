@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BRANDS, type Brand } from "@/lib/brands";
+import { FEATURED_BRANDS, type Brand as AnyBrand } from "@/lib/brands";
+
+type Brand = AnyBrand & { logo: string };
 
 /**
  * Brand tile: the logo in FULL ORIGINAL COLOUR (per client - no greyscale)
@@ -96,7 +98,7 @@ function MarqueeRow({
  * respects reduced-motion (see globals).
  */
 const BrandMarquee = ({ counts }: { counts?: Record<string, number> }) => {
-    const brands = counts ? BRANDS.filter((b) => (counts[b.name] ?? 0) > 0) : BRANDS;
+    const brands = counts ? FEATURED_BRANDS.filter((b) => (counts[b.name] ?? 0) > 0) : FEATURED_BRANDS;
     if (brands.length < 2) return null;
 
     const half = Math.ceil(brands.length / 2);

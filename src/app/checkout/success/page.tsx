@@ -19,7 +19,7 @@
  * COD never lands here — it has its own inline success screen in /checkout.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -40,7 +40,7 @@ function NextStepsCard() {
       <h2 className="text-xs font-black uppercase tracking-widest text-zinc-500 mb-4">What Happens Next</h2>
       <div className="space-y-4">
         {[
-          { icon: Phone, title: "We'll call to confirm", body: "Our team will call you within 30 minutes to confirm your order details." },
+          { icon: Phone, title: "We'll call to confirm", body: "Our team will call you shortly to confirm your order details." },
           { icon: Package, title: "Order prepared", body: "Your items are picked, packed, and handed to our delivery team." },
           { icon: CheckCircle, title: "Delivered in 1–2 hours", body: "Your order arrives at your door within 1–2 hours of confirmation." },
         ].map(({ icon: Icon, title, body }) => (
@@ -75,7 +75,7 @@ function initialStatus(orderRef: string, trackingId: string, notificationType: s
   return "loading";
 }
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccess() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { clearCart } = useCart();
@@ -134,6 +134,7 @@ export default function CheckoutSuccessPage() {
 
     let cancelled = false;
     let polls = 0;
+    let invalids = 0;
     let timer: ReturnType<typeof setTimeout>;
 
     async function poll() {
@@ -153,7 +154,10 @@ export default function CheckoutSuccessPage() {
           setStatus("success");
           return;
         }
-        if (data.status === "failed" || data.status === "invalid" || data.status === "reversed") {
+        // INVALID can show for a few seconds while Mobile Money clears, so it
+        // only counts as a failure once Pesapal has repeated it.
+        invalids = data.status === "invalid" ? invalids + 1 : 0;
+        if (data.status === "failed" || data.status === "reversed" || invalids >= 4) {
           if (typeof data.reason === "string" && data.reason) setFailReason(data.reason);
           setStatus("failed");
           return;
@@ -315,5 +319,14 @@ export default function CheckoutSuccessPage() {
 
       </div>
     </div>
+  );
+}
+
+/** useSearchParams needs a Suspense boundary for the page to build. */
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense fallback={<div className="min-h-[80vh]" />}>
+      <CheckoutSuccess />
+    </Suspense>
   );
 }

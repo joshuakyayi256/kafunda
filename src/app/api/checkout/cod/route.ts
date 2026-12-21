@@ -52,6 +52,8 @@ interface CheckoutPayload {
   customer: IncomingCustomer;
   cart: IncomingCartItem[];
   idempotencyKey?: string;
+  /** The first attempt with this key never got an answer: it may have gone through. */
+  retry?: boolean;
 }
 
 interface VerifiedLine {
@@ -79,7 +81,7 @@ function purgeExpiredIdempotency() {
 }
 
 class CheckoutError extends Error {
-  constructor(message: string, public status: number = 400) {
+  constructor(message: string, public status: number = 400, public productId?: string) {
     super(message);
     this.name = "CheckoutError";
   }
@@ -149,8 +151,8 @@ async function verifyCartAndPrice(
 
   for (const w of wanted) {
     const product = byId.get(w.id);
-    if (!product) throw new CheckoutError(`A product in your cart (#${w.id}) is no longer available.`);
-    if (!product.in_stock) throw new CheckoutError(`"${product.name}" is out of stock.`);
+    if (!product) throw new CheckoutError("Something in your cart is no longer available.", 409, w.id);
+    if (!product.in_stock) throw new CheckoutError(`"${product.name}" is out of stock.`, 409, w.id);
     if (product.price_ugx <= 0) throw new CheckoutError(`"${product.name}" has invalid pricing.`);
 
     const lineTotal = product.price_ugx * w.quantity;
@@ -166,6 +168,43 @@ async function verifyCartAndPrice(
   }
 
   return { lines, subtotal };
+}
+
+/**
+ * The order an earlier attempt with this key created, if any. The in-memory cache above
+ * lives on one server instance, so a retry can land where it's empty: ask Woo instead.
+ * Throws when Woo can't be asked, because guessing "no" would place the order twice.
+ */
+async function findEarlierOrder(key: string, auth: string): Promise<{ id: number; deliveryFee: number } | null> {
+  const query = new URLSearchParams({
+    per_page: "50",
+    after: new Date(Date.now() - IDEMPOTENCY_TTL_MS).toISOString().slice(0, 19),
+    dates_are_gmt: "true",
+    _fields: "id,meta_data,fee_lines",
+  });
+  let orders: unknown = null;
+  try {
+    const res = await fetch(`${WC_BASE}/wp-json/wc/v3/orders?${query}`, {
+      cache: "no-store",
+      headers: { Accept: "application/json", Authorization: `Basic ${auth}`, ...WC_HEADERS },
+    });
+    if (res.ok) orders = await res.json();
+  } catch (err) {
+    console.error("[COD] Could not look for an earlier order:", err);
+  }
+  if (!Array.isArray(orders)) {
+    throw new CheckoutError(
+      "We're checking whether your order already went through. Please tap again in a moment, or message us on WhatsApp.",
+      503
+    );
+  }
+  type Order = { id: number; meta_data?: { key: string; value: unknown }[]; fee_lines?: { name: string; total: string }[] };
+  const found = (orders as Order[]).find((o) =>
+    o.meta_data?.some((m) => m.key === "_kafunda_idempotency_key" && m.value === key)
+  );
+  if (!found) return null;
+  const fee = found.fee_lines?.find((f) => f.name === "Delivery");
+  return { id: found.id, deliveryFee: fee ? Number(fee.total) || 0 : 0 };
 }
 
 function cityLabel(customer: IncomingCustomer): string {
@@ -198,6 +237,25 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const wcKey = process.env.WC_CONSUMER_KEY || process.env.WP_APP_USER;
+    const wcSecret = process.env.WC_CONSUMER_SECRET || process.env.WP_APP_PASS;
+    if (!wcKey || !wcSecret) throw new Error("Missing WC credentials on the server.");
+    const base64Auth = Buffer.from(`${wcKey}:${wcSecret}`).toString("base64");
+
+    if (idempotencyKey && payload.retry) {
+      const earlier = await findEarlierOrder(idempotencyKey, base64Auth);
+      if (earlier) {
+        console.log(`[COD] Retry found order ${earlier.id} for key=${idempotencyKey}`);
+        return NextResponse.json({
+          success: true,
+          wc_order_id: earlier.id,
+          order_number: `KAF-${earlier.id}`,
+          delivery_fee: earlier.deliveryFee,
+          replayed: true,
+        });
+      }
+    }
+
     // 3. Server-side cart + price verification (batched)
     const { lines, subtotal } = await verifyCartAndPrice(payload.cart);
 
@@ -222,10 +280,6 @@ export async function POST(request: NextRequest) {
     const deliveryFee = freeDelivery ? 0 : (delivery?.feeUgx ?? 0);
 
     // 5. Create the Woo order
-    const wcKey = process.env.WC_CONSUMER_KEY || process.env.WP_APP_USER;
-    const wcSecret = process.env.WC_CONSUMER_SECRET || process.env.WP_APP_PASS;
-    if (!wcKey || !wcSecret) throw new Error("Missing WC credentials on the server.");
-
     const metaData: { key: string; value: string }[] = [];
     if (idempotencyKey) {
       metaData.push({ key: "_kafunda_idempotency_key", value: idempotencyKey });
@@ -286,7 +340,6 @@ export async function POST(request: NextRequest) {
       meta_data: metaData,
     };
 
-    const base64Auth = Buffer.from(`${wcKey}:${wcSecret}`).toString("base64");
     const res = await fetch(`${WC_BASE}/wp-json/wc/v3/orders`, {
       method: "POST",
       headers: {
@@ -326,7 +379,7 @@ export async function POST(request: NextRequest) {
   } catch (err: unknown) {
     if (err instanceof CheckoutError) {
       console.warn("[COD API] Validation:", err.message);
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return NextResponse.json({ error: err.message, product_id: err.productId }, { status: err.status });
     }
     const message = err instanceof Error ? err.message : "Unknown server error.";
     console.error("[COD API] Error:", message);

@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getProductBySlug, getProductsPreview } from "@/lib/api";
 import { SITE } from "@/lib/constants";
 import { productPath, productSlug } from "@/lib/utils";
+import { categoryLabel, categoryPath } from "@/lib/shop-seo";
 import ProductDetailsClient from "@/components/shared/ProductDetailsClient";
 import type { Product } from "@/types";
 
@@ -16,7 +17,9 @@ function plainDescription(product: Product): string {
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
-  const fallback = `Buy ${product.name} online in Uganda from Kafunda Wines & Spirits. Fast delivery across Kampala. Pay by mobile money, card or cash on delivery.`;
+  const fallback = product.in_stock
+    ? `Buy ${product.name} online in Uganda from Kafunda Wines & Spirits. Fast delivery across Kampala. Pay by mobile money, card or cash on delivery.`
+    : `See the ${product.name} price in Uganda and similar drinks in stock at Kafunda Wines & Spirits, Kampala.`;
   // Woo placeholder text is not a description.
   if (!text || /^no description( available)?\.?$/i.test(text)) return fallback;
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
@@ -35,7 +38,7 @@ export async function generateMetadata(
   const title = `${product.name} Price in Uganda`;
   // Price + delivery up front in the search snippet: that's what wins the click.
   const price = product.price_ugx > 0 ? `UGX ${product.price_ugx.toLocaleString("en-US")}` : "";
-  const lead = `${product.name}${price ? ` for ${price}` : ""}. ${product.in_stock ? "In stock, " : ""}${product.in_stock ? "d" : "D"}elivered in Kampala in 1–2 hours.`;
+  const lead = `${product.name}${price ? ` for ${price}` : ""}. ${product.in_stock ? "In stock, delivered in Kampala in 1–2 hours." : "Out of stock right now."}`;
   const body = plainDescription(product);
   const description = (`${lead} ${body}`.length > 160 ? `${lead} ${body}`.slice(0, 157).trimEnd() + "…" : `${lead} ${body}`);
 
@@ -65,10 +68,12 @@ function productJsonLd(product: Product) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: [product.image_url, ...(product.gallery_urls || [])].filter(Boolean),
+    // The main photo is also the first gallery photo.
+    image: [...new Set([product.image_url, ...(product.gallery_urls || [])].filter(Boolean))],
     description: plainDescription(product),
     sku: product.id,
-    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    // "Kafunda Selection" is our placeholder for "brand not detected".
+    ...(product.brand && product.brand !== "Kafunda Selection" ? { brand: { "@type": "Brand", name: product.brand } } : {}),
     category: product.category.split(",")[0]?.trim() || undefined,
     offers: {
       "@type": "Offer",
@@ -90,7 +95,7 @@ function breadcrumbJsonLd(product: Product) {
   const items = [
     { name: "Home", url: SITE.url },
     { name: "Shop", url: `${SITE.url}/shop` },
-    ...(category ? [{ name: category, url: `${SITE.url}/shop?category=${encodeURIComponent(category)}` }] : []),
+    ...(category ? [{ name: categoryLabel(category), url: `${SITE.url}${categoryPath(category)}` }] : []),
     { name: product.name, url: `${SITE.url}${productPath(product)}` },
   ];
   return {

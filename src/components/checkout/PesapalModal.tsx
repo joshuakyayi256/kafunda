@@ -82,6 +82,8 @@ interface PesapalModalProps {
   onFailed: (message: string) => void;
   /** Customer dismissed the modal while the payment page was still open. */
   onDismiss: () => void;
+  /** Still unconfirmed after a long wait: the customer may well have paid. */
+  onUnconfirmed: () => void;
 }
 
 export default function PesapalModal({
@@ -92,6 +94,7 @@ export default function PesapalModal({
   onCompleted,
   onFailed,
   onDismiss,
+  onUnconfirmed,
 }: PesapalModalProps) {
   const [phase, setPhase] = useState<Phase>("paying");
   const [frameLoaded, setFrameLoaded] = useState(false);
@@ -139,6 +142,11 @@ export default function PesapalModal({
    */
   const handleCancel = useCallback(async () => {
     if (cancelling || settledRef.current) return;
+    if (phase === "timeout") { // don't cancel something they may have paid for
+      settledRef.current = true;
+      onUnconfirmed();
+      return;
+    }
     setCancelling(true);
     try {
       // The server checks with Pesapal: a paid order is confirmed, an unpaid
@@ -154,7 +162,7 @@ export default function PesapalModal({
     if (settledRef.current) return;
     settledRef.current = true;
     onDismiss();
-  }, [cancelling, trackingId, settleCompleted, onDismiss]);
+  }, [cancelling, phase, trackingId, settleCompleted, onDismiss, onUnconfirmed]);
 
   // Escape key cancels too.
   useEffect(() => {
@@ -196,6 +204,7 @@ export default function PesapalModal({
 
     let cancelled = false;
     let polls = 0;
+    let invalids = 0;
     let timer: ReturnType<typeof setTimeout>;
     const maxPolls = phase === "verifying" ? MAX_POLLS_VERIFYING : MAX_POLLS_PAYING;
 
@@ -250,9 +259,12 @@ export default function PesapalModal({
         // leaving them watching a spinner. INVALID / REVERSED only count once
         // they're back from the payment page: an unattempted transaction
         // reads as INVALID.
+        // Even then INVALID can show briefly while Mobile Money clears, so it
+        // has to repeat before we tell someone their payment failed.
+        invalids = data.status === "invalid" ? invalids + 1 : 0;
         if (
           data.status === "failed" ||
-          (phase === "verifying" && (data.status === "invalid" || data.status === "reversed"))
+          (phase === "verifying" && (data.status === "reversed" || invalids >= 5))
         ) {
           const reason = data.reason || "Payment was not completed.";
           void finalizeInWoo(); // records the failure against the order; don't make the customer wait
@@ -307,11 +319,11 @@ export default function PesapalModal({
             type="button"
             onClick={() => void handleCancel()}
             disabled={cancelling}
-            aria-label="Cancel payment"
+            aria-label={phase === "timeout" ? "Close" : "Cancel payment"}
             className="flex shrink-0 items-center gap-1.5 rounded-full border border-gray-200 px-3 py-2 text-xs font-bold text-zinc-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-60"
           >
             {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
-            {cancelling ? "Cancelling…" : "Cancel"}
+            {cancelling ? "Cancelling…" : phase === "timeout" ? "Close" : "Cancel"}
           </button>
         </div>
 
@@ -389,12 +401,8 @@ export default function PesapalModal({
               </a>
               <button
                 type="button"
-                onClick={() =>
-                  settleFailed(
-                    `Payment for ${orderRef} is still being confirmed. If you completed the prompt, do NOT pay again. Our team will confirm it on your call.`
-                  )
-                }
-                className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:text-zinc-700"
+                onClick={() => void handleCancel()}
+                className="min-h-11 px-3 text-xs font-bold uppercase tracking-widest text-zinc-400 transition-colors hover:text-zinc-700"
               >
                 Close
               </button>

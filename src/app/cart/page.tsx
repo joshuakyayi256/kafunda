@@ -18,6 +18,8 @@ import { formatUGX, productPath } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import CompleteYourOrder from "@/components/shared/CompleteYourOrder";
 import GiftProgress from "@/components/shared/GiftProgress";
+import CartUpdates from "@/components/shared/CartUpdates";
+import { qualifiesForFreeDelivery } from "@/lib/constants";
 
 const CartPage = () => {
   const { cart, removeFromCart, updateQuantity, itemsCount, subtotal, restoreCart } =
@@ -117,6 +119,7 @@ const CartPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         {/* Left: Item List */}
         <div className="lg:col-span-8 space-y-6">
+          <CartUpdates />
           <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-4">
             <div className="divide-y divide-gray-100">
               {cart.map((item) => (
@@ -166,7 +169,8 @@ const CartPage = () => {
                           onClick={() =>
                             updateQuantity(item.id, item.quantity - 1)
                           }
-                          className="p-2 text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
+                          aria-label={`One less ${item.name}`}
+                          className="grid h-11 w-11 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
                         >
                           <Minus className="h-4 w-4" />
                         </button>
@@ -177,7 +181,8 @@ const CartPage = () => {
                           onClick={() =>
                             updateQuantity(item.id, item.quantity + 1)
                           }
-                          className="p-2 text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
+                          aria-label={`One more ${item.name}`}
+                          className="grid h-11 w-11 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -186,7 +191,8 @@ const CartPage = () => {
                       {/* Remove Button */}
                       <button
                         onClick={() => removeFromCart(item.id)}
-                        className="flex items-center text-xs font-bold text-gray-400 hover:text-primary-red transition-colors uppercase tracking-widest px-2.5 py-2 rounded-lg hover:bg-red-50"
+                        aria-label={`Remove ${item.name}`}
+                        className="flex min-h-11 items-center text-xs font-bold text-gray-400 hover:text-red-600 transition-colors uppercase tracking-widest px-3.5 rounded-lg hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4 sm:mr-2" />
                         <span className="hidden sm:inline">Remove</span>
@@ -229,17 +235,19 @@ const CartPage = () => {
                 </span>
               </div>
 
-              {/* Delivery: quoted on the confirmation call, not charged here */}
+              {/* Delivery: worked out from the pin at checkout */}
               <div className="flex justify-between text-sm text-zinc-600 font-medium pb-4 border-b border-gray-100">
                 <span className="flex items-center">Delivery</span>
-                <span className="text-xs text-zinc-400 text-right">
-                  Quoted on confirmation call
-                </span>
+                {qualifiesForFreeDelivery(subtotal) ? (
+                  <span className="font-bold text-kafunda-green">Free</span>
+                ) : (
+                  <span className="text-xs text-zinc-500 text-right">Calculated at checkout</span>
+                )}
               </div>
 
               <div className="flex justify-between items-baseline pt-2">
                 <span className="text-sm font-bold uppercase tracking-widest text-zinc-500">
-                  Total Due Now
+                  {qualifiesForFreeDelivery(subtotal) ? "Total" : "Total before delivery"}
                 </span>
                 <span className="text-2xl font-black text-primary-red">
                   {formatUGX(subtotal)}
@@ -252,9 +260,10 @@ const CartPage = () => {
               <div className="flex items-start gap-3">
                 <Truck className="h-5 w-5 text-zinc-500 mt-0.5 shrink-0" />
                 <p className="text-xs text-zinc-500 leading-relaxed">
-                  We deliver across Kampala in 1-2 hours. Your delivery fee
-                  depends on your location, so our team confirms it by phone
-                  after you order.
+                  We deliver across Kampala in 1-2 hours.{" "}
+                  {qualifiesForFreeDelivery(subtotal)
+                    ? "Delivery is free on this order."
+                    : "Set your location at checkout and you see the delivery fee before you order."}
                 </p>
               </div>
             </div>

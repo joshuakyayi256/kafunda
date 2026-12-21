@@ -51,11 +51,12 @@ const INTENT_TERMS: Record<string, string[]> = {
 
 /** Price-sort hints from intent words. */
 type PriceSort = "asc" | "desc" | null;
+const CHEAP_WORDS = ["cheap", "cheapest", "affordable", "budget", "low", "inexpensive"];
+const PREMIUM_WORDS = ["premium", "luxury", "expensive", "high-end", "top", "best", "finest", "gift"];
+const PRICE_WORDS = new Set([...CHEAP_WORDS, ...PREMIUM_WORDS]);
 function priceSortFromQuery(words: string[]): PriceSort {
-  const cheap = ["cheap", "cheapest", "affordable", "budget", "low", "inexpensive"];
-  const premium = ["premium", "luxury", "expensive", "high-end", "top", "best", "finest", "gift"];
-  if (words.some((w) => cheap.includes(w))) return "asc";
-  if (words.some((w) => premium.includes(w))) return "desc";
+  if (words.some((w) => CHEAP_WORDS.includes(w))) return "asc";
+  if (words.some((w) => PREMIUM_WORDS.includes(w))) return "desc";
   return null;
 }
 
@@ -79,9 +80,54 @@ const STOPWORDS = new Set([
   "under", "around", "about", "that", "is", "are",
 ]);
 
+/** "Gordon's" and "Rosé" match "gordons" and "rose". */
+function plain(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’`]/g, "");
+}
+
+/** Letters to add, drop, change or swap to turn one word into the other. */
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/**
+ * "hennesy" → "hennessy": swaps a word nothing in the shop contains for the closest word that
+ * something does. Words we already understand, and short ones, are left alone.
+ */
+function fixSpelling(query: string, products: Product[]): string {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  const isKnown = (w: string) => STOPWORDS.has(w) || w in SYNONYMS || w in INTENT_TERMS || PRICE_WORDS.has(w);
+  if (words.every((w) => w.length < 4 || isKnown(w))) return words.join(" ");
+
+  const texts = products.map((p) => plain(`${p.name} ${p.category} ${p.brand}`));
+  const vocabulary = new Set([...Object.keys(SYNONYMS), ...texts.join(" ").split(/[^a-z]+/).filter((w) => w.length >= 4)]);
+  return words
+    .map((w) => {
+      if (w.length < 4 || /\d/.test(w) || isKnown(w) || texts.some((t) => t.includes(w))) return w;
+      const allowed = w.length <= 5 ? 1 : 2;
+      let best = w;
+      let bestDistance = allowed + 1;
+      for (const v of vocabulary) {
+        if (v[0] !== w[0] || Math.abs(v.length - w.length) > allowed) continue;
+        const distance = editDistance(w, v);
+        if (distance < bestDistance) { best = v; bestDistance = distance; }
+      }
+      return best;
+    })
+    .join(" ");
+}
+
 /** Parse a natural-language query into match terms + sort hints. */
 export function parseQuery(rawInput: string): ParsedQuery {
-  const raw = rawInput.trim().toLowerCase().slice(0, 80);
+  const raw = plain(rawInput.trim()).slice(0, 80);
   const words = raw.split(/\s+/).filter((w) => w && !STOPWORDS.has(w));
 
   const terms = new Set<string>();
@@ -101,10 +147,10 @@ export function parseQuery(rawInput: string): ParsedQuery {
 
 /** Score a product against a parsed query. Higher = better match. */
 export function scoreProductSmart(p: Product, parsed: ParsedQuery): number {
-  const name = (p.name || "").toLowerCase();
-  const category = (p.category || "").toLowerCase();
-  const brand = (p.brand || "").toLowerCase();
-  const description = (p.description || "").toLowerCase();
+  const name = plain(p.name || "");
+  const category = plain(p.category || "");
+  const brand = plain(p.brand || "");
+  const description = plain(p.description || "");
   const volume = (p.volume || "").toLowerCase();
 
   let s = 0;
@@ -134,12 +180,29 @@ export function scoreProductSmart(p: Product, parsed: ParsedQuery): number {
   return s;
 }
 
+/** Does the product contain this word (or something that means it) at the start of a word? */
+function hasWord(p: Product, word: string): boolean {
+  const text = ` ${plain(`${p.name} ${p.category} ${p.brand}`).replace(/[^a-z0-9.]+/g, " ")}`;
+  return [word, ...(SYNONYMS[word] ?? [])].some((w) => text.includes(` ${w}`));
+}
+
 /** Full smart filter+sort for a product list. */
 export function smartSearch(products: Product[], rawInput: string): Product[] {
-  const parsed = parseQuery(rawInput);
+  const parsed = parseQuery(fixSpelling(rawInput.slice(0, 80), products));
   if (parsed.terms.length === 0 && !parsed.raw) return products;
 
-  const scored = products
+  // "red label" means both words, and "gin" isn't "oriGINal". Only when nothing
+  // has them all do we fall back to loose matches. Wishes ("gift", "cheap") never rule anything out.
+  const needed = parsed.raw.split(/\s+/).filter((w) =>
+    w && !STOPWORDS.has(w) && !(w in INTENT_TERMS) && !PRICE_WORDS.has(w));
+  let exact = needed.length ? products.filter((p) => needed.every((w) => hasWord(p, w))) : [];
+  // "red bull" is written "Redbull" in the shop.
+  if (!exact.length && needed.length > 1) {
+    const joined = needed.join("");
+    exact = products.filter((p) => plain(p.name).replace(/[^a-z0-9]/g, "").includes(joined));
+  }
+
+  const scored = (exact.length ? exact : products)
     .map((p) => ({ p, s: scoreProductSmart(p, parsed) }))
     .filter(({ s }) => s > 0);
 

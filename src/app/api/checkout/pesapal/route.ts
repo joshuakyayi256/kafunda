@@ -76,6 +76,7 @@ interface IdempotencyEntry {
   redirectUrl: string;
   trackingId: string;
   merchantRef: string;
+  amount: number;
   createdAt: number;
 }
 
@@ -103,7 +104,7 @@ function purgeExpiredIdempotency() {
 // -- Error class for user-facing validation issues -------------------------
 
 class CheckoutError extends Error {
-  constructor(message: string, public status: number = 400) {
+  constructor(message: string, public status: number = 400, public productId?: string) {
     super(message);
     this.name = "CheckoutError";
   }
@@ -272,8 +273,8 @@ async function verifyCartAndPrice(
 
   for (const w of wanted) {
     const product = byId.get(w.id);
-    if (!product) throw new CheckoutError(`A product in your cart (#${w.id}) is no longer available.`);
-    if (!product.in_stock) throw new CheckoutError(`"${product.name}" is out of stock.`);
+    if (!product) throw new CheckoutError("Something in your cart is no longer available.", 409, w.id);
+    if (!product.in_stock) throw new CheckoutError(`"${product.name}" is out of stock.`, 409, w.id);
     if (product.price_ugx <= 0) throw new CheckoutError(`"${product.name}" has invalid pricing.`);
 
     const lineTotal = product.price_ugx * w.quantity;
@@ -473,6 +474,7 @@ export async function POST(request: NextRequest) {
         order_tracking_id: existing.trackingId,
         merchant_reference: existing.merchantRef,
         wc_order_id: existing.wcOrderId,
+        amount: existing.amount,
         replayed: true,
       });
     }
@@ -584,6 +586,7 @@ export async function POST(request: NextRequest) {
         redirectUrl: submitData.redirect_url,
         trackingId: submitData.order_tracking_id ?? "",
         merchantRef,
+        amount: total,
         createdAt: Date.now(),
       });
     }
@@ -594,13 +597,14 @@ export async function POST(request: NextRequest) {
       order_tracking_id: submitData.order_tracking_id,
       merchant_reference: merchantRef,
       wc_order_id: wcOrderId,
+      amount: total, // what Pesapal will really ask for
       delivery_fee: deliveryFee,
       free_delivery: freeDelivery,
     });
   } catch (err: unknown) {
     if (err instanceof CheckoutError) {
       console.warn("[Pesapal API] Validation:", err.message);
-      return NextResponse.json({ error: err.message }, { status: err.status });
+      return NextResponse.json({ error: err.message, product_id: err.productId }, { status: err.status });
     }
     const message = err instanceof Error ? err.message : "Unknown server error.";
     console.error("[Pesapal API] Error:", message);

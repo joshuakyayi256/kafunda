@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Gift, Loader2, CheckCircle, Mail, ArrowRight, ShieldCheck, Percent, Zap, Truck } from "lucide-react";
 import { maybePromptPush } from "@/lib/track";
+import { isOverlayOpen } from "@/lib/useScrollLock";
 
 const KEY = "kafunda:offers-popup";
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -43,12 +44,18 @@ export default function OffersSignup() {
   useEffect(() => {
     if (blocked) return;
     let fired = false;
+    // Never on top of the cart, search or a quick view: that hides Checkout.
     const show = () => {
-      if (fired || !shouldShow()) return;
+      if (fired || isOverlayOpen() || !shouldShow()) return;
       fired = true;
       setOpen(true);
     };
-    const timer = setTimeout(show, DELAY_MS);
+    let timer: ReturnType<typeof setTimeout>;
+    const showWhenFree = () => {
+      show();
+      if (!fired) timer = setTimeout(showWhenFree, 5_000);
+    };
+    timer = setTimeout(showWhenFree, DELAY_MS);
     const onLeave = (e: MouseEvent) => {
       if (e.clientY <= 0 && !e.relatedTarget) show();
     };

@@ -14,6 +14,7 @@ import type { CartItem } from "@/types";
 import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE } from "@/lib/constants";
 import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
 import GiftProgress from "@/components/shared/GiftProgress";
+import CartUpdates from "@/components/shared/CartUpdates";
 
 const PAYMENT_LOGOS = [
   { src: "/payments/mtn-momo.jpg", alt: "MTN Mobile Money" },
@@ -135,6 +136,31 @@ function writeSavedDetails(d: SavedDetails) {
   }
 }
 
+/**
+ * What's typed so far, so a reload (or a phone that drops the tab) doesn't
+ * wipe the form. Kept for this tab only and cleared once the order is in.
+ */
+const DRAFT_KEY = "kafunda_checkout_draft";
+
+function readDraft(): SavedDetails | null {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    const d = raw ? (JSON.parse(raw) as SavedDetails) : null;
+    return d?.form ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(d: SavedDetails | null) {
+  try {
+    if (d) window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    else window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // private mode: nothing lost but the convenience
+  }
+}
+
 /** Field order on the page — the first invalid one gets focus. */
 const FIELD_ORDER: (keyof FormErrors)[] = ["fullName", "phone", "email", "address"];
 
@@ -151,7 +177,39 @@ interface DeliveryQuote {
   storeName: string;
 }
 
-type QuoteState = "idle" | "loading" | "ok" | "fallback";
+/** out_of_range: we don't deliver there. unavailable: we couldn't work the fee out, so it's agreed by phone. */
+type QuoteState = "idle" | "loading" | "ok" | "out_of_range" | "unavailable";
+
+/** A failed order request. `unanswered`: no clear reply, so the order may exist. */
+class OrderError extends Error {
+  constructor(message: string, public unanswered: boolean, public productId?: string) {
+    super(message);
+  }
+}
+
+/** Sends an order and turns every kind of failure into something a customer can act on. */
+async function postOrder(url: string, body: unknown) {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new OrderError("Your connection dropped before we got a reply. Check your internet and tap again.", true);
+  }
+  const data = await res.json().catch(() => null);
+  if (!data) throw new OrderError("We didn't get a clear reply. Please tap again.", true);
+  if (!res.ok) {
+    throw new OrderError(
+      data.error || "Something went wrong. Please try again, or message us on WhatsApp.",
+      res.status >= 500,
+      data.product_id
+    );
+  }
+  return data;
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -228,19 +286,19 @@ function SummaryItem({ item, onQuantity, onRemove }: {
           <div className="flex items-center rounded-full border border-gray-200 bg-white">
             <button type="button" onClick={() => onQuantity(item.quantity - 1)}
               aria-label={`One less ${item.name}`}
-              className="w-8 h-8 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
+              className="w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
               <Minus className="h-3.5 w-3.5" />
             </button>
             <span className="min-w-6 text-center text-sm font-bold text-zinc-900">{item.quantity}</span>
             <button type="button" onClick={() => onQuantity(item.quantity + 1)}
               aria-label={`One more ${item.name}`}
-              className="w-8 h-8 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
+              className="w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-black transition-colors">
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
           <button type="button" onClick={onRemove}
             aria-label={`Remove ${item.name}`}
-            className="inline-flex items-center gap-1 px-1.5 py-1 text-xs font-semibold text-zinc-400 hover:text-red-600 transition-colors">
+            className="inline-flex min-h-11 items-center gap-1 px-1.5 text-xs font-semibold text-zinc-400 hover:text-red-600 transition-colors">
             <Trash2 className="h-4 w-4" /> Remove
           </button>
         </div>
@@ -275,13 +333,16 @@ function newIdempotencyKey(): string {
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export default function CheckoutPage() {
-  const { cart, subtotal, itemsCount, clearCart, updateQuantity, removeFromCart } = useCart();
+  const { cart, subtotal, itemsCount, clearCart, updateQuantity, removeFromCart, markUnavailable } = useCart();
   const [isMounted, setIsMounted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pesapal, setPesapal] = useState<PesapalSession | null>(null); // on-page payment modal
   const [resumable, setResumable] = useState<StoredPayment | null>(null); // unfinished payment from a previous visit
   const [offerCod, setOfferCod] = useState(false); // shown after a payment falls over
   const [isSuccess, setIsSuccess] = useState(false);
+  /** Payment still unconfirmed after a long wait. Shown on its own, away from any Pay button. */
+  const [unconfirmed, setUnconfirmed] = useState<PesapalSession | null>(null);
+  const [mapDown, setMapDown] = useState(false);
   const [paidOnline, setPaidOnline] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [serverError, setServerError] = useState("");
@@ -308,15 +369,23 @@ export default function CheckoutPage() {
   const [returning, setReturning] = useState(false);
   const [pickerKey, setPickerKey] = useState(0); // remounts the map on "Not you?"
 
-  const [idempotencyKey, setIdempotencyKey] = useState<string>("");
+  /** True once the customer types their own address — auto-fill then stops. */
+  const addressTypedRef = useRef(false);
+
+  /**
+   * The key that stops one order being created twice. Tapping again after no
+   * reply re-sends the SAME key for the same order; anything else gets a new one.
+   */
+  const attemptRef = useRef<{ key: string; order: string; unanswered: boolean } | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
-    setIdempotencyKey(newIdempotencyKey());
     setResumable(readPendingPayment());
 
-    const saved = readSavedDetails();
+    const lastOrder = readSavedDetails();
+    const saved = readDraft() ?? lastOrder; // what they were typing wins
     if (saved) {
+      addressTypedRef.current = !!saved.form.address && saved.form.address !== saved.pinLabel;
       setForm((p) => ({ ...p, ...saved.form, notes: saved.form.notes ?? "" }));
       if (saved.form.notes) setShowNotes(true);
       if (saved.pin) {
@@ -324,7 +393,7 @@ export default function CheckoutPage() {
         setPinLabel(saved.pinLabel);
         setSavedPin({ ...saved.pin, label: saved.pinLabel });
       }
-      setReturning(true);
+      setReturning(!!lastOrder);
     }
 
     // Back button from Pesapal can restore this page from the browser cache
@@ -333,11 +402,15 @@ export default function CheckoutPage() {
       if (!e.persisted) return;
       setIsSubmitting(false);
       setResumable(readPendingPayment());
-      setIdempotencyKey(newIdempotencyKey());
+      attemptRef.current = null;
     };
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
+
+  useEffect(() => {
+    if (isMounted && !isSuccess) writeDraft({ form, pin, pinLabel });
+  }, [form, pin, pinLabel, isMounted, isSuccess]);
 
   // ── Live delivery quote whenever the pin moves ──────────────────────────────
   useEffect(() => {
@@ -359,12 +432,12 @@ export default function CheckoutPage() {
           setQuoteState("ok");
         } else {
           setQuote(null);
-          setQuoteState("fallback");
+          setQuoteState(data?.reason === "out_of_range" ? "out_of_range" : "unavailable");
         }
       } catch {
         if (!cancelled) {
           setQuote(null);
-          setQuoteState("fallback");
+          setQuoteState("unavailable");
         }
       }
     })();
@@ -412,6 +485,7 @@ export default function CheckoutPage() {
   /** Everything that should happen once an order is real (COD placed or paid). */
   function recordSale(orderRef: string, value: number, wcOrderId?: number | string) {
     writeSavedDetails({ form, pin, pinLabel });
+    writeDraft(null);
     // Captured before the cart is cleared — the success screen needs it.
     setGiftWon(qualifiesForGift(subtotal));
     setConversionUserData(form.email, form.phone);
@@ -428,6 +502,8 @@ export default function CheckoutPage() {
   const freeDelivery = qualifiesForFreeDelivery(subtotal);
   const rawDeliveryFee = quoteState === "ok" && quote ? quote.feeUgx : 0;
   const deliveryFee = freeDelivery ? 0 : rawDeliveryFee;
+  /** Our map or fee service is down: take the order and agree the fee by phone. */
+  const feeByPhone = quoteState === "unavailable" || (mapDown && !pin);
   const amountToFreeDelivery = Math.max(
     0,
     DELIVERY_FEE.FREE_DELIVERY_THRESHOLD_UGX - subtotal
@@ -484,6 +560,7 @@ export default function CheckoutPage() {
   const forgetDetails = () => {
     try { window.localStorage.removeItem(SAVED_DETAILS_KEY); } catch { /* ignore */ }
     setForm({ fullName: "", phone: "", email: "", address: "", notes: "", paymentMethod: "pesapal" });
+    addressTypedRef.current = false;
     setPin(null);
     setPinLabel("");
     setQuote(null);
@@ -499,12 +576,30 @@ export default function CheckoutPage() {
   const scrollToMap = () =>
     document.getElementById("delivery-pin")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
-  /** True once the customer types their own address — auto-fill then stops. */
-  const addressTypedRef = useRef(false);
+  /** Everything outside the form fields that would stop this order. Says why, and shows where. */
+  const readyToOrder = (): boolean => {
+    const gone = cart.find((i) => i.unavailable);
+    if (gone) {
+      setServerError(`${gone.name} is sold out. Remove it to order the rest.`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return false;
+    }
+    if (quoteState === "ok" || feeByPhone) return true;
+    setServerError(
+      quoteState === "loading"
+        ? "Still calculating your delivery fee. Give it a second and tap again."
+        : quoteState === "out_of_range"
+          ? "That pin is outside our delivery area. Please choose a place in or around Kampala."
+          : "Please set your delivery location: tap Locate me, search your area, or tap the map."
+    );
+    scrollToMap();
+    return false;
+  };
 
   /** Pin placed (Locate me / map / search): fill the address box for them. */
   const handlePinChange = (loc: PickedLocation, label: string) => {
     setPin(loc);
+    setServerError(""); // it may have been asking for exactly this
     if (!label) return;
     setPinLabel(label);
     const clean = label.replace(/,\s*Uganda$/i, "").trim();
@@ -522,8 +617,8 @@ export default function CheckoutPage() {
     if (serverError) setServerError("");
   };
 
-  function buildPayload() {
-    return {
+  function buildPayload(paymentMethod: PaymentMethod) {
+    const order = {
       customer: {
         ...splitName(form.fullName),
         phone: form.phone.replace(/[\s-]/g, ""), email: form.email.trim(),
@@ -533,8 +628,22 @@ export default function CheckoutPage() {
         notes: form.notes,
       },
       cart: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
-      idempotencyKey,
     };
+    const fingerprint = JSON.stringify([paymentMethod, order]);
+    const last = attemptRef.current;
+    const retry = !!last?.unanswered && last.order === fingerprint;
+    if (!retry) attemptRef.current = { key: newIdempotencyKey(), order: fingerprint, unanswered: false };
+    return { ...order, idempotencyKey: attemptRef.current!.key, retry };
+  }
+
+  function showOrderError(err: unknown) {
+    const known = err instanceof OrderError ? err : null;
+    if (attemptRef.current) attemptRef.current.unanswered = known ? known.unanswered : true;
+    if (known?.productId) {
+      markUnavailable(known.productId);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    setServerError(known?.message ?? "Something went wrong. Please try again.");
   }
 
   /** Abandoned or declined payment: clear the session and let them retry with
@@ -547,7 +656,7 @@ export default function CheckoutPage() {
     setResumable(null);
     setServerError(message);
     setOfferCod(true);
-    setIdempotencyKey(newIdempotencyKey());
+    attemptRef.current = null;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -555,12 +664,7 @@ export default function CheckoutPage() {
    *  arrival. Validation still runs — the form may have been edited since. */
   async function placeCodInstead() {
     if (isSubmitting) return;
-    if (!validate()) return;
-    if (quoteState !== "ok" || !quote) {
-      setServerError("Please pin your delivery location on the map so we can calculate your delivery fee.");
-      scrollToMap();
-      return;
-    }
+    if (!validate() || !readyToOrder()) return;
 
     setForm((p) => ({ ...p, paymentMethod: "cod" }));
     setIsSubmitting(true);
@@ -569,8 +673,7 @@ export default function CheckoutPage() {
     try {
       await handleCOD();
     } catch (err: unknown) {
-      setServerError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setIdempotencyKey(newIdempotencyKey());
+      showOrderError(err);
       setOfferCod(true);
     } finally {
       setIsSubmitting(false);
@@ -579,15 +682,9 @@ export default function CheckoutPage() {
 
   // ── COD ─────────────────────────────────────────────────────────────────────
   async function handleCOD() {
-    const res = await fetch("/api/checkout/cod", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(buildPayload()),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.wc_order_id) {
-      throw new Error(data.error || "Order could not be created. Please try again or contact support.");
-    }
+    const data = await postOrder("/api/checkout/cod", buildPayload("cod"));
+    if (!data.wc_order_id) throw new OrderError("We didn't get a clear reply. Please tap again.", true);
+    attemptRef.current = null;
     const fee = typeof data.delivery_fee === "number" ? data.delivery_fee : 0;
     recordSale(data.order_number || `KAF-${data.wc_order_id}`, subtotal + fee, data.wc_order_id);
     clearCart();
@@ -603,22 +700,17 @@ export default function CheckoutPage() {
   // payment with Pesapal; without it there is nothing to confirm against, so
   // we fall back to the old hand-off rather than showing an unverifiable modal.
   async function handlePesapal() {
-    const res = await fetch("/api/checkout/pesapal", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      // Embedded: Pesapal returns to /checkout/pesapal-return, which signals
-      // the pop-up — or, if the customer switched to the full page, forwards
-      // to /checkout/success. Both paths verify with Pesapal.
-      body: JSON.stringify({ ...buildPayload(), embedded: true }),
-    });
-    const data = await res.json();
-    if (!res.ok || !data.redirect_url) {
-      throw new Error(data.error || "Could not start Pesapal payment. Please try again.");
-    }
+    // Embedded: Pesapal returns to /checkout/pesapal-return, which signals
+    // the pop-up — or, if the customer switched to the full page, forwards
+    // to /checkout/success. Both paths verify with Pesapal.
+    const data = await postOrder("/api/checkout/pesapal", { ...buildPayload("pesapal"), embedded: true });
+    if (!data.redirect_url) throw new OrderError("Could not start the payment. Please try again.", false);
+    // The server prices the order; show exactly what Pesapal will ask for.
+    const amount: number = typeof data.amount === "number" ? data.amount : total;
 
     // If the customer ends up on the full-page Pesapal flow, /checkout/success
     // fires the Ads conversion from this parked value.
-    parkConversion(data.merchant_reference || `KAF-${data.wc_order_id}`, total, cart);
+    parkConversion(data.merchant_reference || `KAF-${data.wc_order_id}`, amount, cart);
     setConversionUserData(form.email, form.phone);
 
     // No tracking id = nothing to verify the pop-up against → full page.
@@ -633,7 +725,7 @@ export default function CheckoutPage() {
       paymentUrl: data.redirect_url,
       orderRef: data.merchant_reference || `KAF-${data.wc_order_id}`,
       trackingId: data.order_tracking_id,
-      amount: total,
+      amount,
     };
     // Parked before the pop-up opens: if the browser dies mid-payment, the
     // next visit offers "Resume payment" instead of losing the order.
@@ -645,26 +737,14 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-    if (quoteState !== "ok" || !quote) {
-      setServerError(
-        quoteState === "loading"
-          ? "Still calculating your delivery fee. Give it a second and tap again."
-          : quoteState === "fallback"
-            ? "We can't deliver to that pin (it may be outside our delivery range). Please pin a location within Kampala."
-            : "Please pin your delivery location on the map so we can calculate your delivery fee."
-      );
-      scrollToMap();
-      return;
-    }
+    if (isSubmitting || !validate() || !readyToOrder()) return;
     setIsSubmitting(true);
     setServerError("");
     try {
       if (form.paymentMethod === "pesapal") await handlePesapal();
       else                                  await handleCOD();
     } catch (err: unknown) {
-      setServerError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setIdempotencyKey(newIdempotencyKey());
+      showOrderError(err);
       setPesapal(null);
     } finally {
       setIsSubmitting(false);
@@ -678,7 +758,36 @@ export default function CheckoutPage() {
     </div>
   );
 
-  if (itemsCount === 0 && !isSuccess) return (
+  // Payment not confirmed yet: no Pay button here, or people pay twice.
+  if (unconfirmed) return (
+    <div className="min-h-[80vh] flex items-center justify-center px-3.5 py-8">
+      <div className="max-w-md w-full text-center">
+        <Clock className="h-16 w-16 text-amber-500 mx-auto mb-5" />
+        <h1 className="text-2xl font-black tracking-tight mb-3">We&apos;re confirming your payment</h1>
+        <p className="text-sm font-medium text-zinc-600 mb-5 leading-relaxed">
+          Order <span className="font-black text-zinc-900">{unconfirmed.orderRef}</span>. If you approved the
+          prompt on your phone, please don&apos;t pay again. It&apos;s confirmed automatically, and our team will call you.
+        </p>
+        <a href={`https://wa.me/256785498279?text=${encodeURIComponent(`Hi! I paid for order ${unconfirmed.orderRef} on the Kafunda website but it is still confirming. Please check for me.`)}`}
+          target="_blank" rel="noopener noreferrer"
+          className="mb-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5.5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700">
+          <MessageCircle className="h-4 w-4" /> Ask us to check on WhatsApp
+        </a>
+        <button type="button"
+          onClick={() => { setPesapal(unconfirmed); setUnconfirmed(null); setResumable(null); }}
+          className="mb-1 w-full rounded-xl border-2 border-gray-200 py-3 text-sm font-bold text-zinc-800 hover:border-zinc-900">
+          Check again
+        </button>
+        <button type="button"
+          onClick={() => { setResumable(readPendingPayment()); setUnconfirmed(null); }}
+          className="min-h-11 px-3 text-xs font-bold text-zinc-500 underline underline-offset-2 hover:text-zinc-900">
+          I didn&apos;t pay. Go back to checkout
+        </button>
+      </div>
+    </div>
+  );
+
+  if (itemsCount === 0 && !isSuccess && !pesapal) return (
     <div className="max-w-7xl mx-auto px-3.5 py-17 text-center">
       <div className="bg-gray-50 rounded-2xl p-8 max-w-md mx-auto border border-gray-100">
         <h1 className="text-2xl font-black uppercase tracking-tighter mb-4">Your Cart is Empty</h1>
@@ -706,9 +815,9 @@ export default function CheckoutPage() {
           {paidOnline ? (
             <>Your payment went through and your order is being prepared. Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> to confirm delivery.</>
           ) : codFeeAtOrder > 0 ? (
-            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order. Your total, including the <span className="font-bold text-zinc-900">{formatUGX(codFeeAtOrder)}</span> delivery fee, is paid in cash on arrival.</>
+            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> shortly to confirm your order. Your total, including the <span className="font-bold text-zinc-900">{formatUGX(codFeeAtOrder)}</span> delivery fee, is paid in cash on arrival.</>
           ) : (
-            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> within 1-2 hours to confirm your order{freeDelivery ? ". Your order qualifies for free delivery." : " and the delivery fee for your area."}</>
+            <>Our team will call <span className="font-bold text-zinc-900">{form.phone}</span> shortly to confirm your order{freeDelivery ? ". Your order qualifies for free delivery." : " and the delivery fee for your area."}</>
           )}
         </p>
         {giftWon && giftPromo && (
@@ -725,6 +834,28 @@ export default function CheckoutPage() {
           <ArrowLeft className="h-4 w-4" /> Continue Shopping
         </Link>
       </div>
+    </div>
+  );
+
+  /** After a failed payment: the way to still get the order, shown where they're looking. */
+  const codRescue = offerCod && (
+    <div className="rounded-xl border-2 border-zinc-900/10 bg-white p-3.5">
+      <p className="text-sm font-black text-zinc-900">Still want your order?</p>
+      <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+        Keep everything as it is and pay cash when the rider arrives. No extra charge.
+      </p>
+      <button
+        type="button"
+        onClick={placeCodInstead}
+        disabled={isSubmitting}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3.5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-70"
+      >
+        {isSubmitting ? (
+          <><Loader2 className="h-4 w-4 animate-spin" /> Placing Order...</>
+        ) : (
+          <><Package className="h-4 w-4" /> Pay Cash on Delivery Instead</>
+        )}
+      </button>
     </div>
   );
 
@@ -750,6 +881,11 @@ export default function CheckoutPage() {
             setIsSuccess(true);
           }}
           onFailed={(message) => endPesapalSession(message)}
+          onUnconfirmed={() => {
+            // The parked session is kept, so "Check again" and a later visit can still confirm it.
+            setUnconfirmed(pesapal);
+            setPesapal(null);
+          }}
           onDismiss={() =>
             endPesapalSession(
               "Payment cancelled. Your cart is saved. Tap Pay to try again, or pay cash on delivery."
@@ -785,6 +921,17 @@ export default function CheckoutPage() {
             <li className="inline-flex items-center gap-1.5"><Lock className="h-3.5 w-3.5 text-kafunda-green" /> Secure payment</li>
           </ul>
         </div>
+
+        <CartUpdates />
+
+        {offerCod && (
+          <div className="mb-5 space-y-3 lg:hidden">
+            {serverError && (
+              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{serverError}</p>
+            )}
+            {codRescue}
+          </div>
+        )}
 
         {/* Phones: what they're buying, up front (the full summary is at the bottom). */}
         <div className="mb-5 overflow-hidden rounded-2xl border border-gray-100 bg-white lg:hidden">
@@ -865,7 +1012,17 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          onKeyDown={(e) => {
+            // The phone keyboard's "Go" key must not place a real order: only the Pay button does.
+            if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
+              e.preventDefault();
+              e.target.blur();
+            }
+          }}
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
 
             {/* ── Left: Form sections ── */}
@@ -910,7 +1067,7 @@ export default function CheckoutPage() {
                     <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500 mb-2">
                       Where should we deliver? <span className="text-red-600">*</span> <span className="text-gray-400 font-normal normal-case tracking-normal text-[10px]">(tap Locate me and we fill in the rest)</span>
                     </label>
-                    <LocationPicker key={pickerKey} onChange={handlePinChange} initial={savedPin} />
+                    <LocationPicker key={pickerKey} onChange={handlePinChange} onMapDown={setMapDown} initial={savedPin} />
 
                     {/* Quote status */}
                     {quoteState === "loading" && (
@@ -931,20 +1088,24 @@ export default function CheckoutPage() {
                         </p>
                       </div>
                     )}
-                    {(quoteState === "idle" || quoteState === "fallback") && (
+                    {(quoteState === "out_of_range" || feeByPhone || (quoteState === "idle" && !mapDown)) && (
                       <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-amber-50/70 border border-amber-100 px-3 py-2.5">
                         <Truck className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                         <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
-                          {quoteState === "fallback"
-                            ? "We can't calculate a fee for that pin. It may be outside our delivery range, or the map service is busy. Please pin a location within Kampala to continue."
-                            : "We deliver across Kampala. Pin your exact location above to calculate your delivery fee. It's required to place an order."}
+                          {quoteState === "out_of_range"
+                            ? "That pin is outside our delivery area. Please choose a place in or around Kampala."
+                            : feeByPhone
+                              ? freeDelivery
+                                ? "You can still order. We'll call to confirm your location. Delivery is free on this order."
+                                : "We can't work out the delivery fee right now. You can still order, and we'll confirm the fee when we call."
+                              : "Set your location above to see your delivery fee."}
                         </p>
                       </div>
                     )}
                   </div>
 
                   <InputField label="Delivery Address" name="address"
-                    placeholder="Filled in from your pin. Add building / gate if you like" required
+                    placeholder="Building, street or area" required
                     autoComplete="street-address"
                     value={form.address} onChange={handleChange} error={errors.address} />
 
@@ -981,12 +1142,11 @@ export default function CheckoutPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <CreditCard className={`h-4 w-4 ${form.paymentMethod === "pesapal" ? "text-kafunda-green" : "text-gray-400"}`} />
-                        <p className="text-sm font-bold text-zinc-900">Pay Online via Pesapal</p>
+                        <p className="text-sm font-bold text-zinc-900">Mobile Money or Card</p>
                       </div>
                       <p className="text-xs text-zinc-500 mb-2">
-                        {quoteState === "ok"
-                          ? "Pay for your items and delivery now, nothing to settle on arrival."
-                          : "Pay for your items now. Delivery is settled separately on the confirmation call."}
+                        Pay now, securely through Pesapal. A 3.5% online charge applies.
+                        {feeByPhone && !freeDelivery && " Delivery is paid separately once we confirm the fee."}
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {PAYMENT_LOGOS.map((l) => (
@@ -1010,7 +1170,7 @@ export default function CheckoutPage() {
                         <Package className={`h-4 w-4 ${form.paymentMethod === "cod" ? "text-zinc-800" : "text-gray-400"}`} />
                         <p className="text-sm font-bold text-zinc-900">Cash on Delivery</p>
                       </div>
-                      <p className="text-xs text-zinc-500">Pay for items plus delivery in cash when your order arrives. No extra charge.</p>
+                      <p className="text-xs text-zinc-500">Pay cash when your order arrives. No extra charge.</p>
                     </div>
                   </label>
                 </div>
@@ -1068,7 +1228,7 @@ export default function CheckoutPage() {
                     ) : quoteState === "ok" && quote ? (
                       <span className="font-bold text-zinc-800">{formatUGX(quote.feeUgx)}</span>
                     ) : (
-                      <span className="text-zinc-400 italic text-xs text-right">Pin location to calculate</span>
+                      <span className="text-zinc-500 text-xs text-right">{feeByPhone ? "We'll confirm by phone" : "Set your location to see it"}</span>
                     )}
                   </div>
 
@@ -1106,35 +1266,13 @@ export default function CheckoutPage() {
 
                 {/* A failed online payment should cost us the payment, not the
                     order, same cart, same details, settled on the doorstep. */}
-                {offerCod && !isSuccess && (
-                  <div className="mx-6 mt-3 rounded-xl border-2 border-zinc-900/10 bg-zinc-50 p-3.5">
-                    <p className="text-xs font-black uppercase tracking-tight text-zinc-900">
-                      Still want your order?
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-                      Keep everything as it is and pay cash when the rider arrives. No card, no
-                      mobile money needed.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={placeCodInstead}
-                      disabled={isSubmitting || quoteState !== "ok"}
-                      className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:opacity-70"
-                    >
-                      {isSubmitting ? (
-                        <><Loader2 className="h-4 w-4 animate-spin" /> Placing Order...</>
-                      ) : (
-                        <><Package className="h-4 w-4" /> Pay Cash on Delivery Instead</>
-                      )}
-                    </button>
-                  </div>
-                )}
+                {codRescue && <div className="mx-4 mt-3 hidden lg:block">{codRescue}</div>}
 
                 {/* Submit */}
                 <div className="px-4 pb-4 pt-3.5">
                   {/* Not disabled for a missing pin: tapping must always DO
                       something, handleSubmit explains what's missing. */}
-                  <button type="submit" disabled={isSubmitting || !idempotencyKey}
+                  <button type="submit" disabled={isSubmitting}
                     className={`w-full py-3.5 font-bold text-sm tracking-widest uppercase rounded-xl  transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed
                       ${form.paymentMethod === "cod"
                         ? "bg-zinc-900 hover:bg-black text-white"
@@ -1145,7 +1283,7 @@ export default function CheckoutPage() {
                         {form.paymentMethod === "pesapal" ? "Opening secure payment..." : "Placing Order..."}
                       </>
                     ) : form.paymentMethod === "pesapal" ? (
-                      <>{formatUGX(total)} · Pay via Pesapal</>
+                      <>Pay {formatUGX(total)}</>
                     ) : (
                       `Place Order${quoteState === "ok" ? ` · ${formatUGX(subtotal + deliveryFee)} on arrival` : ""}`
                     )}
@@ -1190,7 +1328,7 @@ export default function CheckoutPage() {
             {serverError && (
               <p role="alert" className="mb-2 text-xs font-semibold text-red-600 line-clamp-2">{serverError}</p>
             )}
-            <button type="submit" disabled={isSubmitting || !idempotencyKey}
+            <button type="submit" disabled={isSubmitting}
               className={`w-full flex items-center justify-between gap-3 px-4.5 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider  text-white disabled:opacity-70
                 ${form.paymentMethod === "cod" ? "bg-zinc-900 hover:bg-black" : "bg-kafunda-green hover:bg-kafunda-green-deep"}`}>
               <span className="flex flex-col items-start leading-tight">

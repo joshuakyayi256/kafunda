@@ -171,7 +171,7 @@ export default function CartDrawer() {
                                                     type="button"
                                                     onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                                     aria-label={`One less ${item.name}`}
-                                                    className="w-9 h-9 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
+                                                    className="w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
                                                 >
                                                     <Minus className="h-3.5 w-3.5" />
                                                 </button>
@@ -182,7 +182,7 @@ export default function CartDrawer() {
                                                     type="button"
                                                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
                                                     aria-label={`One more ${item.name}`}
-                                                    className="w-9 h-9 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
+                                                    className="w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
                                                 >
                                                     <Plus className="h-3.5 w-3.5" />
                                                 </button>
@@ -191,7 +191,7 @@ export default function CartDrawer() {
                                                 type="button"
                                                 onClick={() => removeFromCart(item.id)}
                                                 aria-label={`Remove ${item.name}`}
-                                                className="p-2 text-zinc-400 hover:text-red-600 transition-colors"
+                                                className="grid h-11 w-11 place-items-center text-zinc-400 hover:text-red-600 transition-colors"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                             </button>

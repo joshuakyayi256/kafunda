@@ -8,6 +8,8 @@ import { Product } from "@/types";
 import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import QuickViewModal from "@/components/shared/QuickViewModal";
+import { categoryLabel } from "@/lib/shop-seo";
+import LinkPending from "@/components/shared/LinkPending";
 
 const KEY = "kafunda_recently_viewed";
 
@@ -32,13 +34,17 @@ function trackView(product: Product) {
  *  - the price row is pinned to bottom  (mt-auto, unchanged)
  * Result: image boxes align, names align, prices align across the whole row.
  */
-const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
+const ProductCard: React.FC<{
+    product: Product;
+    /** On screen at first paint: load the photo now and don't fade it in. */
+    eager?: boolean;
+}> = ({ product, eager = false }) => {
     const { addToCart } = useCart();
     const [quickViewOpen, setQuickViewOpen] = useState(false);
     const [justAdded, setJustAdded] = useState(false);
     // Shimmer in the image slot until the photo arrives, then fade it in —
     // no blank white squares or pop-in while Woo images download.
-    const [imgLoaded, setImgLoaded] = useState(false);
+    const [imgLoaded, setImgLoaded] = useState(eager);
 
     const handleQuickView = useCallback((e: React.MouseEvent) => {
         e.preventDefault();
@@ -56,7 +62,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
         window.setTimeout(() => setJustAdded(false), 1100);
     }, [product, addToCart]);
 
-    const category = (product.category || "Uncategorized").split(",")[0].trim();
+    const category = categoryLabel((product.category || "Uncategorized").split(",")[0]);
     // A concrete "−20%" sells harder than a generic "Sale" tag.
     const discountPct = product.original_price_ugx
         ? Math.round((1 - product.price_ugx / product.original_price_ugx) * 100)
@@ -75,13 +81,17 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                         className="absolute inset-0 z-10"
                         aria-label={product.name}
                         onClick={() => trackView(product)}
-                    />
+                    >
+                        <LinkPending />
+                    </Link>
 
                     <Image
                         src={product.image_url}
                         alt={product.name}
                         fill
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        loading={eager ? "eager" : "lazy"}
+                        fetchPriority={eager ? "high" : "auto"}
                         onLoad={() => setImgLoaded(true)}
                         onError={() => setImgLoaded(true)}
                         className={`object-contain p-1.5 sm:p-2 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
@@ -114,7 +124,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                     {product.in_stock && (
                         <button
                             onClick={handleAdd}
-                            className={`absolute bottom-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center  active:scale-90 transition-all duration-200 text-white ${
+                            className={`absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full flex items-center justify-center  active:scale-90 transition-all duration-200 text-white ${
                                 justAdded
                                     ? "bg-kafunda-green-deep"
                                     : "bg-kafunda-green hover:bg-kafunda-green-deep"
@@ -144,6 +154,7 @@ const ProductCard: React.FC<{ product: Product }> = ({ product }) => {
                         <h3 title={product.name} className="text-xs font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-kafunda-green transition-colors">
                             {product.name}
                         </h3>
+                        <LinkPending />
                     </Link>
 
                     <div className="mt-auto flex items-end justify-between gap-1">

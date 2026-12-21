@@ -98,8 +98,7 @@ function getSnapshotProducts(): Product[] {
   return inStockOnly(
     (catalogueSnapshot.products as unknown as Partial<Product>[]).map((p) => ({
       gallery_urls: [],
-      abv: "N/A",
-      volume: "750ml",
+      volume: volumeFromName(p.name ?? ""),
       stock_count: 5,
       description: "No description available.",
       original_price_ugx: null,
@@ -311,6 +310,14 @@ export class CatalogueUnavailableError extends Error {
   }
 }
 
+/** "Chivas Regal 18Yrs Whisky -1L" → "1L". Empty when the name doesn't say: never guess a size. */
+function volumeFromName(name: string): string {
+  const m = name.match(/(\d+(?:\.\d+)?)\s*(ml|mls|cl|l|ltr|ltrs|litres?|liters?)\b/i);
+  if (!m) return "";
+  const unit = m[2].toLowerCase();
+  return `${m[1]}${unit.startsWith("m") ? "ml" : unit === "cl" ? "cl" : "L"}`;
+}
+
 // --- Internal helper: map a raw Woo product node to our Product type ---
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapProduct(node: any): Product {
@@ -334,8 +341,7 @@ function mapProduct(node: any): Product {
     in_stock: node.stock_status === "instock",
     is_sale: node.on_sale,
     description: cleanDescription,
-    abv: "N/A",
-    volume: "750ml",
+    volume: volumeFromName(name),
     stock_count: node.stock_quantity || 5,
   };
 }

@@ -144,7 +144,6 @@ export function qualifiesForFreeDelivery(goodsSubtotalUgx: number): boolean {
 
 export const DELIVERY = {
   estimatedTime: "1-2 hours",
-  recommendation: "99% recommendation rate",
   // Fee is auto-quoted from the customer's pinned location (see STORES /
   // DELIVERY_FEE). If no pin is given, it's confirmed by phone instead.
   note: "Pin your location for an instant delivery fee, otherwise we confirm it by phone.",

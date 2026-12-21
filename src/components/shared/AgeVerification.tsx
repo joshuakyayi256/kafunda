@@ -62,6 +62,13 @@ const AgeVerification = () => {
                     {isRejected ? (
                         <div role="alert" className="k-pop-panel mt-5 rounded-2xl bg-red-50 px-4 py-3.5 text-sm font-medium text-kafunda-crimson">
                             Sorry, you must be 18+ to enter.
+                            <button
+                                type="button"
+                                onClick={() => setIsRejected(false)}
+                                className="mx-auto mt-2 block min-h-11 px-3 text-xs font-semibold text-zinc-600 underline underline-offset-2 hover:text-zinc-900"
+                            >
+                                Tapped by mistake? Go back
+                            </button>
                         </div>
                     ) : (
                         <div className="mt-5 grid grid-cols-2 gap-2.5">

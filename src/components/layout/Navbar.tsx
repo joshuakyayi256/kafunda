@@ -69,7 +69,7 @@ const TICKER: TickerItem[] = [
 // real WooCommerce names; the shop page also normalises spaces/hyphens.
 const CATEGORIES = [
   { label: "Wines",       href: "/shop?category=Wines" },
-  { label: "Whiskys",     href: "/shop?category=Whiskys" },
+  { label: "Whisky",     href: "/shop?category=Whiskys" },
   { label: "Creams",      href: "/shop?category=Creams" },
   { label: "Cognacs",     href: "/shop?category=Cognacs" },
   { label: "Vodkas",      href: "/shop?category=Vodkas" },
@@ -234,10 +234,12 @@ function MatchHighlight({ text, query }: { text: string; query: string }) {
 }
 
 function SearchSuggestionsList({
-  suggestions, loading, query, activeIdx, onSelect, onSeeAll,
+  suggestions, loading, failed, query, activeIdx, onSelect, onSeeAll,
 }: {
   suggestions: SearchSuggestion[];
   loading: boolean;
+  /** The search itself didn't work (offline), so "no matches" would be untrue. */
+  failed: boolean;
   query: string;
   activeIdx: number;
   onSelect: (s: SearchSuggestion) => void;
@@ -252,9 +254,19 @@ function SearchSuggestionsList({
   }
   if (suggestions.length === 0) {
     return (
-      <div className="px-3.5 py-3.5 text-xs text-kafunda-burgundy/50 font-medium">
-        No matches for &ldquo;{query}&rdquo; -- press Enter to search the full shop.
-      </div>
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onSeeAll}
+        className="flex min-h-12 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs font-medium text-zinc-600 hover:bg-kafunda-cream/40"
+      >
+        <span>
+          {failed ? "Couldn't search just now. Check your connection." : <>No quick matches for &ldquo;{query}&rdquo;.</>}
+        </span>
+        <span className="flex shrink-0 items-center gap-1 font-bold text-kafunda-green">
+          Search the shop <ArrowRight className="h-3 w-3" />
+        </span>
+      </button>
     );
   }
   return (
@@ -273,7 +285,7 @@ function SearchSuggestionsList({
               <Image src={s.image_url} alt="" fill sizes="36px" className="object-contain p-0.5" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-zinc-900 line-clamp-1">
+              <p className="text-xs font-bold text-zinc-900 line-clamp-2">
                 <MatchHighlight text={s.name} query={query} />
               </p>
               <p className="text-[10px] text-kafunda-burgundy/50 line-clamp-1">{s.category}</p>
@@ -445,7 +457,8 @@ const Navbar = () => {
   const [searchValue, setSearchValue] = useState("");
 
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
-  const [isSuggesting, setIsSuggesting] = useState(false);
+  /** The last text we have an answer for; anything else is still being searched. */
+  const [answered, setAnswered] = useState({ query: "", failed: false });
   const [activeIdx, setActiveIdx] = useState(-1);
   const [desktopOpen, setDesktopOpen] = useState(false);
 
@@ -453,6 +466,7 @@ const Navbar = () => {
   const desktopFormRef = useRef<HTMLFormElement>(null);
 
   const query = searchValue.trim();
+  const isSuggesting = query.length >= 2 && answered.query !== query;
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 10);
@@ -484,14 +498,13 @@ const Navbar = () => {
     if (q.length < 2) {
       const t = setTimeout(() => {
         setSuggestions([]);
-        setIsSuggesting(false);
+        setAnswered({ query: "", failed: false });
         setActiveIdx(-1);
       }, 0);
       return () => clearTimeout(t);
     }
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
-      setIsSuggesting(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
           signal: ctrl.signal,
@@ -499,9 +512,11 @@ const Navbar = () => {
         const data = await res.json();
         setSuggestions(Array.isArray(data?.results) ? data.results : []);
         setActiveIdx(-1);
-        setIsSuggesting(false);
+        setAnswered({ query: q, failed: false });
       } catch {
-        // Aborted or offline -- leave previous list alone.
+        if (ctrl.signal.aborted) return; // a newer search has taken over
+        setSuggestions([]);
+        setAnswered({ query: q, failed: true });
       }
     }, 220);
     return () => {
@@ -585,7 +600,7 @@ const Navbar = () => {
                   src="/kafunda-logo-wordmark.png"
                   alt="Kafunda Wine Store and Spirits"
                   fill
-                  priority
+                  preload
                   sizes="(max-width: 640px) 130px, 170px"
                   className="object-contain object-left"
                 />
@@ -644,7 +659,7 @@ const Navbar = () => {
                 >
                   <SearchSuggestionsList
                     suggestions={suggestions}
-                    loading={isSuggesting}
+                    loading={isSuggesting} failed={answered.failed}
                     query={query}
                     activeIdx={activeIdx}
                     onSelect={selectSuggestion}
@@ -661,7 +676,7 @@ const Navbar = () => {
                   setIsSearchOpen(true);
                   setIsMoreOpen(false);
                 }}
-                className="md:hidden p-2 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
+                className="md:hidden p-3 rounded-full text-zinc-700 hover:bg-kafunda-green-tint hover:text-kafunda-green transition-colors"
                 aria-label="Open search"
               >
                 <Search className="h-5 w-5" />
@@ -873,7 +888,7 @@ const Navbar = () => {
                   <div className="bg-white border border-kafunda-cream-soft rounded-2xl overflow-hidden">
                     <SearchSuggestionsList
                       suggestions={suggestions}
-                      loading={isSuggesting}
+                      loading={isSuggesting} failed={answered.failed}
                       query={query}
                       activeIdx={activeIdx}
                       onSelect={selectSuggestion}

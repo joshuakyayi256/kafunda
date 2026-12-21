@@ -10,6 +10,7 @@ import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
 import { CONTACT, FREE_DELIVERY } from "@/lib/constants";
 import ProductCard from "@/components/shared/ProductCard";
+import { categoryLabel, categoryPath } from "@/lib/shop-seo";
 import StickyAddToCart from "@/components/shared/StickyAddToCart";
 import { Product } from "@/types";
 import { trackViewItem } from "@/lib/track";
@@ -36,7 +37,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
     const [quantity, setQuantity] = useState(1);
     /** One tap to checkout: add the item and skip the cart drawer. */
     const buyNow = () => {
-        addToCart(product, quantity, { openDrawer: false });
+        addToCart(product, quantity, { openDrawer: false, replace: true });
         router.push("/checkout");
     };
     const [activeImage, setActiveImage] = useState(product.image_url);
@@ -54,6 +55,8 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
         setOpenAccordion(openAccordion === id ? null : id);
     };
 
+    // lib/api fills this in when WooCommerce has no text: nothing worth reading.
+    const hasDescription = !!product.description && !/^no description/i.test(product.description);
     const hasBrand = product.brand && product.brand !== "Kafunda Selection";
     const savings = product.original_price_ugx ? product.original_price_ugx - product.price_ugx : 0;
 
@@ -63,8 +66,8 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
             <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-5.5 overflow-x-auto whitespace-nowrap pb-2">
                 <Link href="/" className="hover:text-black transition-colors">Home</Link>
                 <ChevronRight className="h-3 w-3" />
-                <Link href={`/shop?category=${product.category.split(',')[0]}`} className="hover:text-black transition-colors">
-                    {product.category.split(',')[0]}
+                <Link href={categoryPath(product.category.split(',')[0].trim())} className="hover:text-black transition-colors">
+                    {categoryLabel(product.category.split(',')[0])}
                 </Link>
                 <ChevronRight className="h-3 w-3" />
                 <span className="text-zinc-900 truncate max-w-50">{product.name}</span>
@@ -80,7 +83,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             fill
           sizes="(max-width: 1024px) 100vw, 600px"
                             className="object-contain p-5.5"
-                            priority
+                            preload
                         />
                     </div>
                     {product.gallery_urls.length > 1 && (
@@ -137,6 +140,11 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                                 </span>
                             </>
                         )}
+                        {!product.in_stock && (
+                            <span className="bg-gray-100 text-zinc-600 px-2.5 py-1 rounded-full text-xs font-bold">
+                                Out of stock
+                            </span>
+                        )}
                         {product.in_stock && (
                             <span className="bg-emerald-50 text-success-green px-2.5 py-1 rounded-full text-xs font-bold flex items-center">
                                 <span className="w-2 h-2 bg-success-green rounded-full mr-2 animate-pulse"></span>
@@ -145,11 +153,18 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         )}
                     </div>
 
-                    <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
-                        {product.description}
-                    </p>
+                    {hasDescription && (
+                        <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
+                            {product.description}
+                        </p>
+                    )}
 
-                    <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-5">
+                    {!product.in_stock && (
+                        <p className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm font-medium text-zinc-600">
+                            This one is sold out right now. Ask us on WhatsApp when it&apos;s back, or pick something similar below.
+                        </p>
+                    )}
+                    {product.in_stock && (<div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-5">
                         {/* Quantity Selector */}
                         <div className="flex items-center border border-gray-200 rounded-md overflow-hidden w-full sm:w-auto">
                             <button
@@ -178,7 +193,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             <ShoppingBag className="h-5 w-5" />
                             <span>Add to Cart</span>
                         </button>
-                    </div>
+                    </div>)}
 
                     {/* Straight to checkout: for people who already know what they want. */}
                     {product.in_stock && (
@@ -210,42 +225,39 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                     </ul>
 
                     <a
-                        href={`${CONTACT.whatsapp}?text=${encodeURIComponent(`Hi! I'd like to order ${quantity} x ${product.name} (${formatUGX(product.price_ugx)}) from the Kafunda website.`)}`}
+                        href={`${CONTACT.whatsapp}?text=${encodeURIComponent(product.in_stock
+                            ? `Hi! I'd like to order ${quantity} x ${product.name} (${formatUGX(product.price_ugx)}) from the Kafunda website.`
+                            : `Hi! When will ${product.name} be back in stock?`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mb-7 inline-flex items-center justify-center gap-2 border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50 py-2.5 px-4 rounded-md text-xs font-bold uppercase tracking-widest transition-colors"
                     >
-                        <MessageCircle className="h-4 w-4" /> Prefer to order on WhatsApp?
+                        <MessageCircle className="h-4 w-4" /> {product.in_stock ? "Prefer to order on WhatsApp?" : "Ask when it's back"}
                     </a>
 
                     {/* Accordions */}
                     <div className="border-t border-gray-100 divide-y divide-gray-100">
-                        <AccordionItem
-                            title="Description"
-                            isOpen={openAccordion === "description"}
-                            toggle={() => toggleAccordion("description")}
-                        >
-                            <p className="text-sm leading-relaxed text-zinc-600">
-                                {product.description}
-                            </p>
-                        </AccordionItem>
+                        {hasDescription && (
+                            <AccordionItem
+                                title="Description"
+                                isOpen={openAccordion === "description"}
+                                toggle={() => toggleAccordion("description")}
+                            >
+                                <p className="text-sm leading-relaxed text-zinc-600">
+                                    {product.description}
+                                </p>
+                            </AccordionItem>
+                        )}
 
-                        <AccordionItem
-                            title="Tasting Notes & ABV%"
-                            isOpen={openAccordion === "tasting"}
-                            toggle={() => toggleAccordion("tasting")}
-                        >
-                            <div className="grid grid-cols-2 gap-4 text-sm">
-                                <div>
-                                    <p className="font-bold text-zinc-900 uppercase tracking-widest text-[10px] mb-1">ABV%</p>
-                                    <p className="text-zinc-600">{product.abv}</p>
-                                </div>
-                                <div>
-                                    <p className="font-bold text-zinc-900 uppercase tracking-widest text-[10px] mb-1">Volume</p>
-                                    <p className="text-zinc-600">{product.volume}</p>
-                                </div>
-                            </div>
-                        </AccordionItem>
+                        {product.volume && (
+                            <AccordionItem
+                                title="Size"
+                                isOpen={openAccordion === "size"}
+                                toggle={() => toggleAccordion("size")}
+                            >
+                                <p className="text-sm text-zinc-600">{product.volume}</p>
+                            </AccordionItem>
+                        )}
 
                         <AccordionItem
                             title="Shipping & Returns"
@@ -262,7 +274,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                 </div>
             </div>
 
-            <StickyAddToCart product={product} quantity={quantity} triggerRef={addToCartBtnRef} />
+            {product.in_stock && <StickyAddToCart product={product} quantity={quantity} triggerRef={addToCartBtnRef} onBuyNow={buyNow} />}
 
             {/* Recommended — horizontal scroll carousel */}
             {relatedProducts.length > 0 && (

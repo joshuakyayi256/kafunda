@@ -3,15 +3,22 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { CartItem, Product } from "@/types";
 import { useToast } from "@/context/ToastContext";
+import { formatUGX } from "@/lib/utils";
 import { maybePromptPush, syncCartTags, trackAddToCart } from "@/lib/track";
 
 interface CartContextType {
     cart: CartItem[];
-    addToCart: (product: Product, quantity?: number, opts?: { openDrawer?: boolean }) => void;
+    addToCart: (product: Product, quantity?: number, opts?: { openDrawer?: boolean; replace?: boolean }) => void;
     removeFromCart: (productId: string) => void;
     updateQuantity: (productId: string, quantity: number) => void;
     clearCart: () => void;
     restoreCart: (items: { product: Product; quantity: number }[]) => void;
+    /** Checks the cart against live prices and stock. */
+    refreshCart: () => Promise<void>;
+    /** Checkout found this line can't be bought any more. */
+    markUnavailable: (productId: string) => void;
+    /** What the last refresh changed, in the customer's words. */
+    cartNotices: string[];
     itemsCount: number;
     subtotal: number;
     isCartOpen: boolean;
@@ -24,6 +31,7 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 /** NOTE: CartProvider must be nested INSIDE <ToastProvider> (see layout.tsx). */
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [cart, setCart] = useState<CartItem[]>([]);
+    const [cartNotices, setCartNotices] = useState<string[]>([]);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const { toast } = useToast();
 
@@ -61,12 +69,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const openCart = () => setIsCartOpen(true);
     const closeCart = () => setIsCartOpen(false);
 
-    const addToCart = (product: Product, quantity: number = 1, opts?: { openDrawer?: boolean }) => {
+    const addToCart = (product: Product, quantity: number = 1, opts?: { openDrawer?: boolean; replace?: boolean }) => {
         setCart((prevCart) => {
             const existingItem = prevCart.find((item) => item.id === product.id);
             if (existingItem) {
                 return prevCart.map((item) =>
-                    item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+                    // "Buy now" sets the amount shown on its button; "Add to cart" adds to what's there.
+                    item.id === product.id
+                        ? { ...item, ...product, unavailable: undefined, quantity: opts?.replace ? quantity : item.quantity + quantity }
+                        : item
                 );
             }
             return [...prevCart, { ...product, quantity }];
@@ -111,6 +122,40 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
     };
 
+    const markUnavailable = (productId: string) =>
+        setCart((prev) => prev.map((i) => (i.id === productId ? { ...i, unavailable: true } : i)));
+
+    const refreshCart = async () => {
+        if (cart.length === 0) return;
+        const asked = new Set(cart.map((i) => i.id));
+        type Live = Pick<Product, "id" | "price_ugx" | "original_price_ugx" | "is_sale" | "in_stock">;
+        let live: Map<string, Live>;
+        try {
+            const res = await fetch(`/api/cart/refresh?ids=${[...asked].join(",")}`, { cache: "no-store" });
+            const data = (await res.json()) as { ok?: boolean; products?: Live[] };
+            if (!res.ok || !data.ok || !data.products) return; // couldn't check: checkout re-checks anyway
+            live = new Map(data.products.map((p) => [p.id, p]));
+        } catch {
+            return;
+        }
+        setCartNotices(
+            cart.flatMap((i) => {
+                const now = live.get(i.id);
+                return now?.in_stock && now.price_ugx > 0 && now.price_ugx !== i.price_ugx
+                    ? [`${i.name} is now ${formatUGX(now.price_ugx)} (it was ${formatUGX(i.price_ugx)}).`]
+                    : [];
+            })
+        );
+        setCart((prev) =>
+            prev.map((i) => {
+                if (!asked.has(i.id)) return i; // added while we were checking
+                const now = live.get(i.id);
+                if (!now || !now.in_stock || now.price_ugx <= 0) return { ...i, unavailable: true };
+                return { ...i, ...now, unavailable: undefined };
+            })
+        );
+    };
+
     const itemsCount = cart.reduce((total, item) => total + item.quantity, 0);
     const subtotal = cart.reduce((total, item) => total + item.price_ugx * item.quantity, 0);
 
@@ -123,6 +168,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 updateQuantity,
                 clearCart,
                 restoreCart,
+                refreshCart,
+                markUnavailable,
+                cartNotices,
                 itemsCount,
                 subtotal,
                 isCartOpen,

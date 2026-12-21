@@ -80,7 +80,7 @@ export default function Hero() {
               src={slide.image}
               alt={slide.alt}
               fill
-              priority={slide.id === 1}
+              preload={slide.id === 1}
               sizes="(max-width: 1280px) 100vw, 1280px"
               className="object-cover object-center"
             />
