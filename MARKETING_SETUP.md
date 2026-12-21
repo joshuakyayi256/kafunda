@@ -20,6 +20,9 @@ if both are active the second copy does nothing.
 - **OneSignal REST API key**: OneSignal → Settings → Keys & IDs → Add key → paste. The App ID is pre-filled.
 - **Push sign-up on kafundawines.com**: tick only if OneSignal → Settings → Push → Web is set to
   Site URL `https://kafundawines.com` (OneSignal allows one website per app).
+- **Send kafundawines.com visitors to the shop** (on by default): every public page opens the matching page on
+  shop.kafundawines.com. wp-admin, `/marketing`, the API, photos, order payment/receipt links and password resets
+  stay on kafundawines.com, and logged-in staff still see the WordPress site. Untick to bring the old site back.
 - If another abandoned-cart plugin is active ("Cart reminders"), switch one of them off.
 
 ## 3. OneSignal abandoned-cart push (optional)

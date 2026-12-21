@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.12.1 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.13.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -11,7 +11,7 @@
  *  - Email      offer emails sent with wp_mail (your SMTP / email plugin), in batches
  *  - Carts      abandoned checkouts: automatic reminder emails after 1h and 24h,
  *               one-tap WhatsApp follow-up, "Complete my order" link restores the cart
- *  - Settings   sender, OneSignal keys, push sign-up on this site
+ *  - Settings   sender, OneSignal keys, push sign-up on this site, sending visitors to the shop
  *
  * Abandoned carts are captured on the kafundawines.com checkout, and (optionally)
  * from shop.kafundawines.com through the public endpoints under /wp-json/kafunda/v1/mkt/public/*.
@@ -23,7 +23,7 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.12.1');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_VERSION', '2.13.0');      // shown on the dashboard, so you can see which copy is running
 define('KAFUNDA_MKT_AUTO_VER', '2.12.1');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
@@ -49,6 +49,7 @@ function kafunda_mkt_opts() {
         'push_on_site'       => 0,
         'mail_per_hour'      => 100,
         'mail_per_day'       => 300,
+        'visitors_to_shop'   => 1,
     ];
     $opts = get_option('kafunda_mkt_settings', []);
     if (!is_array($opts)) $opts = [];
@@ -699,7 +700,7 @@ add_action('wp_loaded', function () {
 
     if (!$row) { wp_safe_redirect(add_query_arg($utm, home_url('/'))); exit; }
 
-    if ($row->source === 'shop') {
+    if ($row->source === 'shop' || kafunda_mkt_to_shop()) {
         wp_redirect(add_query_arg(array_merge(['restore' => $token], $utm), kafunda_mkt_shop_url('/cart')));
         exit;
     }
@@ -2127,6 +2128,76 @@ add_action('rest_api_init', function () {
 });
 
 /* ------------------------------------------------------------------------ */
+/* Visitors go to shop.kafundawines.com                                      */
+/* ------------------------------------------------------------------------ */
+/*
+ * kafundawines.com stays on as the engine (wp-admin, API, photos, payments, this dashboard) and
+ * its public pages open the same thing on the shop. Runs on template_redirect, which WordPress only
+ * reaches for ordinary pages: wp-admin, login, /wp-json, /graphql, admin-ajax, cron, payment
+ * callbacks and files in /wp-content never get here. Switch: Settings tab.
+ */
+
+/** On, and the shop really is another site (or this would loop). */
+function kafunda_mkt_to_shop() {
+    $o = kafunda_mkt_opts();
+    $shop = strtolower((string) parse_url($o['shop_url'], PHP_URL_HOST));
+    $here = strtolower((string) parse_url(home_url('/'), PHP_URL_HOST));
+    return !empty($o['visitors_to_shop']) && $shop && preg_replace('/^www\./', '', $shop) !== preg_replace('/^www\./', '', $here);
+}
+
+/** The mobile app's built-in browser. Facebook, Instagram etc. have one too: those are ordinary visitors. */
+function kafunda_mkt_is_app_view($ua) {
+    if (preg_match('/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview|Twitter|LinkedIn|Snapchat|Pinterest|WhatsApp|Line\//i', $ua)) return false;
+    return (bool) preg_match('/; wv\)/', $ua)
+        || (preg_match('/iPhone|iPad|iPod/', $ua) && strpos($ua, 'AppleWebKit') !== false && strpos($ua, 'Safari/') === false);
+}
+
+/** The shop page that matches the page being opened. */
+function kafunda_mkt_shop_match($path) {
+    if (is_singular('product')) return '/product/' . (int) get_queried_object_id();
+    $term = get_queried_object();
+    if (is_object($term) && isset($term->taxonomy, $term->name)) {
+        $name = html_entity_decode($term->name, ENT_QUOTES, 'UTF-8');
+        if ($term->taxonomy === 'product_cat') return '/shop?' . http_build_query(['category' => $name]);
+        if (in_array($term->taxonomy, ['brand', 'product_brand', 'pa_brand'], true)) return '/shop?' . http_build_query(['brand' => $name]);
+    }
+    if (is_search()) return '/shop?' . http_build_query(['search' => get_search_query(false)]);
+    $first = strtok($path, '/') ?: '';
+    $pages = ['cart' => '/cart', 'checkout' => '/cart', 'about' => '/about', 'contact' => '/contact', 'track-order' => '/contact',
+        'privacy' => '/privacy', 'terms' => '/terms', 'delivery' => '/delivery', 'shop' => '/shop', 'product' => '/shop', 'wishlist' => '/shop'];
+    foreach ($pages as $start => $to) if (strpos($first, $start) === 0) return $to;
+    return '/';
+}
+
+add_action('template_redirect', function () {
+    if (!kafunda_mkt_to_shop() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) return;
+    // Staff still see the WordPress site, for editing and previews.
+    if (kafunda_mkt_can() || current_user_can('edit_posts')) return;
+    if (is_robots() || is_feed() || (function_exists('is_favicon') && is_favicon()) || get_query_var('sitemap') || get_query_var('xsl')) return;
+    $path = trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    if (preg_match('#^(wp-|\.well-known|api/)|\.[a-z0-9]{2,5}$#i', $path)) return; // system paths and missing files
+
+    // Links WooCommerce emails to customers have to open here: pay for an order, receipt, new password.
+    if (function_exists('is_wc_endpoint_url')) {
+        foreach (['order-pay', 'order-received', 'lost-password'] as $ep) if (is_wc_endpoint_url($ep)) return;
+    }
+    $personal = function_exists('is_cart') && (is_cart() || is_checkout() || is_account_page());
+    // If the app opens its checkout or account page from this site, leave it alone.
+    if ($personal && kafunda_mkt_is_app_view((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) return;
+
+    $url = kafunda_mkt_shop_url(kafunda_mkt_shop_match($path));
+    $keep = array_filter($_GET, function ($v, $k) {
+        return is_string($v) && preg_match('/^(utm_\w+|gclid|gbraid|wbraid|fbclid|ttclid|msclkid|srsltid)$/', (string) $k);
+    }, ARRAY_FILTER_USE_BOTH);
+    if ($keep) $url .= (strpos($url, '?') === false ? '?' : '&') . http_build_query(wp_unslash($keep));
+
+    if ($personal) nocache_headers();
+    else header('Cache-Control: public, max-age=3600'); // permanent for Google, but browsers ask again after an hour
+    wp_redirect($url, $personal ? 302 : 301);
+    exit;
+}, 1); // after /marketing (0), before WooCommerce's own redirects (10)
+
+/* ------------------------------------------------------------------------ */
 /* Dashboard: kafundawines.com/marketing                                      */
 /* ------------------------------------------------------------------------ */
 
@@ -2411,6 +2482,7 @@ function kafunda_mkt_handle_post() {
         $o['reminders_on']     = empty($p['reminders_on']) ? 0 : 1;
         $o['capture_checkout'] = empty($p['capture_checkout']) ? 0 : 1;
         $o['push_on_site']     = empty($p['push_on_site']) ? 0 : 1;
+        $o['visitors_to_shop'] = empty($p['visitors_to_shop']) ? 0 : 1;
         $o['mail_per_hour']    = max(1, (int) ($p['mail_per_hour'] ?? $o['mail_per_hour']));
         $o['mail_per_day']     = max(1, (int) ($p['mail_per_day'] ?? $o['mail_per_day']));
         $o['onesignal_app_id'] = sanitize_text_field($p['onesignal_app_id'] ?? '');
@@ -2781,6 +2853,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             . '<div class="check"><input type="checkbox" id="c1" name="capture_checkout" value="1" ' . $chk('capture_checkout') . '><label for="c1" style="margin:0">Save carts when a customer types their phone/email at checkout</label></div>'
             . '<div class="check"><input type="checkbox" id="c2" name="reminders_on" value="1" ' . $chk('reminders_on') . '><label for="c2" style="margin:0">Send cart reminder emails after 1 hour and 24 hours</label></div>'
             . '<div class="check"><input type="checkbox" id="c3" name="push_on_site" value="1" ' . $chk('push_on_site') . '><label for="c3" style="margin:0">Ask kafundawines.com visitors to allow push notifications <span class="tiny">(OneSignal → Settings → Web → Site URL must be https://kafundawines.com)</span></label></div>'
+            . '<div class="check"><input type="checkbox" id="c4" name="visitors_to_shop" value="1" ' . $chk('visitors_to_shop') . '><label for="c4" style="margin:0">Send kafundawines.com visitors to the shop <span class="tiny">(products and categories open the same page there; wp-admin, this dashboard, the app and payment links keep working. Test it logged out: staff still see this site)</span></label></div>'
             . '<label style="margin-top:14px"><span>Shop URL</span><input type="url" name="shop_url" value="' . $a($o['shop_url']) . '"><em class="hint">Where "Complete my order" links send carts started on the separate shop site.</em></label>'
             . '<button class="btn btn-g">Save settings</button></form></div></div>';
 
