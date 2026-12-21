@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.12.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.12.1 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,8 +23,8 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.12.0');      // shown on the dashboard, so you can see which copy is running
-define('KAFUNDA_MKT_AUTO_VER', '2.12');       // change when push wording changes: queued pushes are rebuilt
+define('KAFUNDA_MKT_VERSION', '2.12.1');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.12.1');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -1501,7 +1501,7 @@ function kafunda_mkt_copy() {
             ["Hit {min}, get a gift 🎄", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
             ["The mug is free. The drinks aren't 😄", "Order UGX {min}+ and the {gift} is on us. {short}, {price}."],
             ["Free stuff alert 🚨", "Spend UGX {min}+ and a {gift} is yours. Start with {short}, {price}."],
-            ["Your coffee wants a new home ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
+            ["Buy the drinks, keep the mug ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
             ["Christmas came early 🎄", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
             ["A gift for you, from us 🎁", "Order UGX {min}+ and a {gift} rides along. {short}, {price}."],
         ],
