@@ -14,6 +14,7 @@ import { matchesBrand } from "@/lib/brands";
 import { CONTACT, SITE } from "@/lib/constants";
 import { categoryLabel, pageNumber, SHOP_PAGE_SIZE, shopView } from "@/lib/shop-seo";
 import ShopSeo from "@/components/seo/ShopSeo";
+import { cardProduct } from "@/lib/card";
 
 /**
  * Category and brand pages are real landing pages ("whisky prices in uganda"),
@@ -243,7 +244,7 @@ export default async function ShopPage({
                             <>
                                 <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 mb-8">
                                     {paginatedProducts.map((product: Product, i) => (
-                                        <ProductCard key={product.id} product={product} eager={i < 4} />
+                                        <ProductCard key={product.id} product={cardProduct(product)} eager={i < 4} />
                                     ))}
                                 </div>
 

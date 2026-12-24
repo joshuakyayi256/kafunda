@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
     // shown and served as WebP — a 236 KB PNG bottle becomes ~15 KB.
     formats: ["image/webp"],
     qualities: [75],
+    // Next's defaults minus the extremes nothing here uses (32/48 px icons,
+    // 2048/3840 px screens). Every image lists each size in its srcset, so
+    // with ~190 images on the home page this trims the HTML. The sizes kept
+    // are the ones already cached, so no photo has to be fetched again.
+    imageSizes: [64, 96, 128, 256, 384],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Product photo URLs don't change content, so cache resized copies 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [

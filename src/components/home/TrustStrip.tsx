@@ -20,7 +20,7 @@ export default function TrustStrip() {
             </span>
             <span className="min-w-0">
               <span className="block text-xs font-black uppercase tracking-wide text-kafunda-ink sm:text-sm">{title}</span>
-              <span className="block truncate text-[11px] text-zinc-500 sm:text-xs">{body}</span>
+              <span className="block text-[11px] leading-snug text-zinc-500 sm:text-xs">{body}</span>
             </span>
           </li>
         ))}

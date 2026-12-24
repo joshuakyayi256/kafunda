@@ -65,14 +65,14 @@ export default function CategoryShelf({
   return (
     <section className={`py-3.5 md:py-5 ${textured ? "bg-transparent" : "bg-white"} border-t border-kafunda-bone-soft`}>
       <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5">
-        <div className="flex justify-between items-end mb-3 md:mb-5">
-          <div>
+        <div className="flex justify-between items-end gap-3 mb-3 md:mb-5">
+          <div className="min-w-0">
             {eyebrow && (
               <p className="text-[10px] font-bold text-primary-red uppercase tracking-[0.3em] mb-1.5">
                 {eyebrow}
               </p>
             )}
-            <h2 className="text-xl md:text-3xl font-black uppercase tracking-tighter text-kafunda-ink">
+            <h2 className="text-xl md:text-3xl font-black uppercase tracking-tighter leading-tight text-kafunda-ink">
               {before}
               {accent && <span className="text-primary-red">{accent}</span>}
               {after}
@@ -102,7 +102,7 @@ export default function CategoryShelf({
 
             <Link
               href={viewAllHref}
-              className="text-primary-red font-bold uppercase tracking-widest text-[10px] md:text-xs hover:underline flex items-center"
+              className="text-primary-red font-bold uppercase tracking-widest text-[11px] md:text-xs hover:underline flex items-center whitespace-nowrap py-2"
             >
               View All <ArrowRight className="ml-1 h-3 w-3" />
             </Link>

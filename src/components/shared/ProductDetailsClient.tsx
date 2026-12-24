@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, ChevronLeft, Minus, Plus, ShoppingBag, ChevronDown, ChevronUp, Truck, Smartphone, BadgeCheck, MessageCircle, Zap } from "lucide-react";
+import { ChevronRight, ChevronLeft, Minus, Plus, ShoppingBag, ChevronDown, ChevronUp, Truck, Smartphone, BadgeCheck, MessageCircle, Zap, Gift } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
 import { CONTACT, FREE_DELIVERY } from "@/lib/constants";
@@ -14,6 +14,7 @@ import { categoryLabel, categoryPath } from "@/lib/shop-seo";
 import StickyAddToCart from "@/components/shared/StickyAddToCart";
 import { Product } from "@/types";
 import { trackViewItem } from "@/lib/track";
+import { activeGiftPromo } from "@/lib/campaign";
 
 const RV_KEY = "kafunda_recently_viewed";
 
@@ -32,7 +33,7 @@ interface ProductDetailsProps {
 }
 
 export default function ProductDetailsClient({ product, relatedProducts }: ProductDetailsProps) {
-    const { addToCart } = useCart();
+    const { addToCart, subtotal } = useCart();
     const router = useRouter();
     const [quantity, setQuantity] = useState(1);
     /** One tap to checkout: add the item and skip the cart drawer. */
@@ -60,10 +61,19 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
     const hasBrand = product.brand && product.brand !== "Kafunda Selection";
     const savings = product.original_price_ugx ? product.original_price_ugx - product.price_ugx : 0;
 
+    // Festive gift nudge: what this bottle does for the free-gift offer.
+    const giftPromo = activeGiftPromo();
+    const withThis = subtotal + product.price_ugx * quantity;
+    const giftNote = !giftPromo || !product.in_stock || subtotal >= giftPromo.thresholdUgx
+        ? null
+        : withThis >= giftPromo.thresholdUgx
+            ? <>Buy this and get a <b>FREE {giftPromo.giftName}</b></>
+            : <>Add {formatUGX(giftPromo.thresholdUgx - withThis)} more with this for a <b>FREE {giftPromo.giftName}</b></>;
+
     return (
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-5.5">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-3 sm:py-5.5">
             {/* Breadcrumbs */}
-            <nav className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-400 mb-5.5 overflow-x-auto whitespace-nowrap pb-2">
+            <nav className="flex items-center space-x-2 text-[11px] sm:text-xs font-bold uppercase tracking-widest text-gray-400 mb-2.5 sm:mb-5.5 overflow-x-auto whitespace-nowrap pb-2">
                 <Link href="/" className="hover:text-black transition-colors">Home</Link>
                 <ChevronRight className="h-3 w-3" />
                 <Link href={categoryPath(product.category.split(',')[0].trim())} className="hover:text-black transition-colors">
@@ -73,21 +83,22 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                 <span className="text-zinc-900 truncate max-w-50">{product.name}</span>
             </nav>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-14">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8 lg:gap-12 mb-10 sm:mb-14">
                 {/* Left: Gallery */}
-                <div className="space-y-4">
-                    <div className="relative aspect-square bg-white rounded-lg overflow-hidden border border-gray-100 flex items-center justify-center p-8">
+                <div className="space-y-3 sm:space-y-4">
+                    {/* Shorter on phones so the name and price show on the first screen. */}
+                    <div className="relative aspect-[5/4] sm:aspect-square bg-white rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center p-4 sm:p-8">
                         <Image
                             src={activeImage}
                             alt={product.name}
                             fill
           sizes="(max-width: 1024px) 100vw, 600px"
-                            className="object-contain p-5.5"
+                            className="object-contain p-2 sm:p-5.5"
                             preload
                         />
                     </div>
                     {product.gallery_urls.length > 1 && (
-                        <div className="grid grid-cols-4 gap-4">
+                        <div className="grid grid-cols-4 gap-2 sm:gap-4">
                             {product.gallery_urls.map((url, idx) => (
                                 <button
                                     key={idx}
@@ -122,11 +133,11 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             {product.brand}
                         </span>
                     )}
-                    <h1 className="text-4xl font-black text-black mb-4 leading-tight uppercase tracking-tighter">
+                    <h1 className="text-2xl sm:text-4xl font-black text-black mb-2.5 sm:mb-4 leading-tight tracking-tight">
                         {product.name}
                     </h1>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-6">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-4 sm:mb-6">
                         <span className="text-3xl font-black text-black">
                             {formatUGX(product.price_ugx)}
                         </span>
@@ -164,7 +175,14 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             This one is sold out right now. Ask us on WhatsApp when it&apos;s back, or pick something similar below.
                         </p>
                     )}
-                    {product.in_stock && (<div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mb-5">
+                    {giftNote && (
+                        <p className="mb-4 flex items-center gap-2 rounded-xl bg-linear-to-r from-red-50 to-amber-50 px-3 py-2.5 text-sm text-kafunda-crimson ring-1 ring-kafunda-crimson/15">
+                            <Gift className="h-4 w-4 shrink-0" />
+                            <span>{giftNote}</span>
+                        </p>
+                    )}
+
+                    {product.in_stock && (<div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 mb-3 sm:mb-5">
                         {/* Quantity Selector */}
                         <div className="flex items-center border border-gray-200 rounded-md overflow-hidden w-full sm:w-auto">
                             <button
@@ -200,7 +218,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <button
                             type="button"
                             onClick={buyNow}
-                            className="w-full mb-5 flex items-center justify-center gap-2 rounded-md border-2 border-zinc-900 bg-zinc-900 hover:bg-black text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-colors"
+                            className="w-full mb-4 sm:mb-5 flex items-center justify-center gap-2 rounded-md border-2 border-zinc-900 bg-zinc-900 hover:bg-black text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-colors"
                         >
                             <Zap className="h-5 w-5" />
                             <span>Buy now · {formatUGX(product.price_ugx * quantity)}</span>
@@ -209,7 +227,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
 
                     {/* Reassurance right at the decision point: the questions
                         people have before they tap Add to Cart. */}
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 mb-5 text-xs font-semibold text-zinc-700">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 mb-5 text-sm sm:text-xs font-semibold text-zinc-700">
                         <li className="flex items-center gap-2">
                             <Truck className="h-4 w-4 text-kafunda-green shrink-0" /> 1–2 hr delivery in Kampala
                         </li>

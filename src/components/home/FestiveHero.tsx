@@ -24,31 +24,39 @@ import FestiveHangers from "@/components/home/FestiveHangers";
 
 /** Midnight starting Christmas Day, Kampala time. */
 const CHRISTMAS = new Date("2026-12-25T00:00:00+03:00").getTime();
+/** Midnight starting New Year's Day, Kampala time: the countdown after Christmas. */
+const NEW_YEAR = new Date("2027-01-01T00:00:00+03:00").getTime();
+
+/** Which moment we're counting down to right now. */
+function countdownTarget(now: number) {
+  return now < CHRISTMAS ? { at: CHRISTMAS, label: "Christmas in" } : { at: NEW_YEAR, label: "New Year in" };
+}
 
 function ChristmasCountdown() {
   // null until mounted so server and client markup match.
-  const [left, setLeft] = useState<{ d: number; h: number; m: number; s: number } | null>(null);
+  const [left, setLeft] = useState<{ d: number; h: number; m: number; s: number; label: string } | null>(null);
 
   useEffect(() => {
     const tick = () => {
-      const ms = Math.max(0, CHRISTMAS - Date.now());
-      const s = Math.floor(ms / 1000);
-      setLeft({ d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 });
+      const now = Date.now();
+      const { at, label } = countdownTarget(now);
+      const s = Math.floor(Math.max(0, at - now) / 1000);
+      setLeft({ d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60, label });
     };
     const first = setTimeout(tick, 0);
     const id = setInterval(tick, 1000);
     return () => { clearTimeout(first); clearInterval(id); };
   }, []);
 
-  if (left && left.d + left.h + left.m + left.s === 0) return null; // Christmas is here
+  if (left && left.d + left.h + left.m + left.s === 0) return null; // New Year is here
 
   const cells: [string, number | undefined][] = [
     ["Days", left?.d], ["Hrs", left?.h], ["Min", left?.m], ["Sec", left?.s],
   ];
 
   return (
-    <div className="flex items-center gap-2" aria-label="Countdown to Christmas">
-      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-white/70">Christmas in</span>
+    <div className="flex items-center gap-2" aria-label={`Countdown: ${left?.label ?? "Christmas in"}`}>
+      <span className="min-w-22 text-[10px] font-black uppercase tracking-[0.18em] text-white/70">{left?.label ?? " "}</span>
       <div className="flex gap-1">
         {cells.map(([label, v]) => (
           <span key={label} className="flex min-w-10 flex-col items-center rounded-lg bg-black/25 px-1.5 py-1 ring-1 ring-white/15">
@@ -75,7 +83,7 @@ export default function FestiveHero({
   const poster = promo.posters[0];
   const thresholdK = `${promo.thresholdUgx / 1000}k`;
   const waHref = `${CONTACT.whatsapp}?text=${encodeURIComponent(
-    `Hi Kafunda! I'd like to order for Christmas (and get the free ${promo.giftName}).`
+    `Hi Kafunda! I'd like to order for the festive season (and get the free ${promo.giftName}).`
   )}`;
 
   return (
@@ -105,7 +113,7 @@ export default function FestiveHero({
 
               {/* The heading says what we sell; the slogan above doesn't. */}
               <h1 id="festive-hero-title" className="mt-2 max-w-md text-xs font-medium leading-relaxed text-white/85 sm:text-sm">
-                Christmas wines, whisky &amp; bubbly delivered across Kampala in{" "}
+                Festive wines, whisky &amp; bubbly delivered across Kampala in{" "}
                 {DELIVERY.estimatedTime.replace("-", "–")}. Pay on delivery.
               </h1>
 

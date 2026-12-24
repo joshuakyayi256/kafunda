@@ -45,11 +45,22 @@ export function generateMetadata(): Metadata {
 }
 import { kampalaDay, pickDailyProducts } from "@/lib/dailyPicks";
 import { Product } from "@/types";
+import { cardProduct, cards } from "@/lib/card";
 
 /** Case-insensitive: does the product's category string contain any keyword? */
 function inCategory(p: Product, keywords: string[]): boolean {
   const cat = p.category?.toLowerCase() || "";
   return keywords.some((kw) => cat.includes(kw));
+}
+
+/** A fresh order for every visit (the home page renders per request). */
+function shuffled<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 function discount(p: Product): number {
@@ -81,30 +92,35 @@ export default async function Home() {
 
   // Hero: the same four for everyone today; new ones at Kampala midnight.
   const day = kampalaDay();
-  const dailyPicks = pickDailyProducts(sellable, 4, day);
+  const dailyPicks = pickDailyProducts(sellable, 4, day).map(cardProduct);
   const dailyIds = new Set(dailyPicks.map((p) => p.id));
 
-  // The picks grid changes daily, then each visitor's browser picks at random.
+  // The picks grid's pool changes daily, then each visit gets a random 8 of it.
   const rotate = <T,>(arr: T[]) => {
     if (!arr.length) return arr;
     const start = (day * 7) % arr.length;
     return [...arr.slice(start), ...arr.slice(0, start)];
   };
 
-  // Picks grid: any in-stock bottle from UGX 20k (skips water/mixers) → 8 random.
-  const gridPool = rotate(sellable.filter((p) => p.price_ugx >= 20_000 && !dailyIds.has(p.id))).slice(0, 60);
+  // Picks grid: 8 random in-stock bottles from UGX 20k (skips water/mixers),
+  // drawn from today's 60 and shuffled here so the grid shows without waiting for JS.
+  const gridPool = shuffled(rotate(sellable.filter((p) => p.price_ugx >= 20_000 && !dailyIds.has(p.id))).slice(0, 60)).slice(0, 8).map(cardProduct);
 
+  // Each shelf shows 12 bottles, so only 12 (trimmed) go to the browser.
+  const SHELF = 12;
   const under50k = sellable
     .filter((p) => p.price_ugx <= 50_000)
-    .sort((a, b) => discount(b) - discount(a) || b.price_ugx - a.price_ugx);
+    .sort((a, b) => discount(b) - discount(a) || b.price_ugx - a.price_ugx)
+    .slice(0, SHELF)
+    .map(cardProduct);
 
-  const beers       = products.filter((p) => inCategory(p, ["beer", "cider"]));
-  const champagnes  = products.filter((p) => inCategory(p, ["champagne", "sparkling", "prosecco"]));
-  const wines       = products.filter((p) => inCategory(p, ["wine"]) && !inCategory(p, ["sparkling", "champagne"]));
-  const whiskies    = products.filter((p) => inCategory(p, ["whisk", "bourbon", "scotch"]));
-  const ginsVodkas  = products.filter((p) => inCategory(p, ["gin", "vodka"]));
-  const darkSpirits = products.filter((p) => inCategory(p, ["cognac", "brandy", "rum", "tequila"]));
-  const creams      = products.filter((p) => inCategory(p, ["cream", "liqueur", "bitter"]));
+  const beers       = cards(products.filter((p) => inCategory(p, ["beer", "cider"])), SHELF);
+  const champagnes  = cards(products.filter((p) => inCategory(p, ["champagne", "sparkling", "prosecco"])), SHELF);
+  const wines       = cards(products.filter((p) => inCategory(p, ["wine"]) && !inCategory(p, ["sparkling", "champagne"])), SHELF);
+  const whiskies    = cards(products.filter((p) => inCategory(p, ["whisk", "bourbon", "scotch"])), SHELF);
+  const ginsVodkas  = cards(products.filter((p) => inCategory(p, ["gin", "vodka"])), SHELF);
+  const darkSpirits = cards(products.filter((p) => inCategory(p, ["cognac", "brandy", "rum", "tequila"])), SHELF);
+  const creams      = cards(products.filter((p) => inCategory(p, ["cream", "liqueur", "bitter"])), SHELF);
 
   // Products per brand, so the marquee only shows brands we actually stock.
   const brandCounts = catalogueEmpty

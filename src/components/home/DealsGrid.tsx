@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import ProductCard from "@/components/shared/ProductCard";
@@ -9,8 +8,9 @@ import { Product } from "@/types";
 /**
  * Homepage picks as a GRID (not a sideways carousel): on phones a 2-column
  * grid shows 4–6 products without any swiping, which is where most ad clicks
- * land. Each visitor gets a fresh random selection from the pool, so returning
- * customers keep seeing different bottles.
+ * land. The page shuffles the pool on the server for every visit, so returning
+ * customers keep seeing different bottles, and the grid shows the moment the
+ * HTML arrives (it used to stay hidden until a client-side shuffle ran).
  */
 export default function DealsGrid({
   pool,
@@ -27,22 +27,7 @@ export default function DealsGrid({
   note?: string;
   href: string;
 }) {
-  const [items, setItems] = useState<Product[]>(() => pool.slice(0, count));
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    // Deferred so server HTML and the first client render match, then shuffle.
-    const t = setTimeout(() => {
-      const copy = [...pool];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      setItems(copy.slice(0, count));
-      setReady(true);
-    }, 0);
-    return () => clearTimeout(t);
-  }, [pool, count]);
+  const items = pool.slice(0, count);
 
   if (pool.length === 0) return null;
   return (
@@ -58,7 +43,7 @@ export default function DealsGrid({
         </Link>
       </div>
 
-      <div className={`grid grid-cols-2 gap-2 transition-opacity duration-500 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 ${ready ? "opacity-100" : "opacity-0"}`}>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {items.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

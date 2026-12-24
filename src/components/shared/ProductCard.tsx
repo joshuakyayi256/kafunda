@@ -42,9 +42,6 @@ const ProductCard: React.FC<{
     const { addToCart } = useCart();
     const [quickViewOpen, setQuickViewOpen] = useState(false);
     const [justAdded, setJustAdded] = useState(false);
-    // Shimmer in the image slot until the photo arrives, then fade it in —
-    // no blank white squares or pop-in while Woo images download.
-    const [imgLoaded, setImgLoaded] = useState(eager);
 
     const handleQuickView = useCallback((e: React.MouseEvent) => {
         e.preventDefault();
@@ -75,7 +72,9 @@ const ProductCard: React.FC<{
             <div className="group relative h-full w-full bg-white rounded-2xl overflow-hidden border border-kafunda-bone-soft hover:border-kafunda-green/30 transition-all duration-300 flex flex-col">
 
                 {/* Image — fixed square box; identical height on every card */}
-                <div className={`relative aspect-square overflow-hidden shrink-0 ${imgLoaded ? "bg-white" : "shimmer"}`}>
+                {/* Photos show as soon as they download. They used to stay hidden until
+                    the page's JavaScript loaded, which on a slow phone took seconds. */}
+                <div className="relative aspect-square overflow-hidden shrink-0 bg-white">
                     <Link
                         href={productPath(product)}
                         className="absolute inset-0 z-10"
@@ -88,19 +87,20 @@ const ProductCard: React.FC<{
                     <Image
                         src={product.image_url}
                         alt={product.name}
-                        fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        // Fixed size (cards are at most ~300px wide): the srcset lists
+                        // 2 files (384w / 640w) instead of 8, which trims ~1.5 KB of
+                        // HTML per card, and the same files the cache already holds.
+                        width={300}
+                        height={300}
                         loading={eager ? "eager" : "lazy"}
                         fetchPriority={eager ? "high" : "auto"}
-                        onLoad={() => setImgLoaded(true)}
-                        onError={() => setImgLoaded(true)}
-                        className={`object-contain p-1.5 sm:p-2 transition-[transform,opacity] duration-500 group-hover:scale-105 ${
-                            !imgLoaded ? "opacity-0" : !product.in_stock ? "opacity-40 grayscale" : "opacity-100"
+                        className={`absolute inset-0 h-full w-full object-contain p-1.5 sm:p-2 transition-transform duration-500 group-hover:scale-105 ${
+                            !product.in_stock ? "opacity-40 grayscale" : ""
                         }`}
                     />
 
                     {product.is_sale && (
-                        <span className="absolute top-3 left-3 z-20 bg-kafunda-crimson text-white text-[9px] font-black uppercase tracking-wide px-2 py-0.5 rounded-md">
+                        <span className="absolute top-3 left-3 z-20 bg-kafunda-crimson text-white text-[10px] font-black uppercase tracking-wide px-2 py-0.5 rounded-md">
                             {discountPct >= 5 ? `−${discountPct}%` : "Sale"}
                         </span>
                     )}
@@ -140,7 +140,7 @@ const ProductCard: React.FC<{
 
                 {/* Info — grows to fill remaining height; price pinned to bottom */}
                 <div className="px-2 sm:px-2.5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col grow">
-                    <p className="text-[9px] font-bold text-kafunda-green uppercase tracking-widest mb-0.5 truncate">
+                    <p className="text-[10px] font-bold text-kafunda-green uppercase tracking-widest mb-0.5 truncate">
                         {category}
                     </p>
 

@@ -32,9 +32,10 @@ function BrandTile({ brand, count }: { brand: Brand; count?: number }) {
                 <Image
                     src={brand.logo}
                     alt=""
-                    fill
-                    sizes="176px"
-                    className="object-contain transition-transform duration-300 group-hover/tile:scale-105"
+                    // Fixed size (not fill + sizes): the srcset lists 2 files instead of 11.
+                    width={176}
+                    height={80}
+                    className="absolute inset-0 h-full w-full object-contain transition-transform duration-300 group-hover/tile:scale-105"
                     onError={() => setFailed(true)}
                 />
             </div>
