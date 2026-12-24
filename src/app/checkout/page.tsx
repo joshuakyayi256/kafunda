@@ -182,7 +182,7 @@ type QuoteState = "idle" | "loading" | "ok" | "out_of_range" | "unavailable";
 
 /** A failed order request. `unanswered`: no clear reply, so the order may exist. */
 class OrderError extends Error {
-  constructor(message: string, public unanswered: boolean, public productId?: string, public serverDown = false) {
+  constructor(message: string, public unanswered: boolean, public productId?: string, public serverDown = false, public status = 0) {
     super(message);
   }
 }
@@ -206,7 +206,8 @@ async function postOrder(url: string, body: unknown) {
       data.error || "Something went wrong. Please try again, or message us on WhatsApp.",
       res.status >= 500,
       data.product_id,
-      res.status >= 500 // our store server failed: offer WhatsApp instead of a dead end
+      res.status >= 500, // our store server failed: offer WhatsApp instead of a dead end
+      res.status
     );
   }
   return data;
@@ -349,6 +350,8 @@ export default function CheckoutPage() {
   const [serverError, setServerError] = useState("");
   const [giftWon, setGiftWon] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false); // mobile order summary
+  /** Shown while a busy store server is being retried. */
+  const [slowNote, setSlowNote] = useState("");
   /** The store server is down: the order can still go to us on WhatsApp. */
   const [offerWhatsApp, setOfferWhatsApp] = useState(false);
 
@@ -704,9 +707,34 @@ export default function CheckoutPage() {
     }
   }
 
+  /**
+   * WordPress drops out for a few seconds at a time. Rather than show an error
+   * on the first "busy" reply, wait and try again (same order key, so a retry
+   * can never place a second order), about 20 seconds in all.
+   */
+  async function patiently<T>(attempt: () => Promise<T>, canRetry: (e: OrderError) => boolean): Promise<T> {
+    const waits = [3000, 6000, 10000];
+    for (let i = 0; ; i++) {
+      try {
+        const result = await attempt();
+        setSlowNote("");
+        return result;
+      } catch (err) {
+        if (!(err instanceof OrderError) || !canRetry(err) || i >= waits.length) {
+          setSlowNote("");
+          throw err;
+        }
+        if (attemptRef.current) attemptRef.current.unanswered = err.unanswered;
+        setSlowNote(`Our system is busy. Still trying, please wait (${i + 2} of ${waits.length + 1})…`);
+        await new Promise((r) => setTimeout(r, waits[i]));
+      }
+    }
+  }
+
   // ── COD ─────────────────────────────────────────────────────────────────────
   async function handleCOD() {
-    const data = await postOrder("/api/checkout/cod", buildPayload("cod"));
+    // Any server failure is safe to retry: the server looks up an earlier order with this key first.
+    const data = await patiently(() => postOrder("/api/checkout/cod", buildPayload("cod")), (e) => e.serverDown);
     if (!data.wc_order_id) throw new OrderError("We didn't get a clear reply. Please tap again.", true);
     attemptRef.current = null;
     const fee = typeof data.delivery_fee === "number" ? data.delivery_fee : 0;
@@ -727,7 +755,11 @@ export default function CheckoutPage() {
     // Embedded: Pesapal returns to /checkout/pesapal-return, which signals
     // the pop-up — or, if the customer switched to the full page, forwards
     // to /checkout/success. Both paths verify with Pesapal.
-    const data = await postOrder("/api/checkout/pesapal", { ...buildPayload("pesapal"), embedded: true });
+    // Only "busy" (503) is retried here: it fails before any order is made.
+    const data = await patiently(
+      () => postOrder("/api/checkout/pesapal", { ...buildPayload("pesapal"), embedded: true }),
+      (e) => e.status === 503
+    );
     if (!data.redirect_url) throw new OrderError("Could not start the payment. Please try again.", false);
     // The server prices the order; show exactly what Pesapal will ask for.
     const amount: number = typeof data.amount === "number" ? data.amount : total;
@@ -1281,6 +1313,10 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {slowNote && (
+                  <p role="status" className="mx-6 mt-4 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-sm font-semibold text-amber-800">{slowNote}</p>
+                )}
+
                 {/* Error */}
                 {serverError && (
                   <div role="alert" className="mx-6 mt-4 p-2.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-semibold leading-relaxed">
@@ -1362,6 +1398,9 @@ export default function CheckoutPage() {
               the page, keep a copy pinned to the screen so it's never out of
               reach. Same submit, so validation/guidance is identical. */}
           <div className="lg:hidden fixed inset-x-0 bottom-0 z-60 border-t border-gray-200 bg-white/95 backdrop-blur px-3.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {slowNote && (
+              <p role="status" className="mb-2 text-xs font-semibold text-amber-700">{slowNote}</p>
+            )}
             {serverError && (
               <p role="alert" className="mb-2 text-xs font-semibold text-red-600 line-clamp-2">{serverError}</p>
             )}
