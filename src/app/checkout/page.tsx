@@ -15,6 +15,7 @@ import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE, CONTACT
 import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
 import GiftProgress from "@/components/shared/GiftProgress";
 import CartUpdates from "@/components/shared/CartUpdates";
+import Celebration from "@/components/shared/Celebration";
 
 const PAYMENT_LOGOS = [
   { src: "/payments/mtn-momo.jpg", alt: "MTN Mobile Money" },
@@ -859,6 +860,9 @@ export default function CheckoutPage() {
   // ── Success screen (COD placed, or Pesapal payment confirmed in the modal) ───
   if (isSuccess) return (
     <div className="min-h-[80vh] flex items-center justify-center px-3.5">
+      <Celebration
+        message={paidOnline ? "Your payment went through. Your drinks are on the way!" : "Your order is in. Cheers, and Merry Christmas!"}
+      />
       <div className="max-w-md w-full text-center">
         <CheckCircle className="h-20 w-20 text-success-green mx-auto mb-6" />
         <h1 className="text-3xl font-black uppercase tracking-tighter mb-3">

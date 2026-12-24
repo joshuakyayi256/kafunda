@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/context/ToastContext";
 import { CartProvider } from "@/context/CartContext";
@@ -12,8 +12,8 @@ import SiteChrome from "@/components/layout/SiteChrome";
 import MarketingScripts from "@/components/marketing/MarketingScripts";
 import { SITE, CONTACT, SOCIAL, STORES, IOS_APP_ID } from "@/lib/constants";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
   display: "swap",
 });
@@ -150,7 +150,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${geist.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       {/* kafunda-textured-site puts the barkcloth texture behind the whole

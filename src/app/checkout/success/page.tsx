@@ -27,6 +27,7 @@ import {
   MessageCircle, Package, Phone, Clock,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import Celebration from "@/components/shared/Celebration";
 import { firePendingConversion, markCartConverted, maybePromptPush } from "@/lib/track";
 
 type Status = "loading" | "success" | "failed" | "confirming";
@@ -283,6 +284,7 @@ function CheckoutSuccess() {
   // ── Success (verified with Pesapal) ─────────────────────────────────────────
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-3.5 py-8 bg-gray-50">
+      <Celebration message="Your payment went through. Your drinks are on the way!" />
       <div className="max-w-md w-full space-y-4">
 
         {/* Main confirmation card */}

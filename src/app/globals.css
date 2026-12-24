@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   /* ── Lighter type (Dec 2026): every font-black / font-bold in the site
-        renders one step lighter. Inter is a variable font, so
+        renders one step lighter. Geist is a variable font, so
         in-between weights render exactly. ─────────────────────────────── */
   --font-weight-black: 750;
   --font-weight-extrabold: 700;
@@ -372,6 +372,29 @@ html {
     animation: festive-swing 3.6s ease-in-out infinite;
   }
 }
+/* Santa's sleigh (ChristmasScroll.tsx): flies across once, halfway down the home page. */
+.xmas-sleigh {
+  animation: xmas-sleigh 5.5s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+}
+@keyframes xmas-sleigh {
+  0%   { transform: translate3d(-40vw, 30px, 0) rotate(-4deg); }
+  50%  { transform: translate3d(45vw, -20px, 0) rotate(3deg); }
+  100% { transform: translate3d(115vw, 10px, 0) rotate(-3deg); }
+}
+
+/* Congratulations card (Celebration.tsx): the party popper bounces in. */
+@media (prefers-reduced-motion: no-preference) {
+  .congrats-emoji {
+    animation: congrats-bounce 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+@keyframes congrats-bounce {
+  0%   { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+  60%  { transform: scale(1.25) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+
 @keyframes festive-swing {
   0%, 100% { transform: translateX(-50%) rotate(6deg); }
   50%      { transform: translateX(-50%) rotate(-6deg); }
