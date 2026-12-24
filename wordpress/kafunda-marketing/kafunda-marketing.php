@@ -2,13 +2,13 @@
 /**
  * Plugin Name: Kafunda Marketing
  * Description: Push (OneSignal) incl. automatic daily pushes + matching emails, offer emails (wp_mail), customer export and abandoned-cart recovery. Dashboard at /marketing.
- * Version: 2.13.0
+ * Version: 2.14.0
  * Author: Kafunda Wines & Spirits
  */
 if (!defined('ABSPATH')) exit;
 
 /**
- * KAFUNDA MARKETING v2.13.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.14.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -32,7 +32,7 @@ if (!defined('ABSPATH')) exit;
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.13.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_VERSION', '2.14.0');      // shown on the dashboard, so you can see which copy is running
 define('KAFUNDA_MKT_AUTO_VER', '2.12.1');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
@@ -733,12 +733,20 @@ add_action('wp_loaded', function () {
 /* Cron: campaign batches + cart reminders                                    */
 /* ------------------------------------------------------------------------ */
 
+// Every 5 minutes (was every minute): the server runs short of memory, and
+// reminders, email batches and push planning don't need to be faster. Up to 25
+// emails a run is still more than the hourly limit allows.
 add_filter('cron_schedules', function ($s) {
-    $s['kafunda_minute'] = ['interval' => 60, 'display' => 'Every minute (Kafunda marketing)'];
+    $s['kafunda_5min'] = ['interval' => 5 * MINUTE_IN_SECONDS, 'display' => 'Every 5 minutes (Kafunda marketing)'];
+    $s['kafunda_minute'] = ['interval' => 60, 'display' => 'Every minute (Kafunda marketing, old)']; // until the old event is replaced
     return $s;
 });
 add_action('init', function () {
-    if (!wp_next_scheduled('kafunda_mkt_tick')) wp_schedule_event(time() + 60, 'kafunda_minute', 'kafunda_mkt_tick');
+    // Sites updated from an older version still have the every-minute event: swap it.
+    if (wp_get_schedule('kafunda_mkt_tick') !== 'kafunda_5min') {
+        wp_clear_scheduled_hook('kafunda_mkt_tick');
+        wp_schedule_event(time() + 60, 'kafunda_5min', 'kafunda_mkt_tick');
+    }
 });
 add_action('kafunda_mkt_tick', 'kafunda_mkt_tick');
 
