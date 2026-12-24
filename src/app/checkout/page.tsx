@@ -11,7 +11,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { formatUGX } from "@/lib/utils";
 import type { CartItem } from "@/types";
-import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE } from "@/lib/constants";
+import { PESAPAL_SURCHARGE_RATE, qualifiesForFreeDelivery, DELIVERY_FEE, CONTACT } from "@/lib/constants";
 import { activeGiftPromo, qualifiesForGift } from "@/lib/campaign";
 import GiftProgress from "@/components/shared/GiftProgress";
 import CartUpdates from "@/components/shared/CartUpdates";
@@ -182,7 +182,7 @@ type QuoteState = "idle" | "loading" | "ok" | "out_of_range" | "unavailable";
 
 /** A failed order request. `unanswered`: no clear reply, so the order may exist. */
 class OrderError extends Error {
-  constructor(message: string, public unanswered: boolean, public productId?: string) {
+  constructor(message: string, public unanswered: boolean, public productId?: string, public serverDown = false) {
     super(message);
   }
 }
@@ -205,7 +205,8 @@ async function postOrder(url: string, body: unknown) {
     throw new OrderError(
       data.error || "Something went wrong. Please try again, or message us on WhatsApp.",
       res.status >= 500,
-      data.product_id
+      data.product_id,
+      res.status >= 500 // our store server failed: offer WhatsApp instead of a dead end
     );
   }
   return data;
@@ -348,6 +349,8 @@ export default function CheckoutPage() {
   const [serverError, setServerError] = useState("");
   const [giftWon, setGiftWon] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false); // mobile order summary
+  /** The store server is down: the order can still go to us on WhatsApp. */
+  const [offerWhatsApp, setOfferWhatsApp] = useState(false);
 
   const [form, setForm] = useState<FormData>({
     fullName: "", phone: "", email: "",
@@ -639,11 +642,32 @@ export default function CheckoutPage() {
   function showOrderError(err: unknown) {
     const known = err instanceof OrderError ? err : null;
     if (attemptRef.current) attemptRef.current.unanswered = known ? known.unanswered : true;
+    if (known?.serverDown) setOfferWhatsApp(true);
     if (known?.productId) {
       markUnavailable(known.productId);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     setServerError(known?.message ?? "Something went wrong. Please try again.");
+  }
+
+  /** The whole order as a WhatsApp message, for when the store server is down. */
+  function whatsAppOrderLink(): string {
+    const lines = [
+      "Hi Kafunda! The website couldn't place my order, please take it here:",
+      "",
+      ...cart.map((i) => `${i.quantity} x ${i.name} (${formatUGX(i.price_ugx * i.quantity)})`),
+      "",
+      `Items: ${formatUGX(subtotal)}`,
+      freeDelivery ? "Delivery: free" : quoteState === "ok" ? `Delivery: ${formatUGX(deliveryFee)}` : "Delivery: please confirm",
+      `Payment: ${form.paymentMethod === "cod" ? "cash on delivery" : "Mobile Money or card"}`,
+      "",
+      `Name: ${form.fullName.trim()}`,
+      `Phone: ${form.phone.trim()}`,
+      `Address: ${form.address.trim() || pinLabel}`,
+      ...(pin ? [`Map: https://www.google.com/maps?q=${pin.lat},${pin.lng}`] : []),
+      ...(form.notes.trim() ? [`Notes: ${form.notes.trim()}`] : []),
+    ];
+    return `${CONTACT.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
   }
 
   /** Abandoned or declined payment: clear the session and let them retry with
@@ -1261,6 +1285,19 @@ export default function CheckoutPage() {
                 {serverError && (
                   <div role="alert" className="mx-6 mt-4 p-2.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 font-semibold leading-relaxed">
                     {serverError}
+                  </div>
+                )}
+
+                {offerWhatsApp && (
+                  <div className="mx-4 mt-3 rounded-xl border-2 border-emerald-500/30 bg-emerald-50 p-3.5">
+                    <p className="text-sm font-black text-zinc-900">Our order system is busy right now</p>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+                      Send this order to us on WhatsApp instead. Everything is filled in, just tap send.
+                    </p>
+                    <a href={whatsAppOrderLink()} target="_blank" rel="noopener noreferrer"
+                      className="mt-3 flex w-full min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-emerald-700">
+                      <MessageCircle className="h-4 w-4" /> Send order on WhatsApp
+                    </a>
                   </div>
                 )}
 

@@ -57,11 +57,13 @@ const RETRY_DELAYS_MS = [300, 900]; // 2 retries → 3 attempts total
 
 /**
  * How long a cached catalogue read is served before it's refreshed in the
- * background. Kept short so products added/edited in wp-admin show up within
- * about a minute even if the /api/revalidate webhook isn't configured (with
- * the webhook it's near-instant).
+ * background. Five minutes (was one): the WordPress server falls over under
+ * load, and the catalogue walk was a large share of its traffic. Checkout
+ * still reads price and stock live, so a stale list can't sell at the wrong
+ * price; edits in wp-admin show up within five minutes (instantly with the
+ * /api/revalidate webhook).
  */
-const CATALOGUE_REVALIDATE_S = 60;
+const CATALOGUE_REVALIDATE_S = 300;
 const REQUEST_TIMEOUT_MS = 12_000;
 
 function shouldRetry(status: number): boolean {
