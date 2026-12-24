@@ -19,7 +19,6 @@ import { getAllProducts } from "@/lib/api";
 import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
 import FestiveHero from "@/components/home/FestiveHero";
 import FestivePromoBand from "@/components/home/FestivePromoBand";
-import ChristmasScroll from "@/components/home/ChristmasScroll";
 import HomeFaq from "@/components/seo/HomeFaq";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
@@ -117,7 +116,6 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-kafunda-bone">
-      {giftPromo && <ChristmasScroll />}
       {giftPromo ? (
         <FestiveHero picks={dailyPicks.length === 4 ? dailyPicks : []} promo={giftPromo} saleEnds={campaign?.endsLabel} />
       ) : dailyPicks.length === 4 ? (

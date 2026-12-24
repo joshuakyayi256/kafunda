@@ -72,7 +72,7 @@ export function PickCard({ product }: { product: Product }) {
             className="object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </div>
-        <p title={product.name} className="mt-1.5 line-clamp-3 min-h-12 break-words text-[11px] font-bold leading-4 text-zinc-800 sm:text-xs">{product.name}</p>
+        <p title={product.name} className="mt-1.5 line-clamp-3 min-h-[3lh] break-words text-xs font-bold leading-snug text-zinc-800 sm:text-sm">{product.name}</p>
       </Link>
       <p className="mt-1 text-sm font-black text-kafunda-green">
         {formatUGX(product.price_ugx)}

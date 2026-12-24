@@ -87,7 +87,7 @@ export default function CompleteYourOrder() {
               <Image src={p.image_url} alt={p.name} fill sizes="48px" className="object-contain p-1" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-zinc-900 truncate">{p.name}</p>
+              <p className="text-sm font-bold text-zinc-900 truncate">{p.name}</p>
               <p className="text-xs font-black text-zinc-900">{formatUGX(p.price_ugx)}</p>
             </div>
             <button

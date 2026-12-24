@@ -96,7 +96,7 @@ export default function RecentlyViewed() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-bold text-zinc-800 truncate leading-tight mb-1 group-hover:text-primary-red transition-colors">
+                <p className="text-sm font-bold text-zinc-800 truncate leading-tight mb-1 group-hover:text-primary-red transition-colors">
                   {product.name}
                 </p>
                 <p className="text-xs font-black text-zinc-900">{formatUGX(product.price_ugx)}</p>

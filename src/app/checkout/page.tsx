@@ -282,7 +282,7 @@ function SummaryItem({ item, onQuantity, onRemove }: {
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm font-bold text-zinc-900 leading-snug line-clamp-2">{item.name}</p>
+          <p className="text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2">{item.name}</p>
           <p className="text-sm font-black text-zinc-900 shrink-0">{formatUGX(item.price_ugx * item.quantity)}</p>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3">

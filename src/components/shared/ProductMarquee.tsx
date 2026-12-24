@@ -93,7 +93,7 @@ const ProductMarquee: React.FC<Props> = ({
                 <Link
                   href={productPath(product)}
                   title={product.name}
-                  className="text-xs font-black text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-primary-red transition-colors mb-2 whitespace-normal"
+                  className="text-sm md:text-[15px] font-black text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-primary-red transition-colors mb-2 whitespace-normal"
                 >
                   {product.name}
                 </Link>

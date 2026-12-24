@@ -372,17 +372,6 @@ html {
     animation: festive-swing 3.6s ease-in-out infinite;
   }
 }
-/* Santa's sleigh (ChristmasScroll.tsx): flies across once, halfway down the home page. */
-.xmas-sleigh {
-  animation: xmas-sleigh 5.5s cubic-bezier(0.45, 0, 0.55, 1) forwards;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
-}
-@keyframes xmas-sleigh {
-  0%   { transform: translate3d(-40vw, 30px, 0) rotate(-4deg); }
-  50%  { transform: translate3d(45vw, -20px, 0) rotate(3deg); }
-  100% { transform: translate3d(115vw, 10px, 0) rotate(-3deg); }
-}
-
 /* Congratulations card (Celebration.tsx): the party popper bounces in. */
 @media (prefers-reduced-motion: no-preference) {
   .congrats-emoji {

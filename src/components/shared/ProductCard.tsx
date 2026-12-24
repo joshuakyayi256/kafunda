@@ -151,7 +151,7 @@ const ProductCard: React.FC<{
                     >
                         {/* Up to 3 lines so long bottle names show in full; min-h reserves
                             3 lines so short and long names take the SAME space -> prices line up. */}
-                        <h3 title={product.name} className="text-xs font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-kafunda-green transition-colors">
+                        <h3 title={product.name} className="text-sm md:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-kafunda-green transition-colors">
                             {product.name}
                         </h3>
                         <LinkPending />

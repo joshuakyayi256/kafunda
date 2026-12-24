@@ -54,7 +54,7 @@ export default function StickyAddToCart({ product, quantity, triggerRef, onBuyNo
 
             {/* Name + price */}
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black text-zinc-900 truncate">{product.name}</p>
+              <p className="text-sm font-black text-zinc-900 truncate">{product.name}</p>
               <p className="text-sm font-black text-primary-red">{formatUGX(product.price_ugx)}</p>
             </div>
 

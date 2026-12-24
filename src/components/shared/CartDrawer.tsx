@@ -153,7 +153,7 @@ export default function CartDrawer() {
                                     </Link>
                                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                                         <div>
-                                            <h3 className="text-sm font-bold text-zinc-900 leading-snug line-clamp-2">
+                                            <h3 className="text-[15px] font-bold text-zinc-900 leading-snug line-clamp-2">
                                                 {item.name}
                                             </h3>
                                             <p className="text-sm font-black text-zinc-900 mt-0.5">
