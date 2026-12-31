@@ -166,7 +166,7 @@ export default function CartDrawer() {
                                                 )}
                                             </p>
                                         </div>
-                                        <div className="flex items-center justify-between mt-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
                                             <div className="flex items-center border border-gray-200 rounded-full bg-white">
                                                 <button
                                                     type="button"
@@ -192,9 +192,9 @@ export default function CartDrawer() {
                                                 type="button"
                                                 onClick={() => removeFromCart(item.id)}
                                                 aria-label={`Remove ${item.name}`}
-                                                className="grid h-11 w-11 place-items-center text-zinc-400 hover:text-red-600 transition-colors"
+                                                className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 text-sm font-bold text-red-600 transition-colors hover:bg-red-600 hover:text-white sm:gap-1.5 sm:px-4 sm:text-base"
                                             >
-                                                <Trash2 className="h-4 w-4" />
+                                                <Trash2 className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> Remove
                                             </button>
                                         </div>
                                     </div>

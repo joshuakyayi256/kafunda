@@ -286,7 +286,7 @@ function SummaryItem({ item, onQuantity, onRemove }: {
           <p className="text-[15px] font-bold text-zinc-900 leading-snug line-clamp-3">{item.name}</p>
           <p className="text-sm font-black text-zinc-900 shrink-0">{formatUGX(item.price_ugx * item.quantity)}</p>
         </div>
-        <div className="mt-2 flex items-center justify-between gap-3">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center rounded-full border border-gray-200 bg-white">
             <button type="button" onClick={() => onQuantity(item.quantity - 1)}
               aria-label={`One less ${item.name}`}
@@ -302,8 +302,8 @@ function SummaryItem({ item, onQuantity, onRemove }: {
           </div>
           <button type="button" onClick={onRemove}
             aria-label={`Remove ${item.name}`}
-            className="inline-flex min-h-11 items-center gap-1 px-1.5 text-xs font-semibold text-zinc-400 hover:text-red-600 transition-colors">
-            <Trash2 className="h-4 w-4" /> Remove
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 text-sm font-bold text-red-600 transition-colors hover:bg-red-600 hover:text-white sm:gap-1.5 sm:px-4 sm:text-base">
+            <Trash2 className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> Remove
           </button>
         </div>
       </div>
@@ -1179,7 +1179,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Items scroll inside the box, so the Pay button stays on screen. */}
-                <div className="px-5 py-4 max-h-[min(30rem,50vh)] lg:max-h-[max(7rem,calc(100vh-43rem))] overflow-y-auto overscroll-contain space-y-4 border-b border-gray-100" data-lenis-prevent>
+                <div className="px-4 sm:px-5 py-4 max-h-[min(30rem,50vh)] lg:max-h-[max(7rem,calc(100vh-43rem))] overflow-y-auto overscroll-contain space-y-4 border-b border-gray-100" data-lenis-prevent>
                   {cart.map((item) => (
                     <SummaryItem key={item.id} item={item}
                       onQuantity={(q) => updateQuantity(item.id, q)}

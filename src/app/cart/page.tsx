@@ -121,7 +121,7 @@ const CartPage = () => {
                   className="py-4 px-1.5 flex items-start sm:items-center gap-3.5 sm:gap-6 group"
                 >
                   {/* Product Image */}
-                  <div className="relative w-20 h-20 sm:w-28 sm:h-28 bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0">
+                  <div className="relative w-16 h-16 sm:w-28 sm:h-28 bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0">
                     <Image
                       src={item.image_url}
                       alt={item.name}
@@ -149,7 +149,7 @@ const CartPage = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5">
                       {/* Quantity Controls */}
                       <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50/50">
                         <button
@@ -157,11 +157,11 @@ const CartPage = () => {
                             updateQuantity(item.id, item.quantity - 1)
                           }
                           aria-label={`One less ${item.name}`}
-                          className="grid h-12 w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
+                          className="grid h-12 w-11 sm:w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
                         >
                           <Minus className="h-4 w-4" />
                         </button>
-                        <span className="px-2 font-black text-base text-zinc-900 min-w-9 text-center">
+                        <span className="px-1 sm:px-2 font-black text-base text-zinc-900 min-w-7 sm:min-w-9 text-center">
                           {item.quantity}
                         </span>
                         <button
@@ -169,7 +169,7 @@ const CartPage = () => {
                             updateQuantity(item.id, item.quantity + 1)
                           }
                           aria-label={`One more ${item.name}`}
-                          className="grid h-12 w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
+                          className="grid h-12 w-11 sm:w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -179,10 +179,9 @@ const CartPage = () => {
                       <button
                         onClick={() => removeFromCart(item.id)}
                         aria-label={`Remove ${item.name}`}
-                        className="flex min-h-12 items-center text-sm font-bold text-gray-500 hover:text-red-600 transition-colors px-3 rounded-lg hover:bg-red-50"
+                        className="inline-flex min-h-12 items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2 text-sm font-bold text-red-600 transition-colors hover:bg-red-600 hover:text-white sm:gap-1.5 sm:px-4 sm:text-base"
                       >
-                        <Trash2 className="h-5 w-5 sm:mr-2" />
-                        <span className="hidden sm:inline">Remove</span>
+                        <Trash2 className="h-4.5 w-4.5 sm:h-5 sm:w-5" /> Remove
                       </button>
                     </div>
                   </div>
