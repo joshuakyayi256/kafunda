@@ -314,6 +314,12 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   .ny-rays   { animation: ny-rays 3.8s ease-out infinite; }
   .ny-sparks { animation: ny-sparks 3.8s ease-out infinite; }
+  /* Hanging 2027 (NewYearHangers.tsx): swings from the top of its string. */
+  .ny-swing  { transform-origin: top center; animation: ny-swing 4s ease-in-out infinite alternate; }
+}
+@keyframes ny-swing {
+  from { transform: rotate(-5deg); }
+  to   { transform: rotate(5deg); }
 }
 @keyframes ny-rays {
   0%   { transform: scale(0.1); opacity: 0; }

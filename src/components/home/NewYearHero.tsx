@@ -1,5 +1,5 @@
 /**
- * New Year homepage hero (Jan 2027): midnight green and gold, few words, two
+ * New Year homepage hero (Jan 2027): black, green and red with gold, few words, two
  * big buttons, then four bottles with Add to cart. Shown while the New Year
  * Sale (lib/campaign.ts) runs; afterwards the homepage goes back to
  * DailyPicksHero by itself. The fireworks burst inside the banner only,
@@ -12,6 +12,7 @@ import type { Product } from "@/types";
 import type { GiftPromo } from "@/lib/campaign";
 import { CONTACT } from "@/lib/constants";
 import { PickCard } from "@/components/home/DailyPicksHero";
+import NewYearHangers from "@/components/home/NewYearHangers";
 
 /**
  * One firework: rays burst outwards, then the sparks at their tips twinkle out.
@@ -42,14 +43,15 @@ export default function NewYearHero({ picks, gift }: { picks: Product[]; gift: G
   const waHref = `${CONTACT.whatsapp}?text=${encodeURIComponent("Hi Kafunda! Happy New Year. I'd like to order.")}`;
 
   return (
-    <div className="mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
+    <div className="relative mx-auto max-w-7xl px-2.5 pt-2.5 sm:px-4 md:pt-4 lg:px-5.5">
+      <NewYearHangers />
       <section
         aria-labelledby="new-year-title"
-        className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#06240f] to-[#0f4a20] md:rounded-3xl"
+        className="relative overflow-hidden rounded-2xl border-b-4 border-kafunda-crimson bg-linear-to-br from-[#0a0a0a] via-[#06240f] to-[#0f4a20] md:rounded-3xl"
       >
-        <Firework delay={0} className="-right-6 -top-6 h-36 w-36 text-amber-300 sm:right-10 sm:top-0 sm:h-56 sm:w-56" />
-        <Firework rays={10} delay={-1.3} className="right-30 top-1 h-14 w-14 text-amber-100 sm:right-72 sm:top-28 sm:h-28 sm:w-28" />
-        <Firework rays={10} delay={-2.5} className="hidden text-amber-200 lg:right-[34rem] lg:top-4 lg:block lg:h-32 lg:w-32" />
+        <Firework delay={0} className="right-1 top-15 h-20 w-20 text-[#ff5a4a] sm:right-72 sm:top-2 sm:h-40 sm:w-40 lg:right-96 lg:top-4 lg:h-56 lg:w-56" />
+        <Firework rays={10} delay={-1.3} className="right-24 top-24 h-12 w-12 text-amber-300 sm:right-12 sm:top-44 sm:h-28 sm:w-28 lg:right-60 lg:top-52" />
+        <Firework rays={10} delay={-2.5} className="hidden text-amber-200 lg:right-[39rem] lg:top-36 lg:block lg:h-32 lg:w-32" />
 
         <div className="relative p-3 sm:p-5 lg:p-7">
           <p className="text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl">
@@ -60,7 +62,7 @@ export default function NewYearHero({ picks, gift }: { picks: Product[]; gift: G
             Drinks delivered in Kampala. Pay on delivery.
           </h1>
           {gift && (
-            <p className="mt-2 inline-flex items-center gap-2 text-base font-bold text-amber-300">
+            <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-kafunda-crimson px-3.5 py-1.5 text-base font-bold text-white">
               <Gift className="h-5 w-5" /> Free mug when you buy for {gift.thresholdUgx / 1000}k
             </p>
           )}
@@ -68,7 +70,7 @@ export default function NewYearHero({ picks, gift }: { picks: Product[]; gift: G
           <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
             <Link
               href="/shop"
-              className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-amber-300 px-4 text-base font-black text-zinc-900 transition-colors hover:bg-amber-200 sm:px-8"
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-kafunda-crimson px-4 text-base font-black text-white transition-colors hover:bg-kafunda-crimson-hover sm:px-8"
             >
               <ShoppingBag className="h-5 w-5" /> Shop now
             </Link>

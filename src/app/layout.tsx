@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/context/ToastContext";
 import { CartProvider } from "@/context/CartContext";
+import BackToTop from "@/components/shared/BackToTop";
 import Navbar from "@/components/layout/Navbar";
 import CartDrawer from "@/components/shared/CartDrawer";
 import Footer from "@/components/layout/Footer";
@@ -174,6 +175,7 @@ export default function RootLayout({
               <Navbar />
               <CartDrawer />
               <OffersSignup />
+              <BackToTop />
             </SiteChrome>
               <main className="grow pb-11 md:pb-0">
                 {children}
