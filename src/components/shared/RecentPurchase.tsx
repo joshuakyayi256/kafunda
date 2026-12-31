@@ -39,7 +39,7 @@ function ago(at: number): string {
   const min = Math.max(1, Math.round((Date.now() - at) / 60_000));
   if (min < 60) return `${min} min ago`;
   const h = Math.round(min / 60);
-  return h < 24 ? `${h} hour${h === 1 ? "" : "s"} ago` : "yesterday";
+  return h < 24 ? `${h} hour${h === 1 ? "" : "s"} ago` : "in the last 2 days";
 }
 
 export default function RecentPurchase() {
