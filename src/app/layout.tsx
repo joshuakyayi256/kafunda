@@ -4,6 +4,8 @@ import "./globals.css";
 import { ToastProvider } from "@/context/ToastContext";
 import { CartProvider } from "@/context/CartContext";
 import BackToTop from "@/components/shared/BackToTop";
+import CartBar from "@/components/shared/CartBar";
+import RecentPurchase from "@/components/shared/RecentPurchase";
 import Navbar from "@/components/layout/Navbar";
 import CartDrawer from "@/components/shared/CartDrawer";
 import Footer from "@/components/layout/Footer";
@@ -176,12 +178,14 @@ export default function RootLayout({
               <CartDrawer />
               <OffersSignup />
               <BackToTop />
+              <RecentPurchase />
             </SiteChrome>
               <main className="grow pb-11 md:pb-0">
                 {children}
               </main>
             <SiteChrome>
               <Footer />
+              <CartBar />
             </SiteChrome>
           </CartProvider>
         </ToastProvider>

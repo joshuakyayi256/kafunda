@@ -20,6 +20,7 @@ import { useScrollLock } from "@/lib/useScrollLock";
 import { formatUGX, productPath } from "@/lib/utils";
 import { CONTACT, DELIVERY_FEE, qualifiesForFreeDelivery } from "@/lib/constants";
 import GiftProgress from "@/components/shared/GiftProgress";
+import CompleteYourOrder from "@/components/shared/CompleteYourOrder";
 
 export default function CartDrawer() {
     const {
@@ -140,6 +141,7 @@ export default function CartDrawer() {
                             </Link>
                         </div>
                     ) : (
+                        <>
                         <ul className="space-y-4">
                             {[...cart].reverse().map((item) => (
                                 <li key={item.id} className="flex gap-3">
@@ -199,6 +201,10 @@ export default function CartDrawer() {
                                 </li>
                             ))}
                         </ul>
+                        <div className="mt-4">
+                            <CompleteYourOrder active={isCartOpen} max={3} />
+                        </div>
+                        </>
                     )}
                 </div>
 

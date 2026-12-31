@@ -18,6 +18,7 @@ import WhatsAppBand from "@/components/home/WhatsAppBand";
 import { getAllProducts } from "@/lib/api";
 import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
 import NewYearHero from "@/components/home/NewYearHero";
+import OrderAgain from "@/components/home/OrderAgain";
 import HomeFaq from "@/components/seo/HomeFaq";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
@@ -136,6 +137,8 @@ export default async function Home() {
       ) : (
         <Hero />
       )}
+
+      <OrderAgain />
 
       <QuickCategories />
 

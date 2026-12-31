@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.15.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.16.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,8 +23,8 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.15.0');      // shown on the dashboard, so you can see which copy is running
-define('KAFUNDA_MKT_AUTO_VER', '2.12.1');       // change when push wording changes: queued pushes are rebuilt
+define('KAFUNDA_MKT_VERSION', '2.16.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_AUTO_VER', '2.16.0');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
 define('KAFUNDA_MKT_REMINDER_1_MIN', 60);    // first cart reminder after 1 hour
@@ -43,6 +43,7 @@ function kafunda_mkt_opts() {
         'from_email'         => '',
         'whatsapp'           => '256785498279',
         'reminders_on'       => 1,
+        'cart_push_on'       => 1,
         'capture_checkout'   => 1,
         'onesignal_app_id'   => 'b32cacdc-557b-4892-80a5-99262c592d34',
         'onesignal_rest_key' => '',
@@ -751,6 +752,7 @@ function kafunda_mkt_tick() {
         $out['campaign_sent'] = kafunda_mkt_process_campaigns();
         kafunda_mkt_auto_plan();
         kafunda_mkt_auto_emails();
+        $out['cart_push'] = kafunda_mkt_process_cart_push();
     } finally {
         delete_transient('kafunda_mkt_tick_lock');
     }
@@ -895,10 +897,19 @@ function kafunda_mkt_send_push($f) {
     $body = [
         'app_id' => $o['onesignal_app_id'],
         'target_channel' => 'push',
-        'included_segments' => ['Total Subscriptions'],
         'headings' => ['en' => $f['title']],
         'contents' => ['en' => $f['message']],
     ];
+    // OneSignal takes a segment or filters, never both.
+    if (!empty($f['filters'])) $body['filters'] = $f['filters'];
+    else $body['included_segments'] = ['Total Subscriptions'];
+    if (!empty($f['key'])) $body['idempotency_key'] = $f['key'];
+    // Two buttons under website pushes: buy now, or just ask on WhatsApp.
+    if ($f['url'] && !empty($f['button'])) {
+        $body['web_buttons'] = [['id' => 'order', 'text' => $f['button'], 'url' => $f['url']]];
+        $wa = preg_replace('/\D+/', '', (string) $o['whatsapp']);
+        if ($wa) $body['web_buttons'][] = ['id' => 'whatsapp', 'text' => 'WhatsApp', 'url' => "https://wa.me/$wa?text=" . rawurlencode($f['wa_text'] ?? "Hi Kafunda, I'd like to order.")];
+    }
     if ($f['audience'] === 'web') $body['isAnyWeb'] = true;
     if ($f['audience'] === 'app') { $body['isIos'] = true; $body['isAndroid'] = true; }
     // Website pushes open the link. On phones the push opens the app itself (no app_url —
@@ -916,9 +927,58 @@ function kafunda_mkt_send_push($f) {
 
     $r = kafunda_mkt_onesignal('POST', 'notifications?c=push', $body);
     if (is_wp_error($r)) return $r;
-    if (empty($r['id'])) return new WP_Error('onesignal', 'No subscribers matched that audience yet.');
+    if (empty($r['id'])) return new WP_Error('nobody', 'No subscribers matched that audience yet.');
     $r['moved_to'] = $moved ? $at->format('D j M, H:i') : '';
     return $r;
+}
+
+/* ---- Cart reminder push ------------------------------------------------- */
+/*
+ * The shop tags a browser with cart_update (the time its cart last changed) and removes the
+ * tag when the order is placed. So "left a cart an hour ago" is a time window over that tag.
+ * Each run takes the window after the last one, so every cart falls in exactly one window and
+ * gets one push. Carts left at night are reminded in the morning.
+ */
+function kafunda_mkt_process_cart_push($now = null) {
+    $o = kafunda_mkt_opts();
+    if (empty($o['cart_push_on']) || !$o['onesignal_rest_key']) return 0;
+    $now = $now ?: time();
+    $at = (new DateTime('@' . $now))->setTimezone(kafunda_mkt_tz());
+    if (!kafunda_mkt_slot_ok($at->format('H:i'))) return 0;
+
+    $st = get_option('kafunda_mkt_cart_push', []);
+    $st = is_array($st) ? $st : [];
+    $w = $st['retry'] ?? null; // a window OneSignal didn't answer for: same key, so it can't send twice
+    if (!$w || $w['to'] < $now - 3 * HOUR_IN_SECONDS) {
+        $to = $now - HOUR_IN_SECONDS;
+        // First run ever: only the last 15 minutes' worth, not every old cart at once.
+        $from = max((int) ($st['done'] ?? $to - 15 * MINUTE_IN_SECONDS), $to - 14 * HOUR_IN_SECONDS);
+        if ($to - $from < 15 * MINUTE_IN_SECONDS) return 0;
+        $w = ['from' => $from, 'to' => $to, 'key' => wp_generate_uuid4()];
+    }
+    // Saved before sending: if this request is cut off, the next run repeats it with the same key.
+    update_option('kafunda_mkt_cart_push', ['done' => $w['to'], 'retry' => $w], false);
+
+    $gift = kafunda_mkt_gift($at);
+    $r = kafunda_mkt_send_push([
+        'title' => 'Your cart is still here 🛒',
+        // OneSignal fills in the first drink in each person's own cart.
+        'message' => 'Still want {{ cart_first_item | default: "your drinks" }}? Order in 1 minute, pay on delivery.'
+            . ($gift ? ' ' . kafunda_mkt_gift_tag($gift) : ''),
+        'url' => kafunda_mkt_utm(kafunda_mkt_shop_url('/cart'), 'push', 'cart_reminder'),
+        'image' => '', 'audience' => 'all', 'send_after' => '',
+        'button' => 'Finish my order', 'wa_text' => "Hi Kafunda, I'd like help to finish my order.",
+        'key' => $w['key'],
+        'filters' => [
+            ['field' => 'tag', 'key' => 'cart_update', 'relation' => '>', 'value' => (string) $w['from']],
+            ['operator' => 'AND'],
+            ['field' => 'tag', 'key' => 'cart_update', 'relation' => '<', 'value' => (string) ($w['to'] + 1)],
+        ],
+    ]);
+    // Nobody in the window is the usual answer, and it's final. Anything else is tried again.
+    if (is_wp_error($r) && $r->get_error_code() !== 'nobody') return 0;
+    update_option('kafunda_mkt_cart_push', ['done' => $w['to']], false);
+    return is_wp_error($r) ? 0 : 1;
 }
 
 /* ---- Automatic daily pushes + emails ------------------------------------ */
@@ -1042,8 +1102,10 @@ function kafunda_mkt_gift(DateTime $at) {
 function kafunda_mkt_k($n) { return rtrim(rtrim(number_format($n / 1000, 1), '0'), '.') . 'k'; }
 
 /** Short promise added to pushes while the gift runs. */
-function kafunda_mkt_gift_tag(array $g) {
-    return '🎁 Free ' . strtolower($g['gift']) . ' on orders of UGX ' . kafunda_mkt_k($g['min']) . '+.';
+function kafunda_mkt_gift_tag(array $g, $price = 0) {
+    $words = explode(' ', strtolower($g['gift']));
+    $gift = end($words); // "mug": phones cut long pushes
+    return $price >= $g['min'] ? "🎁 Free $gift with it." : "🎁 Free $gift from UGX " . kafunda_mkt_k($g['min']) . '.';
 }
 
 /** Drinks to try for slot $i, best first. Special days stick to the drinks that fit the occasion. */
@@ -1071,7 +1133,7 @@ function kafunda_mkt_push_pool($theme) {
     $q = ['status' => 'publish', 'stock_status' => 'instock', 'category' => wp_list_pluck($cats, 'slug')];
     $best = wc_get_products($q + ['limit' => 12, 'meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC']);
     $spread = wc_get_products($q + ['limit' => 60, 'orderby' => 'rand']);
-    $found = [];
+    $found = []; // best sellers stay first: see $best in kafunda_mkt_pick_offer
     foreach (array_merge($best, $spread) as $p) {
         if ((float) $p->get_price() > 0 && $p->get_image_id() && $p->is_visible() && stripos($p->get_name(), 'altar') === false) $found[$p->get_id()] = $p;
     }
@@ -1081,8 +1143,9 @@ function kafunda_mkt_push_pool($theme) {
 /**
  * Random pick for a push: [theme, product]. Takes the first theme with something
  * not featured lately; ['', null] if nothing can be sold.
+ * $best: only from the shelf's 12 best sellers, for the hours when people buy.
  */
-function kafunda_mkt_pick_offer(array $themes) {
+function kafunda_mkt_pick_offer(array $themes, $best = false) {
     $recent = get_option('kafunda_mkt_auto_recent', []);
     $recent = array_flip(is_array($recent) ? $recent : []);
     $fallback = ['', null];
@@ -1091,9 +1154,31 @@ function kafunda_mkt_pick_offer(array $themes) {
         if (!$pool) continue;
         if (!$fallback[1]) $fallback = [$th, $pool[array_rand($pool)]];
         $fresh = array_values(array_filter($pool, function ($p) use ($recent) { return !isset($recent[$p->get_id()]); }));
+        if ($best) {
+            $top = array_values(array_filter(array_slice($pool, 0, 12), function ($p) use ($recent) { return !isset($recent[$p->get_id()]); }));
+            if ($top) $fresh = $top;
+        }
         if ($fresh) return [$th, $fresh[array_rand($fresh)]];
     }
     return $fallback;
+}
+
+/** [theme, product] with a real price cut that hasn't been featured lately, else null. */
+function kafunda_mkt_pick_sale() {
+    if (!function_exists('wc_get_product_ids_on_sale')) return null;
+    $recent = array_map('intval', (array) get_option('kafunda_mkt_auto_recent', []));
+    $ids = array_values(array_diff(array_map('intval', wc_get_product_ids_on_sale()), $recent));
+    shuffle($ids);
+    foreach (array_slice($ids, 0, 20) as $id) {
+        $p = wc_get_product($id);
+        if (!$p || $p->is_type('variation') || $p->is_type('variable') || $p->get_status() !== 'publish') continue;
+        if (!$p->is_in_stock() || !$p->is_visible() || !$p->get_image_id() || !kafunda_mkt_was_price($p) || stripos($p->get_name(), 'altar') !== false) continue;
+        $cats = $p->get_category_ids();
+        foreach (array_keys(kafunda_mkt_themes()) as $th) {
+            if (array_intersect($cats, wp_list_pluck(kafunda_mkt_theme_cats($th), 'term_id'))) return [$th, $p];
+        }
+    }
+    return null;
 }
 
 function kafunda_mkt_mark_featured($product_id) {
@@ -1397,7 +1482,8 @@ function kafunda_mkt_utm($url, $medium, $campaign) {
  * Keep the title short. Never invent a discount, stock level or deadline, and never joke about driving,
  * drinking at work or drinking to cope. Morning lines are about planning for tonight.
  * Time lines also go on soft drinks, so don't say "bottle" or "drink up" in them.
- * {short} tidy product name, {name} full name, {price}, {was} old price, {deal} sale name.
+ * {short} tidy product name, {name} full name, {price}, {was} old price, {save} the difference, {deal} sale name.
+ * The code adds the gift and "Tap to order, pay on delivery." itself, so keep lines short.
  */
 function kafunda_mkt_copy() {
     return [
@@ -1504,16 +1590,38 @@ function kafunda_mkt_copy() {
         // ---- festive gift (kafunda_mkt_gift): every other push leads with it while it runs.
         // {gift} gift name, {min} threshold like "50k". Only promise what checkout really gives.
         'gift' => [
-            ["Spend more, get more 🎁", "Shop for UGX {min}+ and a {gift} comes free. Start with {short}, {price}."],
-            ["Free {gift}? Yes please ☕", "Orders of UGX {min} and up get one free. Start with {short}, {price}."],
-            ["New year, new mug ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
-            ["Your morning coffee wants this", "A free {gift} on orders of UGX {min}+. Add {short}, {price}."],
-            ["Hit {min}, get a gift 🎁", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
-            ["The mug is free. The drinks aren't 😄", "Order UGX {min}+ and the {gift} is on us. {short}, {price}."],
-            ["Free stuff alert 🚨", "Spend UGX {min}+ and a {gift} is yours. Start with {short}, {price}."],
-            ["Buy the drinks, keep the mug ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
-            ["Your free mug is waiting ☕", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
-            ["A gift for you, from us 🎁", "Order UGX {min}+ and a {gift} rides along. {short}, {price}."],
+            ["Free {gift} from UGX {min} 🎁", "Start with {short}, {price}."],
+            ["A free mug with your order ☕", "Spend UGX {min} or more. {short} is {price}."],
+            ["Buy the drinks, keep the mug ☕", "Free {gift} from UGX {min}. {short}, {price}."],
+            ["Spend {min}, get a free mug 🎁", "{short} is {price}. Add a little and the {gift} is yours."],
+            ["The mug is free. The drinks aren't 😄", "Free {gift} from UGX {min}. Start with {short}, {price}."],
+            ["Your morning coffee wants this ☕", "A free {gift} from UGX {min}. {short}, {price}."],
+            ["New year, new mug ☕", "Free {gift} from UGX {min}. {short}, {price}."],
+            ["Your free mug is waiting 🎁", "Spend UGX {min} and it's yours. Add {short}, {price}."],
+            ["A gift for you, from us 🎁", "Free {gift} from UGX {min}. {short}, {price}."],
+            ["Free stuff alert 🚨", "Free {gift} from UGX {min}. Start with {short}, {price}."],
+        ],
+        // The product itself costs enough to earn the gift.
+        'gift_with' => [
+            ["{short} + free mug 🎁", "Both for {price}."],
+            ["Buy {short}, get a mug free ☕", "{price}, and the {gift} is on us."],
+            ["One order, one free mug 🎁", "{short}, {price}. The {gift} comes with it."],
+            ["This one comes with a gift 🎁", "{short}, {price}, plus a free {gift}."],
+            ["Free {gift} with this one ☕", "{short}, {price}. No extra shopping needed."],
+            ["Two things, one price 🎁", "{short} and a free {gift}: {price}."],
+            ["{short}, and a present 🎁", "{price} with a free {gift}."],
+            ["Tonight's treat, tomorrow's mug ☕", "{short} with a free {gift}, {price}."],
+        ],
+        // Evening buying hours: product and price in the title.
+        'direct' => [
+            ["{short}: {price}", "At your door in 1–2 hours."],
+            ["{short} tonight? {price}", "We bring it in 1–2 hours."],
+            ["{price} for {short}", "Delivered in 1–2 hours. No queue, no parking."],
+            ["Get {short} for {price}", "Stay where you are, we'll come to you."],
+            ["{short}, {price}, at your gate", "In 1–2 hours."],
+            ["Tonight: {short}, {price}", "Order now and it's there in 1–2 hours."],
+            ["{short} is {price}", "Two taps and it's on the way."],
+            ["Fancy {short}? {price}", "You choose the seat. We do the rest."],
         ],
         // ---- festive season (kafunda_mkt_season): these come before the everyday lines.
         // They go on every shelf at any hour, soft drinks and party cups included.
@@ -1576,18 +1684,18 @@ function kafunda_mkt_copy() {
             ["Good news travels by sleigh 🛷", "{short} dropped from {was} to {price}. {deal}."],
         ],
         'sale_newyear' => [
-            ["New Year, smaller price ✨", "{short} was {was}, now {price}."],
+            ["{save} off {short} 🎆", "Now {price}, was {was}. {deal}."],
+            ["New Year price: {short}, {price}", "It was {was}. You save {save}."],
+            ["{short} drops to {price} ✨", "Was {was}. {deal}."],
             ["This price made a resolution", "To go down. {short}: {was}, now {price}."],
-            ["Your wallet says Happy New Year 🎆", "{short}, {price} instead of {was}."],
-            ["Price going down, party going up", "{short} dropped from {was} to {price}."],
         ],
         // ---- real price cuts only: the one place the sale's name appears
         'sale' => [
-            ["Good news from the price department {emoji}", "{short} was {was}, now {price}. {deal}."],
-            ["{deal}: we did the maths for you", "{short}, from {was} to {price}."],
-            ["Was {was}. Now {price}", "{short}. {deal}. The old price sends its regards."],
-            ["This price has been on a diet {emoji}", "{short}, {was} down to {price}. {deal}."],
-            ["Same quality, better manners", "{short} now asks for {price} instead of {was}. {deal}."],
+            ["Save {save} on {short} {emoji}", "Now {price}, was {was}. {deal}."],
+            ["{short}: now {price}", "It was {was}. You save {save}. {deal}."],
+            ["{save} off {short} {emoji}", "{was} down to {price}. {deal}."],
+            ["Price drop: {short}", "From {was} to {price}. The old price sends its regards."],
+            ["{short} just got cheaper", "{price} instead of {was}. {deal}."],
             ["Your wallet asked us to share this", "{short} is {price}, it was {was}. {deal}."],
         ],
         // ---- by shelf: mixed in from midday, when a drink joke isn't out of place
@@ -1703,7 +1811,7 @@ function kafunda_mkt_time_key(DateTime $at) {
  * Picks the line for a push: the first group with something not used lately, at random
  * inside the group. Remembers the last 24 (about 6 days at 4 pushes a day).
  */
-function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = false) {
+function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = false, $earns_gift = false) {
     $copy = kafunda_mkt_copy();
     $shelf = $copy['themes'][$theme] ?? [];
     $season = kafunda_mkt_season($at);
@@ -1711,7 +1819,8 @@ function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = fal
         // A real price cut is the strongest line; the gift still rides along as a tag.
         $groups = $season ? [$copy[$season === 'christmas' ? 'sale_christmas' : 'sale_newyear']] : [$copy['sale']];
     } elseif ($gift_first) {
-        $groups = [$copy[$season === 'countdown' ? 'gift_countdown' : 'gift']];
+        // This product alone earns the gift: say so, it's the best offer in the shop.
+        $groups = [$copy[$earns_gift ? 'gift_with' : ($season === 'countdown' ? 'gift_countdown' : 'gift')]];
     } elseif ($theme === 'party' || $theme === 'bundle') {
         // Not a plain drink, so the general lines don't fit: these use their own at any hour.
         $groups = [$shelf];
@@ -1722,6 +1831,8 @@ function kafunda_mkt_pick_line(DateTime $at, $theme, $on_sale, $gift_first = fal
     }
     // Festive lines first; the everyday ones step in once those have all been used lately.
     if ($season && !$on_sale && !$gift_first) array_unshift($groups, $copy[$season]);
+    // Buying hours: the product and price go in the title, where nobody can miss them.
+    if (!$on_sale && !$gift_first && (int) $at->format('G') >= 18) array_unshift($groups, $copy['direct']);
     $used = get_option('kafunda_mkt_auto_lines', []);
     $used = is_array($used) ? $used : [];
     $pick = null;
@@ -1779,7 +1890,11 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         }
     }
 
-    [$th, $p] = kafunda_mkt_pick_offer(kafunda_mkt_slot_themes($plan, $i));
+    // From 3pm, when most people buy, push the best sellers. The evening push goes to a real
+    // price cut when there is one (holidays keep the drinks that fit the day).
+    $hour = (int) $at->format('G');
+    $cut = !$sp && $hour >= 18 ? kafunda_mkt_pick_sale() : null;
+    [$th, $p] = $cut ?: kafunda_mkt_pick_offer(kafunda_mkt_slot_themes($plan, $i), $hour >= 15);
     if (!$p && !$sp) return ['skip' => true, 'title' => 'Nothing in stock to offer'];
 
     if ($p) {
@@ -1790,12 +1905,12 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
         // Variable products: "was" compares the dearest size with the cheapest, so no saving is claimed.
         $was = $p->is_type('variable') ? 0 : kafunda_mkt_was_price($p);
         $map = ['{theme}' => $label, '{emoji}' => $emoji, '{name}' => $name, '{short}' => kafunda_mkt_short_name($name),
-            '{price}' => kafunda_mkt_ugx($now), '{was}' => kafunda_mkt_ugx($was), '{deal}' => $sale ? $sale['name'] : 'Price drop',
+            '{price}' => kafunda_mkt_ugx($now), '{was}' => kafunda_mkt_ugx($was), '{save}' => kafunda_mkt_ugx(max(0, $was - $now)), '{deal}' => $sale ? $sale['name'] : 'Price drop',
             '{gift}' => $gift ? strtolower($gift['gift']) : '', '{min}' => $gift ? kafunda_mkt_k($gift['min']) : ''];
         // Holidays bring their own words, so they don't use up a line.
         // While the festive gift runs, every other push (slots 0, 2, …) leads with it.
         $gift_first = $gift && $i % 2 === 0;
-        [$title, $msg] = $sp ? ['', ''] : kafunda_mkt_pick_line($at, $th, $was > 0, $gift_first);
+        [$title, $msg] = $sp ? ['', ''] : kafunda_mkt_pick_line($at, $th, $was > 0, $gift_first, $gift && $now >= $gift['min']);
         $led_by_gift = $gift_first && !($was > 0) && !$sp;
         // Up to 3 more from the same shelf for the email.
         $more = array_filter(kafunda_mkt_push_pool($th), function ($x) use ($p) { return $x->get_id() !== $p->get_id(); });
@@ -1836,7 +1951,15 @@ function kafunda_mkt_auto_content(array $plan, DateTime $at, $i) {
     }
     // Pushes that don't lead with the gift still mention it while it runs.
     if ($gift && empty($led_by_gift) && ($c['message'] ?? '') !== '') {
-        $c['message'] = rtrim($c['message']) . ' ' . kafunda_mkt_gift_tag($gift);
+        $c['message'] = rtrim($c['message']) . ' ' . kafunda_mkt_gift_tag($gift, $p ? $now : 0);
+    }
+    // Say how to buy, unless the line already does or it would get too long to read at a glance.
+    if ($p && stripos($c['message'], 'pay on delivery') === false && mb_strlen($c['message']) <= 120) {
+        $c['message'] = rtrim($c['message']) . ' Tap to order, pay on delivery.';
+    }
+    if ($p) {
+        $c['button'] = 'Order now';
+        $c['wa_text'] = "Hi Kafunda, I'd like to order: $name (" . kafunda_mkt_ugx($now) . ').';
     }
     $c['message'] = str_replace('….', '…', $c['message']); // shortened name at the end of a sentence
     $c['title'] = mb_substr($c['title'], 0, 65);
@@ -1855,6 +1978,8 @@ function kafunda_mkt_auto_send(DateTime $at, $schedule, $i = 0) {
         'message' => $c['message'],
         'url' => kafunda_mkt_utm($c['link'], 'push', $campaign),
         'image' => $c['image'] ?? '',
+        'button' => $c['button'] ?? '',
+        'wa_text' => $c['wa_text'] ?? '',
         'audience' => kafunda_mkt_auto_opts()['audience'],
         'send_after' => $schedule ? $at->format(DATE_ATOM) : '',
     ]);
@@ -2489,6 +2614,7 @@ function kafunda_mkt_handle_post() {
         $o['from_email']       = sanitize_email($p['from_email'] ?? '');
         $o['whatsapp']         = preg_replace('/\D+/', '', $p['whatsapp'] ?? '');
         $o['reminders_on']     = empty($p['reminders_on']) ? 0 : 1;
+        $o['cart_push_on']     = empty($p['cart_push_on']) ? 0 : 1;
         $o['capture_checkout'] = empty($p['capture_checkout']) ? 0 : 1;
         $o['push_on_site']     = empty($p['push_on_site']) ? 0 : 1;
         $o['visitors_to_shop'] = empty($p['visitors_to_shop']) ? 0 : 1;
@@ -2861,6 +2987,7 @@ ul.list{list-style:none;margin:0;padding:0}ul.list li{padding:12px 0;border-bott
             . '<label><span>OneSignal REST API key</span><input type="password" name="onesignal_rest_key" value="' . $a($masked) . '" placeholder="os_v2_app_…" autocomplete="off"><em class="hint">OneSignal → Settings → Keys &amp; IDs → Add key. Stored in WordPress only; leave as is to keep the saved key.</em></label>'
             . '<div class="check"><input type="checkbox" id="c1" name="capture_checkout" value="1" ' . $chk('capture_checkout') . '><label for="c1" style="margin:0">Save carts when a customer types their phone/email at checkout</label></div>'
             . '<div class="check"><input type="checkbox" id="c2" name="reminders_on" value="1" ' . $chk('reminders_on') . '><label for="c2" style="margin:0">Send cart reminder emails after 1 hour and 24 hours</label></div>'
+            . '<div class="check"><input type="checkbox" id="c5" name="cart_push_on" value="1" ' . $chk('cart_push_on') . '><label for="c5" style="margin:0">Send one push to shoppers who left drinks in their cart an hour ago <span class="tiny">(shop.kafundawines.com, people who allowed notifications. If you also made a cart Journey in OneSignal, turn that one off so nobody gets two)</span></label></div>'
             . '<div class="check"><input type="checkbox" id="c3" name="push_on_site" value="1" ' . $chk('push_on_site') . '><label for="c3" style="margin:0">Ask kafundawines.com visitors to allow push notifications <span class="tiny">(OneSignal → Settings → Web → Site URL must be https://kafundawines.com)</span></label></div>'
             . '<div class="check"><input type="checkbox" id="c4" name="visitors_to_shop" value="1" ' . $chk('visitors_to_shop') . '><label for="c4" style="margin:0">Send kafundawines.com visitors to the shop <span class="tiny">(products and categories open the same page there; wp-admin, this dashboard, the app and payment links keep working. Test it logged out: staff still see this site)</span></label></div>'
             . '<label style="margin-top:14px"><span>Shop URL</span><input type="url" name="shop_url" value="' . $a($o['shop_url']) . '"><em class="hint">Where "Complete my order" links send carts started on the separate shop site.</em></label>'

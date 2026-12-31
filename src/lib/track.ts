@@ -147,6 +147,7 @@ export function trackPurchase(orderId: string, value: number, items: CartItem[] 
   const sent = (store(key) ?? "").split(",").filter(Boolean);
   if (sent.includes(orderId)) return;
   store(key, [...sent.slice(-19), orderId].join(","));
+  rememberLastOrder(items);
 
   gtag("event", "purchase", {
     transaction_id: orderId,
@@ -179,6 +180,24 @@ export function trackPurchase(orderId: string, value: number, items: CartItem[] 
   onesignal((os) => os.User.addTags({ last_order: String(Math.floor(Date.now() / 1000)) }));
 }
 
+// ── "Order again" on the home page ───────────────────────────────────────────
+const LAST_ORDER_KEY = "kafunda:last-order";
+
+/** Kept in this browser only: product lines and amounts, no personal details. */
+function rememberLastOrder(items: CartItem[]) {
+  if (items.length === 0) return;
+  store(LAST_ORDER_KEY, JSON.stringify(items.slice(0, 20).map((i) => ({ ...i, description: "", gallery_urls: [] }))));
+}
+
+export function getLastOrder(): CartItem[] {
+  try {
+    const saved: unknown = JSON.parse(store(LAST_ORDER_KEY) ?? "[]");
+    return Array.isArray(saved) ? (saved as CartItem[]).filter((i) => i?.id && i.name && i.image_url && i.quantity > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
 // ── Purchase-tracking handoff for Pesapal's full-page redirect ───────────────
 // The success page only knows the order ref; the value/items are parked here
 // right before Pesapal opens.
@@ -205,15 +224,22 @@ export function firePendingConversion(orderRef: string) {
 let tagTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Abandoned-cart push: OneSignal Journey enters users when `cart_update`
- * is set, waits, and sends the reminder if the tag is still there. Placing
- * the order (cart emptied) removes the tags, which exits the Journey.
+ * Abandoned-cart push: the Kafunda Marketing plugin sends one reminder an hour
+ * after `cart_update` (kafunda_mkt_process_cart_push). Placing the order empties
+ * the cart, which removes the tags, so buyers are never reminded. The time only
+ * moves when what's in the cart changes: just looking at it again doesn't earn
+ * a second reminder.
  */
+const CART_SIG_KEY = "kafunda:cart-tagged";
+
 export function syncCartTags(cart: CartItem[]) {
   if (!ONESIGNAL_ON) return;
   clearTimeout(tagTimer);
   tagTimer = setTimeout(() => {
+    const sig = cart.map((i) => `${i.id}x${i.quantity}`).sort().join(",");
     onesignal((os) => {
+      if (sig && store(CART_SIG_KEY) === sig) return;
+      store(CART_SIG_KEY, sig);
       if (cart.length === 0) {
         os.User.removeTags(["cart_update", "cart_items", "cart_value", "cart_first_item"]);
         return;

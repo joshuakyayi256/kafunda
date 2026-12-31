@@ -70,6 +70,10 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
             ? <>Buy this and get a <b>FREE {giftPromo.giftName}</b></>
             : <>Add {formatUGX(giftPromo.thresholdUgx - withThis)} more with this for a <b>FREE {giftPromo.giftName}</b></>;
 
+    // "Take 2": the smallest amount of this bottle that earns the gift, if that's only a few.
+    const giftQty = giftPromo ? Math.ceil((giftPromo.thresholdUgx - subtotal) / product.price_ugx) : 0;
+    const offerQty = giftNote && giftQty > quantity && giftQty <= 3 ? giftQty : 0;
+
     return (
         <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-3 sm:py-5.5">
             {/* Breadcrumbs */}
@@ -168,7 +172,16 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                     {giftNote && (
                         <p className="mb-4 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900 ring-1 ring-amber-200">
                             <Gift className="h-4 w-4 shrink-0" />
-                            <span>{giftNote}</span>
+                            <span className="flex-1">{giftNote}</span>
+                            {offerQty > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setQuantity(offerQty)}
+                                    className="min-h-11 shrink-0 rounded-lg bg-kafunda-crimson px-4 text-sm font-black text-white transition-colors hover:bg-kafunda-crimson-hover"
+                                >
+                                    Take {offerQty}
+                                </button>
+                            )}
                         </p>
                     )}
 

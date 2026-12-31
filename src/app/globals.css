@@ -309,6 +309,10 @@ html {
 }
 
 
+/* "Someone just bought" note: fades in where it stands. */
+.k-fade { animation: k-fade 300ms ease-out both; }
+@keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
+
 /* New Year fireworks (NewYearHero.tsx). Transform + opacity only, so scrolling
    stays smooth on cheap phones. Without the animation they are a still drawing. */
 @media (prefers-reduced-motion: no-preference) {

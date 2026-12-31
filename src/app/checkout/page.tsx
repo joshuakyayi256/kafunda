@@ -1166,47 +1166,6 @@ export default function CheckoutPage() {
                 </div>
               </SectionCard>
 
-              {/* Section 3: Payment */}
-              <SectionCard number={3} title="How to pay">
-                <div className="space-y-3">
-
-                  {/* Pesapal */}
-                  <label className={`flex items-center gap-3.5 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    form.paymentMethod === "pesapal" ? "border-kafunda-green bg-kafunda-green-tint/40" : "border-gray-100 hover:border-gray-200 bg-white"
-                  }`}>
-                    <input type="radio" name="paymentMethod" value="pesapal"
-                      checked={form.paymentMethod === "pesapal"} onChange={handleChange}
-                      className="h-6 w-6 accent-kafunda-green shrink-0" />
-                    <div className="flex-1">
-                      <p className="text-lg font-black leading-tight text-zinc-900">Mobile Money or card</p>
-                      <p className="mb-2 text-sm text-zinc-600">
-                        Pay now. 3.5% fee added.
-                        {feeByPhone && !freeDelivery && " Delivery is paid later."}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {PAYMENT_LOGOS.map((l) => (
-                          <span key={l.alt} className="flex h-7 w-11 items-center justify-center rounded-md border border-gray-100 bg-white p-0.5">
-                            <Image src={l.src} alt={l.alt} width={40} height={24} className="h-full w-auto object-contain" />
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </label>
-
-                  {/* COD */}
-                  <label className={`flex items-center gap-3.5 p-4 rounded-2xl border-2 cursor-pointer transition-all ${
-                    form.paymentMethod === "cod" ? "border-zinc-800 bg-zinc-50/50" : "border-gray-100 hover:border-gray-200 bg-white"
-                  }`}>
-                    <input type="radio" name="paymentMethod" value="cod"
-                      checked={form.paymentMethod === "cod"} onChange={handleChange}
-                      className="h-6 w-6 accent-zinc-900 shrink-0" />
-                    <div>
-                      <p className="text-lg font-black leading-tight text-zinc-900">Cash on delivery</p>
-                      <p className="text-sm text-zinc-600">Pay when it arrives. No extra fee.</p>
-                    </div>
-                  </label>
-                </div>
-              </SectionCard>
             </div>
 
             {/* ── Right: Order Summary ── */}
@@ -1219,8 +1178,8 @@ export default function CheckoutPage() {
                   <span className="text-sm font-semibold text-zinc-500">{itemsCount} item{itemsCount === 1 ? "" : "s"}</span>
                 </div>
 
-                {/* Items: tall enough for ~5 lines; the Pay button stays on screen. */}
-                <div className="px-5 py-4 max-h-[min(30rem,50vh)] overflow-y-auto overscroll-contain space-y-4 border-b border-gray-100" data-lenis-prevent>
+                {/* Items scroll inside the box, so the Pay button stays on screen. */}
+                <div className="px-5 py-4 max-h-[min(30rem,50vh)] lg:max-h-[max(7rem,calc(100vh-43rem))] overflow-y-auto overscroll-contain space-y-4 border-b border-gray-100" data-lenis-prevent>
                   {cart.map((item) => (
                     <SummaryItem key={item.id} item={item}
                       onQuantity={(q) => updateQuantity(item.id, q)}
@@ -1245,6 +1204,51 @@ export default function CheckoutPage() {
                     <GiftProgress subtotal={subtotal} showShopLink />
                   </div>
                 )}
+
+                {/* Step 3: beside the total it changes and the button it leads to. */}
+                <div role="radiogroup" aria-labelledby="pay-title" className="border-b border-gray-100 px-4 py-3.5">
+                  <h3 id="pay-title" className="mb-3 flex items-center gap-2.5 text-lg font-black tracking-tight text-zinc-900">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-kafunda-green text-sm font-black text-white">3</span>
+                    How to pay
+                  </h3>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                  {/* Pesapal */}
+                  <label className={`flex items-center gap-3 p-3 rounded-2xl border-2 cursor-pointer transition-all ${
+                    form.paymentMethod === "pesapal" ? "border-kafunda-green bg-kafunda-green-tint/40" : "border-gray-200 hover:border-gray-300 bg-white"
+                  }`}>
+                    <input type="radio" name="paymentMethod" value="pesapal"
+                      checked={form.paymentMethod === "pesapal"} onChange={handleChange}
+                      className="h-6 w-6 accent-kafunda-green shrink-0" />
+                    <div className="flex-1">
+                      <p className="text-base font-black leading-tight text-zinc-900">Mobile Money or card</p>
+                      <p className="mb-2 text-sm text-zinc-600">
+                        Pay now. 3.5% fee added.
+                        {feeByPhone && !freeDelivery && " Delivery is paid later."}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {PAYMENT_LOGOS.map((l) => (
+                          <span key={l.alt} className="flex h-7 w-11 items-center justify-center rounded-md border border-gray-100 bg-white p-0.5">
+                            <Image src={l.src} alt={l.alt} width={40} height={24} className="h-full w-auto object-contain" />
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </label>
+
+                  {/* COD */}
+                  <label className={`flex items-center gap-3 p-3 rounded-2xl border-2 cursor-pointer transition-all ${
+                    form.paymentMethod === "cod" ? "border-zinc-800 bg-zinc-50/50" : "border-gray-200 hover:border-gray-300 bg-white"
+                  }`}>
+                    <input type="radio" name="paymentMethod" value="cod"
+                      checked={form.paymentMethod === "cod"} onChange={handleChange}
+                      className="h-6 w-6 accent-zinc-900 shrink-0" />
+                    <div>
+                      <p className="text-base font-black leading-tight text-zinc-900">Cash on delivery</p>
+                      <p className="text-sm text-zinc-600">Pay when it arrives. No extra fee.</p>
+                    </div>
+                  </label>
+                  </div>
+                </div>
 
                 {/* Totals */}
                 <div className="px-4 py-3.5 space-y-3 border-b border-gray-100">

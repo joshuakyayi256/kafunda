@@ -11,9 +11,12 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { cartBarPage } from "@/components/shared/CartBar";
 
 export default function BackToTop() {
   const pathname = usePathname();
+  const { itemsCount } = useCart();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -37,8 +40,10 @@ export default function BackToTop() {
     window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
   };
 
-  // Product pages have a pinned Add to cart bar: sit above it.
-  const bottom = pathname.startsWith("/product") ? "bottom-38 md:bottom-28" : "bottom-20 md:bottom-6";
+  // Sit above the pinned bar: Add to cart on product pages, the cart bar elsewhere.
+  const bottom = pathname.startsWith("/product")
+    ? "bottom-38 md:bottom-28"
+    : itemsCount > 0 && cartBarPage(pathname) ? "bottom-35 md:bottom-6" : "bottom-20 md:bottom-6";
 
   return (
     <button
