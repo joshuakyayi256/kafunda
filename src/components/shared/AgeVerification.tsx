@@ -53,11 +53,8 @@ const AgeVerification = () => {
 
                 <div className="px-5 pt-5 pb-5 text-center">
                     <h2 id="age-title" className="text-xl font-bold tracking-tight text-zinc-900">
-                        Are you of legal drinking age?
+                        Are you 18 or older?
                     </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
-                        You must be 18 or older to enter this site and buy alcohol in Uganda.
-                    </p>
 
                     {isRejected ? (
                         <div role="alert" className="k-pop-panel mt-5 rounded-2xl bg-red-50 px-4 py-3.5 text-sm font-medium text-kafunda-crimson">
@@ -74,16 +71,16 @@ const AgeVerification = () => {
                         <div className="mt-5 grid grid-cols-2 gap-2.5">
                             <button
                                 onClick={handleReject}
-                                className="h-12 rounded-xl border border-gray-200 bg-white text-sm font-medium text-zinc-700 transition-[background-color,transform] hover:bg-gray-50 active:scale-[0.97]"
+                                className="h-14 rounded-2xl border-2 border-gray-200 bg-white text-base font-bold text-zinc-700 transition-[background-color,transform] hover:bg-gray-50 active:scale-[0.97]"
                             >
-                                I&apos;m under 18
+                                No
                             </button>
                             <button
                                 onClick={handleVerify}
                                 autoFocus
-                                className="h-12 rounded-xl bg-kafunda-green text-sm font-semibold text-white transition-[background-color,transform] hover:bg-kafunda-green-deep active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-kafunda-green/25"
+                                className="h-14 rounded-2xl bg-kafunda-green text-lg font-black text-white transition-[background-color,transform] hover:bg-kafunda-green-deep active:scale-[0.97] focus:outline-none focus-visible:ring-4 focus-visible:ring-kafunda-green/25"
                             >
-                                Yes, I&apos;m 18+
+                                Yes, 18+
                             </button>
                         </div>
                     )}

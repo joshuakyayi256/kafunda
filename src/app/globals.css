@@ -263,69 +263,6 @@ html {
 }
 
 /* ============================================================
-   FESTIVE HERO SNOW (Christmas 2026)
-   A light, static sprinkle of white dots; drifts slowly only for users who
-   haven't asked for reduced motion.
-   ============================================================ */
-.festive-snow {
-  overflow: hidden;
-}
-/* Each dot layer is its own pseudo-element and drifts with a transform
-   (GPU-composited). Animating background-position instead repainted the
-   hero every frame, which made scrolling past it janky. */
-.festive-snow::before,
-.festive-snow::after {
-  content: "";
-  position: absolute;
-  inset: -140px 0 0 0;
-  pointer-events: none;
-}
-.festive-snow::before {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1.2px, transparent 1.6px);
-  background-size: 90px 90px;
-}
-.festive-snow::after {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1.4px);
-  background-size: 140px 140px;
-  background-position: 45px 70px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .festive-snow::before {
-    animation: festive-snow-fall-a 18s linear infinite;
-  }
-  .festive-snow::after {
-    animation: festive-snow-fall-b 18s linear infinite;
-  }
-}
-
-@keyframes festive-snow-fall-a {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(0, 90px, 0); }
-}
-@keyframes festive-snow-fall-b {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(0, 140px, 0); }
-}
-
-/* ============================================================
-   FESTIVE CATEGORY TILES (Christmas 2026)
-   Candy-stripe border: green / red / yellow dashes with white gaps,
-   painted as the tile's background and covered by the inner card.
-   ============================================================ */
-.festive-tile {
-  background: repeating-linear-gradient(
-    -45deg,
-    #1f9a3a 0 9px,
-    #ffffff 9px 12px,
-    #e0383e 12px 21px,
-    #ffffff 21px 24px,
-    #f5c518 24px 30px,
-    #ffffff 30px 33px
-  );
-}
-
-/* ============================================================
    POPUPS (Dec 2026) — one quick, GPU-only entrance for every
    dialog: backdrop fades in 160ms, panel lifts + scales in 220ms.
    Pure CSS, so popups appear instantly without JS animation cost.
@@ -359,19 +296,6 @@ html {
   .k-pop-panel { animation-duration: 1ms; }
 }
 
-/* ============================================================
-   HANGING CHRISTMAS ORNAMENTS (FestiveHangers.tsx)
-   Each ornament swings from the top of its string.
-   ============================================================ */
-.festive-hanger {
-  transform: translateX(-50%);
-  transform-origin: 50% 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .festive-hanger {
-    animation: festive-swing 3.6s ease-in-out infinite;
-  }
-}
 /* Congratulations card (Celebration.tsx): the party popper bounces in. */
 @media (prefers-reduced-motion: no-preference) {
   .congrats-emoji {
@@ -384,7 +308,3 @@ html {
   100% { transform: scale(1) rotate(0); }
 }
 
-@keyframes festive-swing {
-  0%, 100% { transform: translateX(-50%) rotate(6deg); }
-  50%      { transform: translateX(-50%) rotate(-6deg); }
-}

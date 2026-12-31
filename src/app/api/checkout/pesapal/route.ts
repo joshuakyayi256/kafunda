@@ -406,7 +406,7 @@ async function createWooOrder(
       quantity: l.quantity,
     })),
     fee_lines: feeLines,
-    // Server-verified subtotal decides the festive gift, never the client.
+    // Server-verified subtotal decides the free gift, never the client.
     customer_note: orderNoteWithGift(customer.notes, lines.reduce((sum, l) => sum + l.lineTotal, 0)),
     meta_data: metaData,
   };

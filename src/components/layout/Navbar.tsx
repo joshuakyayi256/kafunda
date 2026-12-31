@@ -32,37 +32,23 @@ interface TickerItem {
 const WHATSAPP_ORDER = "https://wa.me/256785498279";
 
 const BASE_TICKER: TickerItem[] = [
-  { Icon: Zap, text: "1-2 Hour Delivery across Kampala", cta: "Order Now", href: "/shop" },
-  { Icon: Truck, text: FREE_DELIVERY.label, cta: "Shop Now", href: "/shop" },
-  { Icon: MessageCircle, text: "Order directly via WhatsApp: +256 785 498 279", cta: "Chat Now", href: WHATSAPP_ORDER },
+  { Icon: Zap, text: "Delivery in 1–2 hours", cta: "Order now", href: "/shop" },
+  { Icon: Truck, text: FREE_DELIVERY.shortLabel, cta: "Shop now", href: "/shop" },
+  { Icon: MessageCircle, text: "Order on WhatsApp", cta: "Chat now", href: WHATSAPP_ORDER },
 ];
 
-// Festive promos lead the ticker while they run (lib/campaign.ts); the bar
-// also turns Christmas red.
+// A running sale or gift leads the ticker (lib/campaign.ts).
 const giftPromo = activeGiftPromo();
 const saleCampaign = currentCampaign();
-const FESTIVE = !!giftPromo || saleCampaign?.name === "Christmas Sale";
 const TICKER: TickerItem[] = [
-  ...(giftPromo
-    ? [{
-        Icon: Gift,
-        text: `Spend more, get more! Shop for UGX ${giftPromo.thresholdUgx / 1000}k+ and get a FREE ${giftPromo.giftName}`,
-        cta: "Shop Now",
-        href: "/shop",
-      }]
-    : []),
   ...(saleCampaign
-    ? [{
-        Icon: Sparkles,
-        text: `${saleCampaign.name} is on - ${saleCampaign.endsLabel}`,
-        cta: "See Offers",
-        href: "/shop?filter=offers",
-      }]
+    ? [{ Icon: Sparkles, text: saleCampaign.name, cta: "See offers", href: "/shop?filter=offers" }]
+    : []),
+  ...(giftPromo
+    ? [{ Icon: Gift, text: `Free mug when you buy for ${giftPromo.thresholdUgx / 1000}k`, cta: "Shop now", href: "/shop" }]
     : []),
   ...BASE_TICKER,
-  ...(FESTIVE
-    ? [{ Icon: Smartphone, text: "Get the Kafunda WineStore app for faster ordering", cta: "Download", href: "app" }]
-    : []),
+  { Icon: Smartphone, text: "Get the Kafunda app", cta: "Download", href: "app" },
 ];
 
 // Top-bar categories -- NO emoji (encoding-safe). category= values match the
@@ -169,12 +155,9 @@ function AnnouncementBar() {
 
   return (
     <div
-      className={`relative w-full text-white py-2 px-3.5 overflow-hidden ${
-        FESTIVE ? "bg-linear-to-r from-[#a3121a] via-[#d0201f] to-[#a3121a]" : "bg-kafunda-burgundy"
-      }`}
+      className="relative w-full text-white py-2 px-3.5 overflow-hidden bg-[#06240f]"
     >
       <div className="absolute top-0 inset-x-0 h-px bg-linear-to-r from-transparent via-kafunda-mustard/40 to-transparent" />
-      {FESTIVE && <div aria-hidden className="festive-tile absolute bottom-0 inset-x-0 h-0.75 opacity-90" />}
       <AnimatePresence mode="wait">
         <motion.div
           key={idx}
@@ -182,10 +165,10 @@ function AnnouncementBar() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.35 }}
-          className="flex items-center justify-center gap-2 text-[11px] font-medium tracking-wide"
+          className="flex items-center justify-center gap-2 text-sm font-medium"
         >
-          <Icon className={`h-3.5 w-3.5 shrink-0 ${FESTIVE ? "text-amber-300" : "text-kafunda-mustard"}`} />
-          <span className={FESTIVE ? "text-white font-semibold line-clamp-1" : "text-white/90"}>{msg.text}</span>
+          <Icon className="h-4 w-4 shrink-0 text-amber-300" />
+          <span className="text-white font-semibold line-clamp-1">{msg.text}</span>
           {external ? (
             <a
               href={msg.href === "app" ? APP_LINKS.android : msg.href}

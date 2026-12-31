@@ -24,7 +24,8 @@ export default function StickyAddToCart({ product, quantity, triggerRef, onBuyNo
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(!entry.isIntersecting),
-      { threshold: 0 }
+      // The bottom menu and this bar cover ~140px: a button under them isn't "in view".
+      { threshold: 0, rootMargin: "0px 0px -140px 0px" }
     );
     if (triggerRef.current) observer.observe(triggerRef.current);
     return () => observer.disconnect();
@@ -62,14 +63,14 @@ export default function StickyAddToCart({ product, quantity, triggerRef, onBuyNo
             <button
               onClick={() => addToCart(product, quantity)}
               aria-label={`Add ${product.name} to cart`}
-              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-3.5 min-h-11 rounded-xl font-bold text-xs uppercase tracking-wide transition-colors shrink-0"
+              className="flex items-center gap-2 bg-primary-red hover:bg-primary-red-hover text-white px-4 min-h-13 rounded-xl font-black text-sm transition-colors shrink-0"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>Add<span className="hidden sm:inline"> to Cart</span></span>
             </button>
             <button
               onClick={onBuyNow}
-              className="flex items-center gap-1.5 bg-zinc-900 hover:bg-black text-white px-3.5 min-h-11 rounded-xl font-bold text-xs uppercase tracking-wide transition-colors shrink-0"
+              className="flex items-center gap-1.5 bg-zinc-900 hover:bg-black text-white px-4 min-h-13 rounded-xl font-black text-sm transition-colors shrink-0"
             >
               <Zap className="h-4 w-4" />
               <span>Buy now</span>

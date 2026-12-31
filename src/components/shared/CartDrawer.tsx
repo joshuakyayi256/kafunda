@@ -102,18 +102,18 @@ export default function CartDrawer() {
                     </button>
                 </div>
 
-                {/* Festive gift progress (spend 50k → free mug) */}
+                {/* Free gift progress (spend 50k → free mug) */}
                 {cart.length > 0 && <GiftProgress subtotal={subtotal} variant="bar" />}
 
                 {/* Free delivery progress */}
                 {cart.length > 0 && (
                     <div className="px-3.5 sm:px-4 py-2.5 bg-kafunda-green-tint/60 border-b border-kafunda-green/10">
-                        <p className="flex items-center gap-2 text-xs font-semibold text-kafunda-green-deep">
+                        <p className="flex items-center gap-2 text-sm font-semibold text-kafunda-green-deep">
                             <Truck className="h-4 w-4 shrink-0" />
                             {freeDelivery ? (
-                                <>You&apos;ve unlocked <span className="font-black">FREE delivery</span>!</>
+                                <span className="font-black">Free delivery</span>
                             ) : (
-                                <>Add <span className="font-black">{formatUGX(remaining)}</span> more for free delivery</>
+                                <>Add <span className="font-black">{formatUGX(remaining)}</span> for free delivery</>
                             )}
                         </p>
                         <div className="mt-2 h-1.5 w-full rounded-full bg-white overflow-hidden">
@@ -131,13 +131,12 @@ export default function CartDrawer() {
                         <div className="h-full flex flex-col items-center justify-center text-center gap-3 text-gray-400">
                             <ShoppingCart className="h-14 w-14 opacity-20" />
                             <p className="text-sm font-bold uppercase tracking-widest text-zinc-500">Your cart is empty</p>
-                            <p className="text-xs font-medium">Add a drink and it will show up here.</p>
                             <Link
                                 href="/shop"
                                 onClick={closeCart}
-                                className="mt-3 px-4 py-2.5 bg-kafunda-green hover:bg-kafunda-green-deep text-white text-xs font-bold uppercase tracking-widest rounded-full transition-colors"
+                                className="mt-3 flex min-h-14 items-center px-8 bg-kafunda-green hover:bg-kafunda-green-deep text-white text-base font-black rounded-2xl transition-colors"
                             >
-                                Start Shopping
+                                Shop now
                             </Link>
                         </div>
                     ) : (
@@ -207,30 +206,30 @@ export default function CartDrawer() {
                 {cart.length > 0 && (
                     <div className="border-t border-gray-100 px-3.5 sm:px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white">
                         <div className="flex justify-between items-baseline mb-3">
-                            <span className="text-sm font-bold text-zinc-500">Subtotal</span>
+                            <span className="text-sm font-bold text-zinc-500">Total</span>
                             <span className="text-xl font-black text-zinc-900">{formatUGX(subtotal)}</span>
                         </div>
                         <Link
                             href="/checkout"
                             onClick={closeCart}
-                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white py-3.5 rounded-xl text-sm font-black uppercase tracking-widest transition-colors"
+                            className="w-full flex items-center justify-center gap-2 bg-kafunda-green hover:bg-kafunda-green-deep text-white min-h-14 rounded-2xl text-lg font-black transition-colors"
                         >
-                            Checkout <ArrowRight className="h-4 w-4" />
+                            Checkout <ArrowRight className="h-5 w-5" />
                         </Link>
                         <a
                             href={whatsappOrder}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="w-full mt-2 flex items-center justify-center gap-2 border border-emerald-500 text-emerald-700 hover:bg-emerald-50 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-colors"
+                            className="w-full mt-2 flex items-center justify-center gap-2 border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 min-h-13 rounded-2xl text-base font-black transition-colors"
                         >
-                            <MessageCircle className="h-4 w-4" /> Order on WhatsApp instead
+                            <MessageCircle className="h-4 w-4" /> Order on WhatsApp
                         </a>
                         <button
                             type="button"
                             onClick={closeCart}
-                            className="w-full mt-2 py-2 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors"
+                            className="w-full mt-1 min-h-11 text-sm font-bold text-zinc-500 hover:text-zinc-900 transition-colors"
                         >
-                            Continue Shopping
+                            Keep shopping
                         </button>
                     </div>
                 )}

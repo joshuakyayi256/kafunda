@@ -335,7 +335,7 @@ export async function POST(request: NextRequest) {
             total: deliveryFee.toString(),
           }]
         : [],
-      // Server-verified subtotal decides the festive gift, never the client.
+      // Server-verified subtotal decides the free gift, never the client.
       customer_note: orderNoteWithGift(payload.customer.notes, subtotal),
       meta_data: metaData,
     };

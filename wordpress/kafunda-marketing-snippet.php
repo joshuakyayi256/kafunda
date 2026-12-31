@@ -1,5 +1,5 @@
 /**
- * KAFUNDA MARKETING v2.14.0 — plugin + Code Snippets version (WordPress only)
+ * KAFUNDA MARKETING v2.15.0 — plugin + Code Snippets version (WordPress only)
  * ==============================================================
  * Paste this whole file into Code Snippets (type: PHP, "Run everywhere").
  * There is deliberately no opening PHP tag — Code Snippets adds it.
@@ -23,7 +23,7 @@
 if (!defined('KAFUNDA_MKT_LOADED')) {
 define('KAFUNDA_MKT_LOADED', true);
 
-define('KAFUNDA_MKT_VERSION', '2.14.0');      // shown on the dashboard, so you can see which copy is running
+define('KAFUNDA_MKT_VERSION', '2.15.0');      // shown on the dashboard, so you can see which copy is running
 define('KAFUNDA_MKT_AUTO_VER', '2.12.1');       // change when push wording changes: queued pushes are rebuilt
 define('KAFUNDA_MKT_DB_VERSION', '2');
 define('KAFUNDA_MKT_BATCH', 25);             // most emails per tick; the hourly/daily caps in Settings come first
@@ -593,7 +593,7 @@ function kafunda_mkt_gift_note($order_id) {
     $gift = kafunda_mkt_gift($created ? new DateTime('@' . $created->getTimestamp()) : new DateTime('now'));
     if (!$gift || (float) $order->get_subtotal() < $gift['min']) return;
     if (stripos((string) $order->get_customer_note(), 'FREE GIFT') === false) {
-        $order->add_order_note('FREE GIFT: 1 x ' . $gift['gift'] . ' (festive promo, order over ' . kafunda_mkt_ugx($gift['min']) . '). Please pack it.');
+        $order->add_order_note('FREE GIFT: 1 x ' . $gift['gift'] . ' (promo, order over ' . kafunda_mkt_ugx($gift['min']) . '). Please pack it.');
     }
     $order->update_meta_data('_kafunda_gift_noted', 1);
     $order->save();
@@ -1016,7 +1016,8 @@ function kafunda_mkt_offer_rotation() {
 function kafunda_mkt_campaign(DateTime $at) {
     $sales = [
         ['name' => 'Black November', 'emoji' => '🖤', 'from' => '11-01', 'to' => '11-30', 'ends' => '30 Nov'],
-        ['name' => 'Christmas Sale', 'emoji' => '🎄', 'from' => '12-01', 'to' => '12-25', 'ends' => '25 Dec'],
+        ['name' => 'New Year Sale', 'emoji' => '🎆', 'from' => '12-26', 'to' => '12-31', 'ends' => '31 Jan'],
+        ['name' => 'New Year Sale', 'emoji' => '🎆', 'from' => '01-01', 'to' => '01-31', 'ends' => '31 Jan'],
     ];
     $md = $at->format('m-d');
     foreach ($sales as $s) if ($md >= $s['from'] && $md <= $s['to']) return $s;
@@ -1030,7 +1031,7 @@ function kafunda_mkt_campaign(DateTime $at) {
  */
 function kafunda_mkt_gift(DateTime $at) {
     $gifts = [
-        ['gift' => 'Coffee Travel Mug', 'min' => 50000, 'from' => '2026-12-01', 'to' => '2026-12-31'],
+        ['gift' => 'Coffee Travel Mug', 'min' => 50000, 'from' => '2026-12-01', 'to' => '2027-01-31'],
     ];
     $d = (clone $at)->setTimezone(kafunda_mkt_tz())->format('Y-m-d');
     foreach ($gifts as $g) if ($d >= $g['from'] && $d <= $g['to']) return $g;
@@ -1505,13 +1506,13 @@ function kafunda_mkt_copy() {
         'gift' => [
             ["Spend more, get more 🎁", "Shop for UGX {min}+ and a {gift} comes free. Start with {short}, {price}."],
             ["Free {gift}? Yes please ☕", "Orders of UGX {min} and up get one free. Start with {short}, {price}."],
-            ["This festive season, we're giving", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
+            ["New year, new mug ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
             ["Your morning coffee wants this", "A free {gift} on orders of UGX {min}+. Add {short}, {price}."],
-            ["Hit {min}, get a gift 🎄", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
+            ["Hit {min}, get a gift 🎁", "{short} for {price}, plus a free {gift} when your order passes UGX {min}."],
             ["The mug is free. The drinks aren't 😄", "Order UGX {min}+ and the {gift} is on us. {short}, {price}."],
             ["Free stuff alert 🚨", "Spend UGX {min}+ and a {gift} is yours. Start with {short}, {price}."],
             ["Buy the drinks, keep the mug ☕", "A free {gift} with every order of UGX {min}+. {short}, {price}."],
-            ["Christmas came early 🎄", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
+            ["Your free mug is waiting ☕", "Orders of UGX {min}+ get a free {gift}. Add {short}, {price}."],
             ["A gift for you, from us 🎁", "Order UGX {min}+ and a {gift} rides along. {short}, {price}."],
         ],
         // ---- festive season (kafunda_mkt_season): these come before the everyday lines.
@@ -1556,13 +1557,13 @@ function kafunda_mkt_copy() {
             ["Your fridge would like a fresh start", "{short}, {price}. New year, new shelf."],
             ["This could be your year of hosting 🏆", "Practice starts with {short}, {price}."],
         ],
-        // The free gift, once Christmas has passed ('gift' talks about Christmas).
+        // The free gift, between Christmas and New Year ('gift' is for any other day).
         'gift_countdown' => [
             ["Start the new year with a new mug ☕", "Free {gift} on orders of UGX {min}+. Begin with {short}, {price}."],
             ["One more present under the tree 🎁", "Free {gift} on orders of UGX {min}+. Add {short}, {price}."],
             ["Party now, coffee later ☕", "Order UGX {min}+ and get a free {gift}. {short}, {price}."],
             ["Your January mornings will thank you", "Free {gift} on orders of UGX {min}+. {short}, {price}."],
-            ["Free mug before the year ends 🎆", "Order UGX {min}+ and the {gift} is yours. {short}, {price}."],
+            ["A free mug for the new year 🎆", "Order UGX {min}+ and the {gift} is yours. {short}, {price}."],
             ["We're giving away mugs. Politely 😄", "Free {gift} on orders of UGX {min}+. Try {short}, {price}."],
             ["New Year shopping comes with a gift", "Reach UGX {min} and get a free {gift}. {short}, {price}."],
             ["Santa left some mugs behind 🎅", "Free {gift} on orders of UGX {min}+. {short}, {price}."],

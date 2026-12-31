@@ -105,7 +105,7 @@ export const metadata: Metadata = {
     "wine delivery kampala", "whisky uganda", "spirits delivery", "kafunda wines",
     "wine and spirits delivery kampala", "buy wine online uganda", "liquor store kampala",
     "gin uganda", "champagne kampala", "beer delivery kampala",
-    "christmas drinks kampala", "christmas wine uganda", "festive season offers kampala",
+    "new year drinks kampala", "drinks delivery kampala",
     "online liquor store uganda", "whisky price in uganda",
   ],
   authors: [{ name: "Kafunda Wines & Spirits" }],

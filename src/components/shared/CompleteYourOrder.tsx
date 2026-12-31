@@ -75,8 +75,8 @@ export default function CompleteYourOrder() {
     <div className="rounded-2xl border border-gray-100 bg-white p-3.5 sm:p-4.5">
       <div className="flex items-center gap-2 mb-4">
         <PackagePlus className="h-4 w-4 text-primary-red" />
-        <h3 className="text-sm font-black uppercase tracking-wide text-zinc-900">
-          Complete your order
+        <h3 className="text-base font-black text-zinc-900">
+          Add these too?
         </h3>
       </div>
 
@@ -93,10 +93,10 @@ export default function CompleteYourOrder() {
             <button
               type="button"
               onClick={() => addToCart(p)}
-              className="shrink-0 inline-flex items-center gap-1 rounded-full bg-primary-red hover:bg-black text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1.5 active:scale-95 transition-all"
+              className="shrink-0 inline-flex items-center gap-1 min-h-11 rounded-xl bg-primary-red hover:bg-black text-white text-sm font-black px-4 active:scale-95 transition-all"
               aria-label={`Add ${p.name} to cart`}
             >
-              <Plus className="h-3 w-3" /> Add
+              <Plus className="h-4 w-4" /> Add
             </button>
           </div>
         ))}

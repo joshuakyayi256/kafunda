@@ -9,8 +9,6 @@ import {
   Plus,
   ArrowLeft,
   ArrowRight,
-  ShieldCheck,
-  Truck,
   Loader2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -86,19 +84,14 @@ const CartPage = () => {
     return (
       <div className="max-w-7xl mx-auto px-3.5 py-17 text-center">
         <div className="bg-gray-50 rounded-2xl p-8 max-w-2xl mx-auto border border-gray-100">
-          <h1 className="text-3xl md:text-4xl font-black mb-4 uppercase tracking-tighter text-zinc-900">
-            Your Cart is Empty
+          <h1 className="text-3xl md:text-4xl font-black mb-6 tracking-tight text-zinc-900">
+            Your cart is empty
           </h1>
-          <p className="text-zinc-500 mb-5.5">
-            Looks like you haven&apos;t added any premium selections to your
-            cart yet.
-          </p>
           <Link
             href="/shop"
-            className="inline-flex items-center bg-primary-red hover:bg-black text-white px-5.5 py-3.5 text-sm font-bold tracking-widest uppercase transition-colors rounded-full"
+            className="inline-flex min-h-14 items-center bg-primary-red hover:bg-black text-white px-8 text-lg font-black transition-colors rounded-2xl"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            <span>Start Shopping</span>
+            Shop now
           </Link>
         </div>
       </div>
@@ -106,63 +99,57 @@ const CartPage = () => {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-8 pb-22 lg:pb-8">
-      <div className="flex items-center justify-between mb-5.5 pb-3.5 border-b border-gray-100">
-        <h1 className="text-3xl font-black uppercase tracking-tighter text-zinc-900">
-          Your Cart
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-4 lg:px-5.5 py-4 pb-26 lg:py-8">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
+        <h1 className="text-3xl font-black tracking-tight text-zinc-900">
+          Your cart
         </h1>
-        <span className="bg-gray-100 text-zinc-600 px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
-          {itemsCount} {itemsCount === 1 ? "Item" : "Items"}
+        <span className="bg-gray-100 text-zinc-600 px-3 py-1 rounded-full text-sm font-bold">
+          {itemsCount} {itemsCount === 1 ? "item" : "items"}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12">
         {/* Left: Item List */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 space-y-4">
           <CartUpdates />
           <div className="bg-white rounded-2xl border border-gray-100 p-2 sm:p-4">
             <div className="divide-y divide-gray-100">
               {cart.map((item) => (
                 <div
                   key={item.id}
-                  className="py-4 flex flex-col sm:flex-row sm:items-center gap-6 group"
+                  className="py-4 px-1.5 flex items-start sm:items-center gap-3.5 sm:gap-6 group"
                 >
                   {/* Product Image */}
-                  <div className="relative w-28 h-28 bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0 mx-auto sm:mx-0">
+                  <div className="relative w-20 h-20 sm:w-28 sm:h-28 bg-gray-50 rounded-xl border border-gray-100 overflow-hidden shrink-0">
                     <Image
                       src={item.image_url}
                       alt={item.name}
                       fill
           sizes="112px"
-                      className="object-contain p-2.5 group-hover:scale-110 transition-transform duration-500"
+                      className="object-contain p-1.5 group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
 
                   {/* Info & Actions combined for sleeker UI */}
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-4">
+                  <div className="flex-1 min-w-0 flex flex-col justify-between">
+                    <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-1 sm:gap-4">
                       <div>
-                        <span className="text-[10px] font-bold text-primary-red uppercase tracking-widest mb-1 block">
-                          {item.category || item.brand}
-                        </span>
                         <Link href={productPath(item)} className="block">
-                          <h3 className="text-lg font-bold text-zinc-900 leading-tight hover:text-primary-red transition-colors capitalize">
+                          <h3 className="text-base sm:text-lg font-bold text-zinc-900 leading-tight hover:text-primary-red transition-colors capitalize">
                             {item.name}
                           </h3>
                         </Link>
-                        <p className="text-xs text-gray-500 font-medium mt-1">
-                          {formatUGX(item.price_ugx)} each
-                        </p>
                       </div>
 
-                      <div className="text-right w-full sm:w-auto">
-                        <p className="text-xl font-black text-black">
+                      <div className="shrink-0">
+                        <p className="text-lg font-black text-black">
                           {formatUGX(item.price_ugx * item.quantity)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between mt-6 pt-3.5 border-t border-gray-50">
+                    <div className="flex items-center justify-between mt-2.5">
                       {/* Quantity Controls */}
                       <div className="flex items-center border border-gray-200 rounded-lg bg-gray-50/50">
                         <button
@@ -170,11 +157,11 @@ const CartPage = () => {
                             updateQuantity(item.id, item.quantity - 1)
                           }
                           aria-label={`One less ${item.name}`}
-                          className="grid h-11 w-11 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
+                          className="grid h-12 w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-l-lg transition-colors"
                         >
                           <Minus className="h-4 w-4" />
                         </button>
-                        <span className="px-3.5 font-black text-sm text-zinc-900 min-w-10 text-center">
+                        <span className="px-2 font-black text-base text-zinc-900 min-w-9 text-center">
                           {item.quantity}
                         </span>
                         <button
@@ -182,7 +169,7 @@ const CartPage = () => {
                             updateQuantity(item.id, item.quantity + 1)
                           }
                           aria-label={`One more ${item.name}`}
-                          className="grid h-11 w-11 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
+                          className="grid h-12 w-12 place-items-center text-zinc-500 hover:text-black hover:bg-white rounded-r-lg transition-colors"
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -192,9 +179,9 @@ const CartPage = () => {
                       <button
                         onClick={() => removeFromCart(item.id)}
                         aria-label={`Remove ${item.name}`}
-                        className="flex min-h-11 items-center text-xs font-bold text-gray-400 hover:text-red-600 transition-colors uppercase tracking-widest px-3.5 rounded-lg hover:bg-red-50"
+                        className="flex min-h-12 items-center text-sm font-bold text-gray-500 hover:text-red-600 transition-colors px-3 rounded-lg hover:bg-red-50"
                       >
-                        <Trash2 className="h-4 w-4 sm:mr-2" />
+                        <Trash2 className="h-5 w-5 sm:mr-2" />
                         <span className="hidden sm:inline">Remove</span>
                       </button>
                     </div>
@@ -209,27 +196,23 @@ const CartPage = () => {
 
           <Link
             href="/shop"
-            className="inline-flex items-center text-zinc-500 font-bold uppercase tracking-widest text-xs hover:text-black transition-colors px-3.5"
+            className="inline-flex items-center min-h-11 text-zinc-600 font-bold text-base hover:text-black transition-colors px-1.5"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            <span>Continue Shopping</span>
+            <span>Keep shopping</span>
           </Link>
         </div>
 
         {/* Right: Premium Order Summary Card */}
         <div className="lg:col-span-4">
           <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-5.5 sticky top-32">
-            <h2 className="text-lg font-black uppercase tracking-widest mb-6">
-              Order Summary
-            </h2>
-
             <div className="mb-5">
               <GiftProgress subtotal={subtotal} showShopLink />
             </div>
 
-            <div className="space-y-4 mb-6">
+            <div className="space-y-3 mb-4">
               <div className="flex justify-between text-sm text-zinc-600 font-medium">
-                <span>Subtotal</span>
+                <span>Drinks</span>
                 <span className="text-zinc-900 font-bold">
                   {formatUGX(subtotal)}
                 </span>
@@ -241,13 +224,13 @@ const CartPage = () => {
                 {qualifiesForFreeDelivery(subtotal) ? (
                   <span className="font-bold text-kafunda-green">Free</span>
                 ) : (
-                  <span className="text-xs text-zinc-500 text-right">Calculated at checkout</span>
+                  <span className="text-sm text-zinc-500 text-right">Shown at checkout</span>
                 )}
               </div>
 
               <div className="flex justify-between items-baseline pt-2">
-                <span className="text-sm font-bold uppercase tracking-widest text-zinc-500">
-                  {qualifiesForFreeDelivery(subtotal) ? "Total" : "Total before delivery"}
+                <span className="text-base font-bold text-zinc-600">
+                  {qualifiesForFreeDelivery(subtotal) ? "Total" : "Total without delivery"}
                 </span>
                 <span className="text-2xl font-black text-primary-red">
                   {formatUGX(subtotal)}
@@ -255,23 +238,10 @@ const CartPage = () => {
               </div>
             </div>
 
-            {/* Delivery explainer */}
-            <div className="mb-5.5 bg-gray-50 rounded-xl p-3.5 border border-gray-100">
-              <div className="flex items-start gap-3">
-                <Truck className="h-5 w-5 text-zinc-500 mt-0.5 shrink-0" />
-                <p className="text-xs text-zinc-500 leading-relaxed">
-                  We deliver across Kampala in 1-2 hours.{" "}
-                  {qualifiesForFreeDelivery(subtotal)
-                    ? "Delivery is free on this order."
-                    : "Set your location at checkout and you see the delivery fee before you order."}
-                </p>
-              </div>
-            </div>
-
             <button
               onClick={handleCheckout}
               disabled={isRedirecting}
-              className="w-full bg-black hover:bg-zinc-800 text-white py-4.5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center rounded-xl disabled:opacity-70 disabled:cursor-not-allowed"
+              className="hidden lg:flex w-full bg-kafunda-green hover:bg-kafunda-green-deep text-white min-h-14 font-black text-lg transition-colors items-center justify-center rounded-2xl disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {isRedirecting ? (
                 <>
@@ -280,18 +250,11 @@ const CartPage = () => {
                 </>
               ) : (
                 <>
-                  <span>Proceed to Checkout</span>
+                  <span>Checkout</span>
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </>
               )}
             </button>
-
-            <div className="mt-6 flex flex-col items-center">
-              <div className="flex items-center text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-4">
-                <ShieldCheck className="h-4 w-4 mr-1 text-success-green" />
-                <span>256-bit Encrypted Handshake</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -302,11 +265,11 @@ const CartPage = () => {
         <button
           onClick={handleCheckout}
           disabled={isRedirecting}
-          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-4.5 py-3.5 rounded-xl font-black text-sm uppercase tracking-wider disabled:opacity-70"
+          className="w-full flex items-center justify-between gap-3 bg-kafunda-green hover:bg-kafunda-green-deep text-white px-5 min-h-15 rounded-2xl font-black text-lg disabled:opacity-70"
         >
           <span>{formatUGX(subtotal)}</span>
           <span className="flex items-center gap-2">
-            {isRedirecting ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Checkout <ArrowRight className="h-4 w-4" /></>}
+            {isRedirecting ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Checkout <ArrowRight className="h-5 w-5" /></>}
           </span>
         </button>
       </div>

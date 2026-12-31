@@ -9,7 +9,7 @@
  * Requires:  npm i mapbox-gl
  * Env:       NEXT_PUBLIC_MAPBOX_TOKEN  (pk. token, domain-restricted)
  *
- * Degrades gracefully — if the map can't load, search and "Locate me" stay,
+ * Degrades gracefully — if the map can't load, search and "Use my location" stay,
  * and the parent is told (onMapDown) so an order without a pin is still
  * possible, with the fee confirmed by phone.
  */
@@ -220,7 +220,7 @@ export default function LocationPicker({
         if (!res.ok) throw new Error(`Search failed (${res.status})`);
         const data = await res.json();
         if (!data?.features?.length) {
-          setSearchNote(`We couldn't find "${q}". Try a nearby area or landmark, or tap Locate me.`);
+          setSearchNote(`We couldn't find "${q}". Try a nearby area or landmark, or tap Use my location.`);
         }
         setSuggestions(
           rankPlaces<{ id: string; text?: string; place_name: string; center: [number, number] }>(
@@ -234,7 +234,7 @@ export default function LocationPicker({
       } catch {
         if (ctrl.signal.aborted) return; // they're still typing
         setSuggestions([]);
-        setSearchNote("Search isn't working right now. Tap Locate me, or type your address below.");
+        setSearchNote("Search isn't working right now. Tap Use my location, or type your address below.");
       }
       setSearching(false);
     }, 350);
@@ -325,9 +325,18 @@ export default function LocationPicker({
 
   return (
     <div className="space-y-2.5">
-      {/* Search + locate */}
-      <div className="flex gap-2">
-        <div className="relative flex-1">
+      {/* The easy way first: one big button. Typing the area is the second choice. */}
+      <button
+        type="button"
+        onClick={useMyLocation}
+        disabled={locating}
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-kafunda-green text-lg font-black text-white transition-colors hover:bg-kafunda-green-deep disabled:opacity-60"
+      >
+        {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
+        {locating ? "Finding you…" : "Use my location"}
+      </button>
+      <div>
+        <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
           <input
             type="text"
@@ -342,11 +351,11 @@ export default function LocationPicker({
             enterKeyHint="search"
             autoComplete="off"
             aria-label="Search your area, building or landmark"
-            placeholder="Search your area, building or landmark..."
-            className="w-full h-11 pl-10 pr-4 text-base sm:text-sm bg-gray-50 border border-gray-200 rounded-xl text-zinc-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-red/20 focus:border-primary-red transition-all"
+            placeholder="Or type your area"
+            className="w-full h-14 pl-11 pr-4 text-lg bg-gray-50 border border-gray-200 rounded-xl text-zinc-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-red/20 focus:border-primary-red transition-all"
           />
           {(suggestions.length > 0 || searching) && (
-            <div className="absolute z-20 left-0 right-0 top-12 bg-white border border-gray-100 rounded-xl overflow-hidden">
+            <div className="absolute z-20 left-0 right-0 top-15 bg-white border border-gray-100 rounded-xl overflow-hidden">
               {searching && (
                 <div className="px-3.5 py-2.5 text-xs text-zinc-400 flex items-center gap-2">
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Searching…
@@ -357,7 +366,7 @@ export default function LocationPicker({
                   key={s.id}
                   type="button"
                   onClick={() => pickSuggestion(s)}
-                  className="w-full text-left min-h-11 px-3.5 py-2.5 text-xs font-medium text-zinc-700 hover:bg-gray-50 flex items-start gap-2.5 transition-colors"
+                  className="w-full text-left min-h-13 px-3.5 py-2.5 text-base font-medium text-zinc-700 hover:bg-gray-50 flex items-start gap-2.5 transition-colors"
                 >
                   <MapPin className="h-3.5 w-3.5 text-kafunda-green mt-0.5 shrink-0" />
                   <span className="line-clamp-2">{s.placeName}</span>
@@ -366,23 +375,13 @@ export default function LocationPicker({
             </div>
           )}
         </div>
-        <button
-          type="button"
-          onClick={useMyLocation}
-          disabled={locating}
-          className="h-11 px-2.5 sm:px-3.5 rounded-xl border border-kafunda-green/40 bg-kafunda-green-tint/50 hover:border-kafunda-green text-kafunda-green-deep text-xs font-bold uppercase tracking-wide flex items-center gap-1.5 transition-colors disabled:opacity-60 shrink-0"
-        >
-          {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
-          <span>{locating ? "Finding…" : "Locate me"}</span>
-        </button>
       </div>
 
       {searchNote && <p role="status" className="text-xs font-semibold text-amber-800">{searchNote}</p>}
 
       {mapFailed && (
-        <p className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-xs font-medium text-zinc-600">
-          The map isn&apos;t loading. {TOKEN ? "Search your area or tap" : "Tap"} Locate me, or just type your
-          address below and we&apos;ll confirm the delivery fee by phone.
+        <p className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-3.5 py-3 text-sm font-medium text-zinc-600">
+          No map right now. Type your address below. We will call to tell you the delivery fee.
         </p>
       )}
 
@@ -395,19 +394,19 @@ export default function LocationPicker({
 
       {/* Current pin label / errors */}
       {label && (
-        <p className="text-[11px] text-zinc-500 font-medium flex items-start gap-1.5">
+        <p className="text-sm text-zinc-700 font-semibold flex items-start gap-1.5">
           <MapPin className="h-3.5 w-3.5 text-kafunda-green mt-px shrink-0" />
           <span className="line-clamp-2">{label}</span>
         </p>
       )}
       {geoError && (
-        <p role="alert" className="text-xs text-red-600 font-semibold">{geoError}</p>
+        <p role="alert" className="text-sm text-red-600 font-semibold">{geoError}</p>
       )}
       {!mapFailed && (
-        <p className="text-[11px] text-zinc-500">
+        <p className="text-sm text-zinc-600">
           {label
-            ? "Not quite right? Drag the green pin, or tap the map, to your exact gate."
-            : "Tap the map to drop a pin on your exact gate."}
+            ? "Wrong place? Move the green pin."
+            : "Or tap your place on the map."}
         </p>
       )}
     </div>

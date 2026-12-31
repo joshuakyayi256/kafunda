@@ -61,7 +61,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
     const hasBrand = product.brand && product.brand !== "Kafunda Selection";
     const savings = product.original_price_ugx ? product.original_price_ugx - product.price_ugx : 0;
 
-    // Festive gift nudge: what this bottle does for the free-gift offer.
+    // Free gift nudge: what this bottle does for the free-gift offer.
     const giftPromo = activeGiftPromo();
     const withThis = subtotal + product.price_ugx * quantity;
     const giftNote = !giftPromo || !product.in_stock || subtotal >= giftPromo.thresholdUgx
@@ -87,7 +87,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                 {/* Left: Gallery */}
                 <div className="space-y-3 sm:space-y-4">
                     {/* Shorter on phones so the name and price show on the first screen. */}
-                    <div className="relative aspect-[5/4] sm:aspect-square bg-white rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center p-4 sm:p-8">
+                    <div className="relative aspect-[4/3] sm:aspect-square bg-white rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center p-4 sm:p-8">
                         <Image
                             src={activeImage}
                             alt={product.name}
@@ -124,15 +124,11 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                     {hasBrand ? (
                         <Link
                             href={`/shop?brand=${encodeURIComponent(product.brand)}`}
-                            className="self-start text-xs font-bold text-kafunda-green uppercase tracking-widest mb-2 hover:underline"
+                            className="self-start text-sm font-bold text-kafunda-green mb-1.5 hover:underline"
                         >
                             More from {product.brand} →
                         </Link>
-                    ) : (
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">
-                            {product.brand}
-                        </span>
-                    )}
+                    ) : null}
                     <h1 className="text-2xl sm:text-4xl font-black text-black mb-2.5 sm:mb-4 leading-tight tracking-tight">
                         {product.name}
                     </h1>
@@ -153,30 +149,24 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         )}
                         {!product.in_stock && (
                             <span className="bg-gray-100 text-zinc-600 px-2.5 py-1 rounded-full text-xs font-bold">
-                                Out of stock
+                                Sold out
                             </span>
                         )}
                         {product.in_stock && (
                             <span className="bg-emerald-50 text-success-green px-2.5 py-1 rounded-full text-xs font-bold flex items-center">
                                 <span className="w-2 h-2 bg-success-green rounded-full mr-2 animate-pulse"></span>
-                                In Stock
+                                In stock
                             </span>
                         )}
                     </div>
 
-                    {hasDescription && (
-                        <p className="text-zinc-600 leading-relaxed mb-5.5 font-medium">
-                            {product.description}
-                        </p>
-                    )}
-
                     {!product.in_stock && (
                         <p className="mb-5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm font-medium text-zinc-600">
-                            This one is sold out right now. Ask us on WhatsApp when it&apos;s back, or pick something similar below.
+                            Sold out for now. Ask us on WhatsApp, or pick another one below.
                         </p>
                     )}
                     {giftNote && (
-                        <p className="mb-4 flex items-center gap-2 rounded-xl bg-linear-to-r from-red-50 to-amber-50 px-3 py-2.5 text-sm text-kafunda-crimson ring-1 ring-kafunda-crimson/15">
+                        <p className="mb-4 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-900 ring-1 ring-amber-200">
                             <Gift className="h-4 w-4 shrink-0" />
                             <span>{giftNote}</span>
                         </p>
@@ -184,21 +174,21 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
 
                     {product.in_stock && (<div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 mb-3 sm:mb-5">
                         {/* Quantity Selector */}
-                        <div className="flex items-center border border-gray-200 rounded-md overflow-hidden w-full sm:w-auto">
+                        <div className="flex items-center justify-between border-2 border-gray-200 bg-white rounded-xl overflow-hidden w-full sm:w-auto">
                             <button
                                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                className="p-3.5 hover:bg-gray-50 transition-colors"
+                                className="grid h-13 w-16 place-items-center hover:bg-gray-50 transition-colors"
                                 aria-label="Decrease quantity"
                             >
-                                <Minus className="h-4 w-4" />
+                                <Minus className="h-5 w-5" />
                             </button>
-                            <span className="px-4 font-bold text-zinc-900 min-w-12.5 text-center">{quantity}</span>
+                            <span className="px-4 text-lg font-black text-zinc-900 min-w-12.5 text-center">{quantity}</span>
                             <button
                                 onClick={() => setQuantity(quantity + 1)}
-                                className="p-3.5 hover:bg-gray-50 transition-colors"
+                                className="grid h-13 w-16 place-items-center hover:bg-gray-50 transition-colors"
                                 aria-label="Increase quantity"
                             >
-                                <Plus className="h-4 w-4" />
+                                <Plus className="h-5 w-5" />
                             </button>
                         </div>
 
@@ -206,10 +196,10 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <button
                             ref={addToCartBtnRef}
                             onClick={() => addToCart(product, quantity)}
-                            className="grow bg-primary-red hover:bg-primary-red-hover text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-all flex items-center justify-center space-x-3 transform hover:scale-[1.02]"
+                            className="grow bg-primary-red hover:bg-primary-red-hover text-white min-h-14 px-5.5 rounded-xl font-black text-lg transition-colors flex items-center justify-center gap-2.5"
                         >
                             <ShoppingBag className="h-5 w-5" />
-                            <span>Add to Cart</span>
+                            <span>Add to cart</span>
                         </button>
                     </div>)}
 
@@ -218,7 +208,7 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         <button
                             type="button"
                             onClick={buyNow}
-                            className="w-full mb-4 sm:mb-5 flex items-center justify-center gap-2 rounded-md border-2 border-zinc-900 bg-zinc-900 hover:bg-black text-white py-3.5 px-5.5 font-bold text-sm tracking-widest uppercase transition-colors"
+                            className="w-full mb-4 sm:mb-5 flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-black text-white min-h-14 px-5.5 font-black text-lg transition-colors"
                         >
                             <Zap className="h-5 w-5" />
                             <span>Buy now · {formatUGX(product.price_ugx * quantity)}</span>
@@ -227,15 +217,15 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
 
                     {/* Reassurance right at the decision point: the questions
                         people have before they tap Add to Cart. */}
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 mb-5 text-sm sm:text-xs font-semibold text-zinc-700">
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 mb-5 text-sm font-semibold text-zinc-700">
                         <li className="flex items-center gap-2">
-                            <Truck className="h-4 w-4 text-kafunda-green shrink-0" /> 1–2 hr delivery in Kampala
+                            <Truck className="h-4 w-4 text-kafunda-green shrink-0" /> Delivery in 1–2 hours
                         </li>
                         <li className="flex items-center gap-2">
-                            <Smartphone className="h-4 w-4 text-kafunda-green shrink-0" /> Mobile Money · Card · Cash on delivery
+                            <Smartphone className="h-4 w-4 text-kafunda-green shrink-0" /> Cash, Mobile Money or card
                         </li>
                         <li className="flex items-center gap-2">
-                            <BadgeCheck className="h-4 w-4 text-kafunda-green shrink-0" /> 100% genuine, sealed bottles
+                            <BadgeCheck className="h-4 w-4 text-kafunda-green shrink-0" /> Genuine, sealed bottles
                         </li>
                         <li className="flex items-center gap-2">
                             <ShoppingBag className="h-4 w-4 text-kafunda-green shrink-0" /> {FREE_DELIVERY.shortLabel}
@@ -248,9 +238,9 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                             : `Hi! When will ${product.name} be back in stock?`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mb-7 inline-flex items-center justify-center gap-2 border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50 py-2.5 px-4 rounded-md text-xs font-bold uppercase tracking-widest transition-colors"
+                        className="mb-6 flex min-h-13 items-center justify-center gap-2 border-2 border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50 px-4 rounded-xl text-base font-black transition-colors"
                     >
-                        <MessageCircle className="h-4 w-4" /> {product.in_stock ? "Prefer to order on WhatsApp?" : "Ask when it's back"}
+                        <MessageCircle className="h-4 w-4" /> {product.in_stock ? "Order on WhatsApp" : "Ask on WhatsApp"}
                     </a>
 
                     {/* Accordions */}
@@ -278,14 +268,13 @@ export default function ProductDetailsClient({ product, relatedProducts }: Produ
                         )}
 
                         <AccordionItem
-                            title="Shipping & Returns"
+                            title="Delivery & returns"
                             isOpen={openAccordion === "shipping"}
                             toggle={() => toggleAccordion("shipping")}
                         >
                             <p className="text-sm leading-relaxed text-zinc-600">
-                                Free shipping on orders over UGX 200,000. Under normal circumstances,
-                                deliveries within Kampala take 1-2 hours. Returns accepted within
-                                24 hours if the seal is unbroken.
+                                {FREE_DELIVERY.shortLabel}. Kampala delivery takes 1–2 hours.
+                                Return within 24 hours if the seal is not broken.
                             </p>
                         </AccordionItem>
                     </div>
@@ -312,10 +301,10 @@ function RelatedCarousel({ products }: { products: Product[] }) {
     };
 
     return (
-        <section className="mt-14 pt-14 border-t border-gray-100">
+        <section className="mt-8 pt-8 border-t border-gray-100">
             <div className="flex items-end justify-between mb-5.5">
-                <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tighter">
-                    You May Also Like
+                <h2 className="text-2xl md:text-3xl font-black tracking-tight">
+                    More like this
                 </h2>
                 <div className="flex items-center gap-2">
                     <button

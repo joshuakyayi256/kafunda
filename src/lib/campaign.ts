@@ -25,10 +25,10 @@ export const CAMPAIGNS: Campaign[] = [
     endsLabel: "Ends 30 Nov",
   },
   {
-    name: "Christmas Sale",
-    start: new Date("2026-12-01T00:00:00+03:00"),
-    end: new Date("2026-12-25T23:59:59+03:00"),
-    endsLabel: "Ends 25 Dec",
+    name: "New Year Sale",
+    start: new Date("2026-12-26T00:00:00+03:00"),
+    end: new Date("2027-01-31T23:59:59+03:00"),
+    endsLabel: "Ends 31 Jan",
   },
 ];
 
@@ -48,29 +48,13 @@ export interface GiftPromo {
   giftName: string;
   start: Date;
   end: Date;
-  /** Poster artwork in /public/promo. */
-  posters: { src: string; alt: string; width: number; height: number }[];
 }
 
 export const GIFT_PROMO: GiftPromo = {
   thresholdUgx: 50_000,
   giftName: "Coffee Travel Mug",
   start: new Date("2026-12-01T00:00:00+03:00"),
-  end: new Date("2026-12-31T23:59:59+03:00"),
-  posters: [
-    {
-      src: "/promo/festive-mug-red.jpg",
-      alt: "Kafunda festive season offer: shop for UGX 50k and above and get 1 free coffee travel mug",
-      width: 1024,
-      height: 1280,
-    },
-    {
-      src: "/promo/festive-mug-gold.jpg",
-      alt: "Festive Season Special at Kafunda WineStore. Spend more, get more: free coffee travel mug on orders of 50k and above",
-      width: 1024,
-      height: 1280,
-    },
-  ],
+  end: new Date("2027-01-31T23:59:59+03:00"),
 };
 
 /** The gift offer if it's running now, else null. */
@@ -93,6 +77,6 @@ export function orderNoteWithGift(customerNote: string | undefined, goodsSubtota
   const note = (customerNote || "").trim();
   if (!qualifiesForGift(goodsSubtotalUgx)) return note;
   // Plain ASCII on purpose — emoji have turned into mojibake on this stack.
-  const gift = `*** FREE GIFT: 1 x ${GIFT_PROMO.giftName} (festive promo - order over UGX ${GIFT_PROMO.thresholdUgx.toLocaleString("en-US")}). Please pack it. ***`;
+  const gift = `*** FREE GIFT: 1 x ${GIFT_PROMO.giftName} (promo - order over UGX ${GIFT_PROMO.thresholdUgx.toLocaleString("en-US")}). Please pack it. ***`;
   return note ? `${gift}\n\n${note}` : gift;
 }

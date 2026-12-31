@@ -8,7 +8,6 @@ import { Product } from "@/types";
 import { formatUGX, productPath } from "@/lib/utils";
 import { useCart } from "@/context/CartContext";
 import QuickViewModal from "@/components/shared/QuickViewModal";
-import { categoryLabel } from "@/lib/shop-seo";
 import LinkPending from "@/components/shared/LinkPending";
 
 const KEY = "kafunda_recently_viewed";
@@ -24,12 +23,12 @@ function trackView(product: Product) {
 
 /**
  * Product card - refreshed (June 2026).
- * Green circular + button floats on the image; brief check-tick on add.
+ * A full-width "Add to cart" button with words on it; brief tick on add.
  *
  * CONSISTENCY FIX: every card is now the SAME height regardless of how long
  * the product name is. Key changes:
  *  - the card fills its cell:           h-full
- *  - the product name ALWAYS reserves   min-h-[2.5rem] (room for 2 lines),
+ *  - the product name ALWAYS reserves   min-h-[2lh] (room for 2 lines),
  *    so a 1-line name and a 2-line name take identical vertical space
  *  - the price row is pinned to bottom  (mt-auto, unchanged)
  * Result: image boxes align, names align, prices align across the whole row.
@@ -59,7 +58,6 @@ const ProductCard: React.FC<{
         window.setTimeout(() => setJustAdded(false), 1100);
     }, [product, addToCart]);
 
-    const category = categoryLabel((product.category || "Uncategorized").split(",")[0]);
     // A concrete "−20%" sells harder than a generic "Sale" tag.
     const discountPct = product.original_price_ugx
         ? Math.round((1 - product.price_ugx / product.original_price_ugx) * 100)
@@ -107,7 +105,7 @@ const ProductCard: React.FC<{
 
                     <button
                         onClick={handleQuickView}
-                        className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm border border-kafunda-bone-soft flex items-center justify-center text-zinc-400 hover:text-kafunda-green active:scale-90 transition-all md:opacity-0 md:scale-90 md:group-hover:opacity-100 md:group-hover:scale-100"
+                        className="absolute top-3 right-3 z-20 hidden md:flex w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm border border-kafunda-bone-soft items-center justify-center text-zinc-400 hover:text-kafunda-green active:scale-90 transition-all md:opacity-0 md:scale-90 md:group-hover:opacity-100 md:group-hover:scale-100"
                         aria-label={`Quick view ${product.name}`}
                     >
                         <Eye className="h-3.5 w-3.5" />
@@ -115,43 +113,23 @@ const ProductCard: React.FC<{
 
                     {!product.in_stock && (
                         <div className="absolute inset-x-0 bottom-0 z-20 flex justify-center pb-2.5">
-                            <span className="bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-widest text-zinc-500 px-2.5 py-1 rounded-full border border-gray-200">
-                                Out of Stock
+                            <span className="bg-white/90 backdrop-blur-sm text-xs font-bold text-zinc-600 px-2.5 py-1 rounded-full border border-gray-200">
+                                Sold out
                             </span>
                         </div>
-                    )}
-
-                    {product.in_stock && (
-                        <button
-                            onClick={handleAdd}
-                            className={`absolute bottom-3 right-3 z-20 w-11 h-11 rounded-full flex items-center justify-center  active:scale-90 transition-all duration-200 text-white ${
-                                justAdded
-                                    ? "bg-kafunda-green-deep"
-                                    : "bg-kafunda-green hover:bg-kafunda-green-deep"
-                            }`}
-                            aria-label={justAdded ? `${product.name} added` : `Add ${product.name} to cart`}
-                        >
-                            {justAdded
-                                ? <Check className="h-5 w-5" strokeWidth={3} />
-                                : <Plus className="h-5 w-5" strokeWidth={2.5} />}
-                        </button>
                     )}
                 </div>
 
                 {/* Info — grows to fill remaining height; price pinned to bottom */}
                 <div className="px-2 sm:px-2.5 pt-1.5 sm:pt-2 pb-2 sm:pb-2.5 flex flex-col grow">
-                    <p className="text-[10px] font-bold text-kafunda-green uppercase tracking-widest mb-0.5 truncate">
-                        {category}
-                    </p>
-
                     <Link
                         href={productPath(product)}
                         onClick={() => trackView(product)}
                         className="mb-1.5"
                     >
-                        {/* Up to 3 lines so long bottle names show in full; min-h reserves
-                            3 lines so short and long names take the SAME space -> prices line up. */}
-                        <h3 title={product.name} className="text-sm md:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[3lh] break-words hover:text-kafunda-green transition-colors">
+                        {/* Up to 3 lines so long bottle names show in full. The price and
+                            button are pinned to the bottom, so they line up across a row. */}
+                        <h3 title={product.name} className="text-sm md:text-[15px] font-bold text-zinc-900 leading-snug line-clamp-3 min-h-[2lh] break-words hover:text-kafunda-green transition-colors">
                             {product.name}
                         </h3>
                         <LinkPending />
@@ -159,16 +137,38 @@ const ProductCard: React.FC<{
 
                     <div className="mt-auto flex items-end justify-between gap-1">
                         <div>
-                            <p className="text-sm font-black text-zinc-900 leading-none">
+                            <p className="text-base font-black text-zinc-900 leading-none">
                                 {formatUGX(product.price_ugx)}
                             </p>
                             {product.original_price_ugx && (
-                                <p className="text-[10px] text-gray-400 line-through mt-0.5">
+                                <p className="text-xs text-gray-500 line-through mt-1">
                                     {formatUGX(product.original_price_ugx)}
                                 </p>
                             )}
                         </div>
                     </div>
+
+                    {product.in_stock ? (
+                        <button
+                            onClick={handleAdd}
+                            className={`mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-black text-white transition-colors active:scale-[0.98] ${
+                                justAdded ? "bg-kafunda-green-deep" : "bg-kafunda-green hover:bg-kafunda-green-deep"
+                            }`}
+                            aria-label={justAdded ? `${product.name} added` : `Add ${product.name} to cart`}
+                        >
+                            {justAdded
+                                ? <Check className="h-4 w-4" strokeWidth={3} />
+                                : <Plus className="h-4 w-4" strokeWidth={3} />}
+                            {justAdded ? "Added" : "Add to cart"}
+                        </button>
+                    ) : (
+                        <Link
+                            href={productPath(product)}
+                            className="mt-2 flex h-12 w-full items-center justify-center rounded-xl border-2 border-gray-200 text-sm font-bold text-zinc-600"
+                        >
+                            View
+                        </Link>
+                    )}
                 </div>
             </div>
 

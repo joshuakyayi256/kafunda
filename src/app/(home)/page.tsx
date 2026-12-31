@@ -17,24 +17,21 @@ import TrustStrip from "@/components/home/TrustStrip";
 import WhatsAppBand from "@/components/home/WhatsAppBand";
 import { getAllProducts } from "@/lib/api";
 import { activeGiftPromo, currentCampaign } from "@/lib/campaign";
-import FestiveHero from "@/components/home/FestiveHero";
-import FestivePromoBand from "@/components/home/FestivePromoBand";
+import NewYearHero from "@/components/home/NewYearHero";
 import HomeFaq from "@/components/seo/HomeFaq";
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
 
-/** Homepage SEO — seasonal while the festive offer runs, evergreen otherwise. */
+/** Homepage SEO — seasonal while the New Year Sale runs, evergreen otherwise. */
 export function generateMetadata(): Metadata {
-  const promo = activeGiftPromo();
-  const title = promo
-    ? "Christmas Drinks Delivery in Kampala | Wine, Whisky & Champagne | Kafunda"
+  const newYear = currentCampaign()?.name === "New Year Sale";
+  const title = newYear
+    ? "New Year Drinks Delivery in Kampala | Wine, Whisky & Beer | Kafunda"
     : "Kafunda Wines & Spirits | Premium Liquor Delivery in Kampala";
-  const description = promo
-    ? `Order Christmas wine, whisky, champagne & spirits online in Kampala, delivered in 1–2 hours. Shop for UGX ${promo.thresholdUgx / 1000}k+ and get a FREE ${promo.giftName}. Pay by Mobile Money, card or cash.`
+  const description = newYear
+    ? "Order wine, whisky, beer, champagne & spirits online in Kampala for the New Year, delivered in 1–2 hours. Pay by Mobile Money, card or cash on delivery."
     : "Kampala's premium online liquor store. Shop 500+ wines, whiskies, gins and spirits with 1–2 hour delivery. Pay by Mobile Money, card or cash on delivery.";
-  const image = promo
-    ? { url: promo.posters[0].src, width: promo.posters[0].width, height: promo.posters[0].height, alt: promo.posters[0].alt }
-    : { url: "/kafunda-logo-full.png", alt: SITE.name };
+  const image = { url: "/kafunda-logo-full.png", alt: SITE.name };
   return {
     title: { absolute: title },
     description,
@@ -132,15 +129,15 @@ export default async function Home() {
 
   return (
     <main className="min-h-screen bg-kafunda-bone">
-      {giftPromo ? (
-        <FestiveHero picks={dailyPicks.length === 4 ? dailyPicks : []} promo={giftPromo} saleEnds={campaign?.endsLabel} />
+      {campaign?.name === "New Year Sale" ? (
+        <NewYearHero picks={dailyPicks.length === 4 ? dailyPicks : []} gift={giftPromo} />
       ) : dailyPicks.length === 4 ? (
         <DailyPicksHero picks={dailyPicks} saleName={campaign?.name} saleEnds={campaign?.endsLabel} />
       ) : (
         <Hero />
       )}
 
-      <QuickCategories festive={!!giftPromo} />
+      <QuickCategories />
 
       {/* Empty-catalogue notice (only when Woo is briefly unreachable) */}
       {catalogueEmpty && (
@@ -173,45 +170,40 @@ export default async function Home() {
       <DealsGrid
         pool={gridPool}
         count={8}
-        eyebrow={campaign ? campaign.name : "Top picks"}
         title={
-          campaign ? (
-            <>{campaign.name} <span className="text-primary-red">Picks</span></>
+          campaign?.name === "New Year Sale" ? (
+            <>New Year <span className="text-primary-red">Picks</span></>
           ) : (
             <>Today&apos;s <span className="text-primary-red">Picks</span></>
           )
         }
-        note="A fresh selection every visit, delivered in 1–2 hours."
         href="/shop"
       />
 
       <CategoryShelf
-        title="Great Bottles Under 50k"
-        accentWord="Under 50k"
-        eyebrow="Easy on the wallet"
+        title="Under 50k"
+        accentWord="50k"
         products={under50k}
         viewAllHref="/shop?maxPrice=50000"
         textured
       />
 
-      <CategoryShelf title="Whiskies & Bourbons" accentWord="Whiskies" products={whiskies} viewAllHref="/shop?category=Whiskys" />
-      <CategoryShelf title="Beers & Ciders" accentWord="Beers" products={beers} viewAllHref="/shop?category=Beers" />
+      <CategoryShelf title="Whisky" accentWord="Whisky" products={whiskies} viewAllHref="/shop?category=Whiskys" />
+      <CategoryShelf title="Beer & Cider" accentWord="Beer" products={beers} viewAllHref="/shop?category=Beers" />
 
-      {giftPromo && <FestivePromoBand promo={giftPromo} />}
+      <WhatsAppBand />
 
-      <WhatsAppBand campaign={campaign?.name} />
-
-      <CategoryShelf title="Fine Wines" accentWord="Wines" products={wines} viewAllHref="/shop?category=Wines" />
-      <CategoryShelf title="Champagnes & Sparkling" accentWord="Champagnes" products={champagnes} viewAllHref="/shop?category=Champagnes" />
-      <CategoryShelf title="Gins & Vodkas" accentWord="Gins" products={ginsVodkas} viewAllHref="/shop?category=Gins" />
+      <CategoryShelf title="Wine" accentWord="Wine" products={wines} viewAllHref="/shop?category=Wines" />
+      <CategoryShelf title="Champagne & Bubbly" accentWord="Champagne" products={champagnes} viewAllHref="/shop?category=Champagnes" />
+      <CategoryShelf title="Gin & Vodka" accentWord="Gin" products={ginsVodkas} viewAllHref="/shop?category=Gins" />
       <CategoryShelf
-        title="Cognacs, Rums & Tequilas"
-        accentWord="Cognacs"
+        title="Cognac, Rum & Tequila"
+        accentWord="Cognac"
         products={darkSpirits}
         viewAllHref="/shop?category=Cognacs"
         textured
       />
-      <CategoryShelf title="Creams & Liqueurs" accentWord="Creams" products={creams} viewAllHref="/shop?category=Creams" />
+      <CategoryShelf title="Creams" accentWord="Creams" products={creams} viewAllHref="/shop?category=Creams" />
 
       <RecommendedForYou />
       <BrandMarquee counts={brandCounts} />

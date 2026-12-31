@@ -12,7 +12,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { X, Gift, Loader2, CheckCircle, Mail, ArrowRight, ShieldCheck, Percent, Zap, Truck } from "lucide-react";
+import { X, Gift, Loader2, CheckCircle, Mail, ArrowRight, ShieldCheck } from "lucide-react";
 import { maybePromptPush } from "@/lib/track";
 import { isOverlayOpen } from "@/lib/useScrollLock";
 
@@ -121,12 +121,6 @@ export default function OffersSignup() {
 
   if (!open || blocked) return null;
 
-  const perks = [
-    { icon: Percent, label: "Weekly deals" },
-    { icon: Zap, label: "Price drops first" },
-    { icon: Truck, label: "1–2 hr delivery" },
-  ];
-
   return (
     <div
       className="k-pop-overlay fixed inset-0 z-[150] flex items-end sm:items-center justify-center bg-zinc-950/55 backdrop-blur-sm sm:px-4"
@@ -143,7 +137,6 @@ export default function OffersSignup() {
         <div className="relative overflow-hidden bg-linear-to-br from-kafunda-green to-kafunda-green-deep px-5 pt-5 pb-6 text-white">
           <div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-kafunda-mustard/30 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
-          <div className="festive-snow pointer-events-none absolute inset-0 opacity-40" />
 
           {/* drag handle on phones */}
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/40 sm:hidden" />
@@ -180,20 +173,8 @@ export default function OffersSignup() {
           ) : (
             <>
               <p className="text-sm leading-relaxed text-zinc-600">
-                Weekly offers, price drops and new arrivals, straight to your inbox.
+                Get our best prices by email.
               </p>
-
-              <ul className="mt-3 grid grid-cols-3 gap-2">
-                {perks.map(({ icon: Icon, label }) => (
-                  <li
-                    key={label}
-                    className="flex flex-col items-center gap-1 rounded-xl border border-gray-100 bg-gray-50/70 px-1.5 py-2 text-center"
-                  >
-                    <Icon className="h-4 w-4 text-kafunda-green" />
-                    <span className="text-[10.5px] font-medium leading-tight text-zinc-700">{label}</span>
-                  </li>
-                ))}
-              </ul>
 
               <form onSubmit={submit} className="mt-4 space-y-2.5">
                 <label className="relative block">

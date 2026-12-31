@@ -2,7 +2,7 @@
 
 /**
  * "Spend more. Get more!" progress bar — how far the cart is from the free
- * festive gift (lib/campaign.ts → GIFT_PROMO). Renders nothing outside the
+ * free gift (lib/campaign.ts → GIFT_PROMO). Renders nothing outside the
  * promo window or with an empty cart. Used in the cart drawer, cart page and
  * checkout so the customer sees the same promise at every step.
  */
@@ -33,30 +33,29 @@ export default function GiftProgress({
     <div
       className={
         variant === "bar"
-          ? "border-b border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 px-3.5 py-2.5 sm:px-4"
-          : "rounded-xl border border-kafunda-crimson/15 bg-linear-to-r from-red-50 to-amber-50 p-3"
+          ? "border-b border-amber-200 bg-amber-50 px-3.5 py-2.5 sm:px-4"
+          : "rounded-xl border border-amber-200 bg-amber-50 p-3"
       }
       aria-live="polite"
     >
       <div className="flex items-start gap-2.5">
         <span
           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-            unlocked ? "bg-kafunda-crimson text-white" : "bg-white text-kafunda-crimson ring-1 ring-kafunda-crimson/20"
+            unlocked ? "bg-kafunda-green text-white" : "bg-white text-amber-700 ring-1 ring-amber-200"
           }`}
         >
           <Gift className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold leading-snug text-zinc-800">
+          <p className="text-sm font-semibold leading-snug text-zinc-800">
             {unlocked ? (
               <>
-                You&apos;ve unlocked a <span className="font-black text-kafunda-crimson">FREE {promo.giftName}</span>!
-                It comes with your order.
+                <span className="font-black text-kafunda-green">Free {promo.giftName}</span> added
               </>
             ) : (
               <>
-                Add <span className="font-black text-kafunda-crimson">{formatUGX(remaining)}</span> more to get a{" "}
-                <span className="font-black">FREE {promo.giftName}</span>
+                Add <span className="font-black">{formatUGX(remaining)}</span> for a{" "}
+                <span className="font-black">free mug</span>
               </>
             )}
           </p>
@@ -69,12 +68,12 @@ export default function GiftProgress({
             aria-label={`Progress to free ${promo.giftName}`}
           >
             <div
-              className="h-full rounded-full bg-linear-to-r from-kafunda-crimson to-amber-400 transition-[width] duration-500"
+              className="h-full rounded-full bg-amber-400 transition-[width] duration-500"
               style={{ width: `${pct}%` }}
             />
           </div>
           {!unlocked && showShopLink && (
-            <Link href="/shop" className="mt-1.5 inline-block text-[11px] font-bold text-kafunda-crimson hover:underline">
+            <Link href="/shop" className="mt-1.5 inline-block text-sm font-bold text-kafunda-green hover:underline">
               Add something →
             </Link>
           )}

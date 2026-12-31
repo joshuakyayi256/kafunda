@@ -72,9 +72,9 @@ export function PickCard({ product }: { product: Product }) {
             className="object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </div>
-        <p title={product.name} className="mt-1.5 line-clamp-3 min-h-[3lh] break-words text-xs font-bold leading-snug text-zinc-800 sm:text-sm">{product.name}</p>
+        <p title={product.name} className="mt-1.5 line-clamp-3 min-h-[2lh] break-words text-sm font-bold leading-snug text-zinc-800">{product.name}</p>
       </Link>
-      <p className="mt-1 text-sm font-black text-kafunda-green">
+      <p className="mt-auto pt-1 text-base font-black text-kafunda-green">
         {formatUGX(product.price_ugx)}
         {saving > 0 && (
           <span className="ml-1 text-[10px] font-semibold text-zinc-400 line-through">{formatUGX(product.original_price_ugx!)}</span>
@@ -84,7 +84,7 @@ export function PickCard({ product }: { product: Product }) {
         type="button"
         onClick={add}
         aria-label={added ? `${product.name} added` : `Add ${product.name} to cart`}
-        className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1 rounded-xl bg-kafunda-green text-xs font-black uppercase tracking-wide text-white transition-colors hover:bg-kafunda-green-deep active:scale-[0.98]"
+        className="mt-2 inline-flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-kafunda-green text-sm font-black text-white transition-colors hover:bg-kafunda-green-deep active:scale-[0.98]"
       >
         {added ? <Check className="h-4 w-4" strokeWidth={3} /> : <Plus className="h-4 w-4" strokeWidth={3} />}
         {added ? "Added" : "Add to cart"}
