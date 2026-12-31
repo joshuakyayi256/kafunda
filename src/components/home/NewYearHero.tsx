@@ -2,7 +2,8 @@
  * New Year homepage hero (Jan 2027): midnight green and gold, few words, two
  * big buttons, then four bottles with Add to cart. Shown while the New Year
  * Sale (lib/campaign.ts) runs; afterwards the homepage goes back to
- * DailyPicksHero by itself. The fireworks are a still drawing, no animation.
+ * DailyPicksHero by itself. The fireworks burst inside the banner only,
+ * never over the products.
  */
 
 import Link from "next/link";
@@ -12,17 +13,28 @@ import type { GiftPromo } from "@/lib/campaign";
 import { CONTACT } from "@/lib/constants";
 import { PickCard } from "@/components/home/DailyPicksHero";
 
-/** One still firework: rays with a dot at each tip. */
-function Firework({ className, rays = 12 }: { className: string; rays?: number }) {
+/**
+ * One firework: rays burst outwards, then the sparks at their tips twinkle out.
+ * Two layers so each is a single GPU-only animation (.ny-rays / .ny-sparks in
+ * globals.css). `delay` staggers them; still for prefers-reduced-motion.
+ */
+function Firework({ className, rays = 12, delay }: { className: string; rays?: number; delay: number }) {
+  const turns = Array.from({ length: rays }, (_, i) => ({ i, turn: `rotate(${(360 / rays) * i})` }));
+  const layer = { className: "absolute inset-0 h-full w-full", viewBox: "-50 -50 100 100" };
+  const style = { animationDelay: `${delay}s` };
   return (
-    <svg aria-hidden viewBox="-50 -50 100 100" className={`pointer-events-none absolute ${className}`}>
-      {Array.from({ length: rays }, (_, i) => (
-        <g key={i} transform={`rotate(${(360 / rays) * i})`}>
-          <line x1="0" y1="-14" x2="0" y2={i % 2 ? -30 : -40} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          <circle cx="0" cy={i % 2 ? -35 : -46} r="1.8" fill="currentColor" />
-        </g>
-      ))}
-    </svg>
+    <div aria-hidden className={`pointer-events-none absolute ${className}`}>
+      <svg {...layer} className={`ny-rays ${layer.className}`} style={style}>
+        {turns.map(({ i, turn }) => (
+          <line key={i} transform={turn} x1="0" y1="-14" x2="0" y2={i % 2 ? -30 : -40} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        ))}
+      </svg>
+      <svg {...layer} className={`ny-sparks ${layer.className}`} style={style}>
+        {turns.map(({ i, turn }) => (
+          <circle key={i} transform={turn} cx="0" cy={i % 2 ? -35 : -46} r="1.8" fill="currentColor" />
+        ))}
+      </svg>
+    </div>
   );
 }
 
@@ -35,9 +47,9 @@ export default function NewYearHero({ picks, gift }: { picks: Product[]; gift: G
         aria-labelledby="new-year-title"
         className="relative overflow-hidden rounded-2xl bg-linear-to-b from-[#06240f] to-[#0f4a20] md:rounded-3xl"
       >
-        <Firework className="-right-6 -top-6 h-36 w-36 text-amber-300 sm:right-10 sm:top-0 sm:h-56 sm:w-56" />
-        <Firework rays={10} className="hidden text-amber-100/50 sm:block sm:right-72 sm:top-28 sm:h-28 sm:w-28" />
-        <Firework rays={10} className="hidden text-amber-200/40 lg:right-[34rem] lg:top-4 lg:block lg:h-32 lg:w-32" />
+        <Firework delay={0} className="-right-6 -top-6 h-36 w-36 text-amber-300 sm:right-10 sm:top-0 sm:h-56 sm:w-56" />
+        <Firework rays={10} delay={-1.3} className="right-30 top-1 h-14 w-14 text-amber-100 sm:right-72 sm:top-28 sm:h-28 sm:w-28" />
+        <Firework rays={10} delay={-2.5} className="hidden text-amber-200 lg:right-[34rem] lg:top-4 lg:block lg:h-32 lg:w-32" />
 
         <div className="relative p-3 sm:p-5 lg:p-7">
           <p className="text-5xl font-black leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl">

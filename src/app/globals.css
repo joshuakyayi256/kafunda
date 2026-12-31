@@ -308,3 +308,26 @@ html {
   100% { transform: scale(1) rotate(0); }
 }
 
+
+/* New Year fireworks (NewYearHero.tsx). Transform + opacity only, so scrolling
+   stays smooth on cheap phones. Without the animation they are a still drawing. */
+@media (prefers-reduced-motion: no-preference) {
+  .ny-rays   { animation: ny-rays 3.8s ease-out infinite; }
+  .ny-sparks { animation: ny-sparks 3.8s ease-out infinite; }
+}
+@keyframes ny-rays {
+  0%   { transform: scale(0.1); opacity: 0; }
+  8%   { opacity: 1; }
+  35%  { transform: scale(1); opacity: 1; }
+  65%, 100% { transform: scale(1.06); opacity: 0; }
+}
+@keyframes ny-sparks {
+  0%   { transform: scale(0.1); opacity: 0; }
+  8%   { opacity: 1; }
+  35%  { transform: scale(1); opacity: 1; }
+  48%  { opacity: 0.35; }
+  56%  { opacity: 1; }
+  66%  { opacity: 0.3; }
+  74%  { opacity: 0.9; }
+  90%, 100% { transform: scale(1.1) translateY(3%); opacity: 0; }
+}
